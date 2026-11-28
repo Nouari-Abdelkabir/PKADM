@@ -203,11 +203,11 @@
         const setTxt = (id, ar, fr) => { const el = document.getElementById(id); if (el) el.innerText = isAr ? ar : fr; };
         
         setTxt('settings-btn-label', 'إعدادات', 'Paramètres');
-        setTxt('settings-drawer-title', '⚙️ إعدادات', '⚙️ Affichage');
-        setTxt('sec-layers-title', '👁️ إظهار / إخفاء الصور', '👁️ Icônes');
+        setTxt('settings-drawer-title', '⚙️ إعدادات', '⚙️ Paramètres');
+        setTxt('sec-layers-title', '👁️ إظهار / إخفاء ', '👁️ Afficher/Cacher');
         setTxt('lbl-service', '⛽ باحات الاستراحة', '⛽ Stations');
         setTxt('lbl-gare', '🛂 محطات الأداء', '🛂 Gares');
-        setTxt('lbl-echangeur', '🔄 البدالات / Bifurc.', '🔄 Échang. / Bifurc.');
+        setTxt('lbl-echangeur', '🔄 البدالات', '🔄 Échang./Bifurc.');
         setTxt('lbl-panneaux', '🚸 التشوير الطرقي', '🚸 Panneaux');
     }
 
