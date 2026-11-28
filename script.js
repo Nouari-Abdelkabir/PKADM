@@ -5,7 +5,7 @@ let currentLang = 'ar';
 const translations = {
     ar: {
         title: "🛣️ إدارة الطريق السيار (A3 / A7)",
-        gpsBtn: "موقعي (GPS)",
+        gpsBtn: "موقعي",
         gpsActiveBtn: "إخفاء GPS",
         toolsBtn: "الأدوات",
         addStationTitle: "إضافة / تعديل محطة",
@@ -25,7 +25,7 @@ const translations = {
         reverseSuffix: " (اتجاه معاكس)",
         popupRoute: "المسار: ",
         popupLoc: "الموقع: ",
-        langToggle: "🇲🇦 العربية",
+        langToggle: "AR",
         
         patrolTitle: "مسار الدورية وحساب الكيلومترات",
         selectSegmentAxis: "اختر المحور / البدال:",
@@ -42,7 +42,7 @@ const translations = {
     },
     fr: {
         title: "🛣️ Gestion Autoroute (A3 / A7)",
-        gpsBtn: "Ma position (GPS)",
+        gpsBtn: "Ma Localisation",
         gpsActiveBtn: "Masquer GPS",
         toolsBtn: "Outils",
         addStationTitle: "Ajouter / Modifier un point",
@@ -62,7 +62,7 @@ const translations = {
         reverseSuffix: " (Sens opposé)",
         popupRoute: "Axe : ",
         popupLoc: "Position : ",
-        langToggle: "🇫🇷 Français",
+        langToggle: "FR",
         patrolTitle: "Circuit Patrouille & Kilométrage",
         selectSegmentAxis: "Choisir l'axe / bretelle :",
         fromPkLabel: "De (PK) :",
@@ -301,6 +301,8 @@ function renderAllRoutes(fitMap) {
     const revText = translations[currentLang].reverseSuffix;
 
     allRoutes.forEach(function(route) {
+        if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.echangeurs === false && route.name !== 'A3') return;
+
         const forwardName = route.forwardDir ? (route.name + ' - ' + route.forwardDir) : route.name;
         const activeCoords = savedRoutesCoords[route.id] || route.coords;
         const turfLine = turf.lineString(activeCoords);
@@ -859,6 +861,14 @@ function refreshAllStations() {
     const currentSize = map ? getLogoSizeForZoom(map.getZoom()) : LOGO_CONFIG.zoomMediumSize;
 
     savedStations.forEach(function(st, index) {
+        // فحص إعدادات الإظهار والإخفاء حسب نوع المنشأة في الاسم
+        if (window.MAP_LAYER_VISIBILITY) {
+            const lowerName = (st.name || '').toLowerCase();
+            if (!window.MAP_LAYER_VISIBILITY.gare && (lowerName.includes('gare') || lowerName.includes('péage') || lowerName.includes('peage'))) return;
+            if (!window.MAP_LAYER_VISIBILITY.echangeur && (lowerName.includes('echangeur') || lowerName.includes('bifurcation'))) return;
+            if (!window.MAP_LAYER_VISIBILITY.stationService && (lowerName.includes('station') || lowerName.includes('aire') || lowerName.includes('service'))) return;
+        }
+
         const displayPK = st.formattedPK || ('PK ' + st.km);
         const rName = st.routeName || st.direction;
         const cleanPopupHtml = '<b>' + st.name + '</b><br>' + t.popupRoute + rName + '<br>' + t.popupLoc + '<b>' + displayPK + '</b>';
