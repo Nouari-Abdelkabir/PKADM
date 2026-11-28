@@ -4,7 +4,7 @@
 let currentLang = 'ar';
 const translations = {
     ar: {
-        title: "🛣️ إدارة الطريق السيار (A3 / A7)",
+        title: "🛣️ PK-ADM",
         gpsBtn: "موقعي",
         gpsActiveBtn: "إخفاء GPS",
         toolsBtn: "الأدوات",
@@ -41,7 +41,7 @@ const translations = {
 
     },
     fr: {
-        title: "🛣️ Gestion Autoroute (A3 / A7)",
+        title: "🛣️ PK-ADM",
         gpsBtn: "Ma Localisation",
         gpsActiveBtn: "Masquer GPS",
         toolsBtn: "Outils",
