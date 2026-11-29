@@ -209,6 +209,9 @@
         setTxt('lbl-gare', '🛂 محطات الأداء', '🛂 Gares');
         setTxt('lbl-echangeur', '🔄 البدالات', '🔄 Échang./Bifurc.');
         setTxt('lbl-panneaux', '🚸 التشوير الطرقي', '🚸 Panneaux');
+        setTxt('sec-basemap-title', '🗺️ شكل الخريطة', '🗺️ Type de carte');
+        setTxt('lbl-map-osm', 'قياسية', 'Standard');
+        setTxt('lbl-map-clean', 'فاتحة نظيفة', 'Claire');
     }
 
     window.toggleMapElement = function(type, isVisible) {
@@ -220,4 +223,69 @@
             if (typeof refreshAllStations === 'function') refreshAllStations();
         }
     };
+
+
+       // =========================================================
+    // القسم الثالث في الإعدادات: تبديل شكل الخريطة (خفيف وسريع)
+    // =========================================================
+    const MAP_STYLES = {
+        osm: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            attr: '© OpenStreetMap',
+            subdomains: ['a', 'b', 'c']
+        },
+        clean: {
+            url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+            attr: '© OpenStreetMap France',
+            subdomains: ['a', 'b', 'c']
+        }
+    };
+
+    // حقن قسم "شكل الخريطة" داخل لوحة الإعدادات
+    const waitBasemapSlot = setInterval(function() {
+        const container = document.getElementById('future-settings-sections');
+        if (container) {
+            clearInterval(waitBasemapSlot);
+            const basemapHtml = `
+                <button class="settings-accordion-btn" onclick="toggleSettingsSection('sec-basemap', this)" style="margin-top:6px;">
+                    <span id="sec-basemap-title">🗺️ شكل الخريطة</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="sec-basemap" class="settings-accordion-content collapsed">
+                    <label class="layer-toggle-row">
+                        <span id="lbl-map-osm"> قياسية</span>
+                        <input type="radio" name="basemapStyle" checked onchange="switchBaseMap('osm')">
+                    </label>
+                    <label class="layer-toggle-row">
+                        <span id="lbl-map-clean"> فاتحة نظيفة</span>
+                        <input type="radio" name="basemapStyle" onchange="switchBaseMap('clean')">
+                    </label>
+                </div>
+            `;
+            container.insertAdjacentHTML('afterbegin', basemapHtml);
+            
+            // تحديث اللغة فوراً لضمان ترجمة القسم بمجرد إضافته
+            if (typeof updateSettingsLanguage === 'function') {
+                updateSettingsLanguage();
+            }
+        }
+    }, 300);
+
+    window.switchBaseMap = function(styleKey) {
+        if (typeof map === 'undefined' || !map || !MAP_STYLES[styleKey]) return;
+
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.TileLayer) {
+                map.removeLayer(layer);
+            }
+        });
+
+        L.tileLayer(MAP_STYLES[styleKey].url, {
+            attribution: MAP_STYLES[styleKey].attr,
+            subdomains: MAP_STYLES[styleKey].subdomains || ['a', 'b', 'c'],
+            maxZoom: 20
+        }).addTo(map).bringToBack();
+    };
+
 })();
+
