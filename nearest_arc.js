@@ -1,31 +1,33 @@
 // =========================================================
-// رسم خط مقوس (Arc) لأقرب مسار مع الملاحة عبر Google Maps (nearest_arc.js)
+// رسم خط مقوس (Arc) لأقرب مسار مع زوم كلي ذكي وفتح Google Maps (nearest_arc.js)
 // =========================================================
 (function initNearestRouteArc() {
     let arcLayer = null;
+    let hasFittedOverview = false;
+    let userTouchedMap = false;
 
     // 1. حقن تنسيق بطاقة المسافة القابلة للنقر
     const style = document.createElement('style');
     style.innerHTML = `
         .arc-distance-badge {
-            background: rgba(26, 54, 93, 0.95);
+            background: #1a365d;
             color: #ffffff;
             border: 2px solid #ffffff;
             border-radius: 14px;
-            padding: 4px 10px;
-            font-size: 11px;
+            padding: 5px 12px;
+            font-size: 12px;
             font-weight: bold;
             white-space: nowrap;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
             direction: ltr;
             text-align: center;
             cursor: pointer;
             pointer-events: auto;
-            transition: transform 0.15s ease, background 0.15s ease;
+            z-index: 2000;
         }
-        .arc-distance-badge:hover {
+        .arc-distance-badge:active {
             background: #dd6b20;
-            transform: scale(1.06);
+            transform: scale(0.96);
         }
     `;
     document.head.appendChild(style);
@@ -56,7 +58,7 @@
         return { points: curvePoints, peak: curvePoints[Math.floor(steps / 2)] };
     }
 
-    // 3. تحديث القوس وإضافة رابط الملاحة المباشر
+    // 3. تحديث القوس والزوم الكلي
     function updateNearestArc(userLat, userLon) {
         if (typeof map === 'undefined' || !map || typeof loadedLines === 'undefined') return;
         if (!arcLayer) arcLayer = L.layerGroup().addTo(map);
@@ -67,12 +69,7 @@
         let closestTargetPt = null;
         let closestRouteName = "";
 
-        // الأولوية للبدالات ومنافذ الدخول (Bretelle/Bifurcation/Echangeur) ثم باقي الشبكة
-        const allRouteObjs = Object.values(loadedLines);
-        const accessRoutes = allRouteObjs.filter(r => !r.info.name.toUpperCase().startsWith('A3'));
-        const searchPool = accessRoutes.length > 0 ? allRouteObjs : allRouteObjs;
-
-        searchPool.forEach(function(routeObj) {
+        Object.values(loadedLines).forEach(function(routeObj) {
             const snapped = turf.nearestPointOnLine(routeObj.line, userPt, { units: 'kilometers' });
             const distKm = snapped.properties.dist;
 
@@ -83,8 +80,11 @@
             }
         });
 
-        // إخفاء القوس إذا دخل السائق إلى الطريق السيار (أقل من 100 متر)
-        if (!closestTargetPt || minDistanceKm < 0.100) return;
+        // إذا دخل السائق الطريق السيار (أقل من 100 متر)، نخفي القوس
+        if (!closestTargetPt || minDistanceKm < 0.100) {
+            hasFittedOverview = false;
+            return;
+        }
 
         const targetLat = closestTargetPt.geometry.coordinates.at(1);
         const targetLon = closestTargetPt.geometry.coordinates.at(0);
@@ -95,14 +95,14 @@
         );
 
         // رسم القوس المتقطع
-        L.polyline(arcData.points, {
+        const arcPolyline = L.polyline(arcData.points, {
             color: '#dd6b20',
             weight: 3.5,
             dashArray: '8, 8',
-            opacity: 0.9
+            opacity: 0.95
         }).addTo(arcLayer);
 
-        // نقطة الوصول على المسار
+        // دائرة عند نقطة الالتقاء
         L.circleMarker([targetLat, targetLon], {
             radius: 6,
             color: '#ffffff',
@@ -111,32 +111,66 @@
             weight: 2
         }).addTo(arcLayer);
 
+        // زوم كلي ذكي يشمل موقعك + القوس + أقرب مسار مرة واحدة عند الابتعاد
+        if (!hasFittedOverview && !userTouchedMap) {
+            hasFittedOverview = true;
+            const bounds = L.latLngBounds([
+                [userLat, userLon],
+                [targetLat, targetLon],
+                arcData.peak
+            ]);
+            map.fitBounds(bounds, { padding: Array(55, 55), maxZoom: 14 });
+        }
+
         // بطاقة المسافة القابلة للنقر لفتح Google Maps
         const distText = minDistanceKm >= 1 
             ? minDistanceKm.toFixed(1) + ' km' 
             : Math.round(minDistanceKm * 1000) + ' m';
 
+        const navUrl = 'https://' + '://google.com' + targetLat.toFixed(6) + ',' + targetLon.toFixed(6);
+
         const badgeIcon = L.divIcon({
             className: '',
-            html: '<div class="arc-distance-badge" title="اضغط لفتح الملاحة في Google Maps">🧭 ' + closestRouteName + ' (' + distText + ')</div>',
-            iconSize: Array(140, 26),
-            iconAnchor: Array(70, 13)
+            html: '<a href="' + navUrl + '" target="_blank" style="text-decoration:none;">' +
+                  '<div class="arc-distance-badge">🧭 ' + closestRouteName + ' (' + distText + ') ➔</div>' +
+                  '</a>',
+            iconSize: Array(155, 30),
+            iconAnchor: Array(77, 15)
         });
 
-        const badgeMarker = L.marker(arcData.peak, { icon: badgeIcon }).addTo(arcLayer);
-        
-        // فتح خرائط جوجل للملاحة نحو تلك النقطة عند النقر على البطاقة
-        badgeMarker.on('click', function() {
-            const navUrl = 'https://' + '://google.com' + targetLat.toFixed(6) + ',' + targetLon.toFixed(6) + '&travelmode=driving';
-            window.open(navUrl, '_blank');
-        });
+        L.marker(arcData.peak, { icon: badgeIcon, interactive: true }).addTo(arcLayer);
     }
 
-    // 4. ربط الميزة مع GPS
+    // 4. منع الكاميرا من القفز القسري بمجرد أن يلمس المستخدم الخريطة
+    const waitMapLock = setInterval(function() {
+        if (typeof map !== 'undefined' && map) {
+            clearInterval(waitMapLock);
+
+            // اكتشاف لمس المستخدم للخريطة (سحب أو زوم)
+            map.on('dragstart zoomstart', function(e) {
+                if (e.originalEvent) {
+                    userTouchedMap = true;
+                }
+            });
+
+            // تجاوز setView القسري أثناء تفعيل GPS إذا كان المستخدم يتصفح الخريطة يدوياً
+            const originalSetView = map.setView.bind(map);
+            map.setView = function(center, zoom, options) {
+                if (typeof isGpsActive !== 'undefined' && isGpsActive && userTouchedMap) {
+                    return map; // يحترم حرية المستخدم ولا يعيد الخريطة قسراً
+                }
+                return originalSetView(center, zoom, options);
+            };
+        }
+    }, 300);
+
+    // 5. إعادة ضبط الحالة عند الضغط على زر GPS
     window.addEventListener('load', function() {
         if (typeof locateUser === 'function') {
             const origLocate = locateUser;
             locateUser = function() {
+                userTouchedMap = false;
+                hasFittedOverview = false;
                 origLocate();
                 if (typeof isGpsActive !== 'undefined' && !isGpsActive && arcLayer) {
                     arcLayer.clearLayers();

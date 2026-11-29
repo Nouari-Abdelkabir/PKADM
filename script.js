@@ -228,6 +228,7 @@ let inspectMarker = null;
 let isGpsActive = false;
 let userLocationMarker = null;
 let editingStationIndex = null;
+let isFirstGpsFix = true;
 
 let savedRoutesCoords = JSON.parse(localStorage.getItem('customAllRoutesCoords')) || {};
 
@@ -600,7 +601,6 @@ function locateUser() {
     }
 
     isGpsActive = true;
-    let isFirstGpsFix = true;
     gpsBtn.classList.add('waiting-conditions'); // يصبح رمادياً وغير مستجيب أثناء البحث
     gpsBtn.querySelector('span').innerText = "⏳ ...";
 
@@ -622,13 +622,9 @@ function locateUser() {
         }
         lastGpsPos = { lat: lat, lon: lon, timestamp: pos.timestamp };
 
-        if (isFirstGpsFix) {
-            map.setView([lat, lon], 15);
-            isFirstGpsFix = false;
-        }
+        map.setView([lat, lon], 15);
         if (userLocationMarker) map.removeLayer(userLocationMarker);
         userLocationMarker = L.marker([lat, lon]).addTo(map);
-
 
         // 2. البحث عن أقرب مسار وحساب البُعد عنه بالمتر
         let closestRouteId = null;
