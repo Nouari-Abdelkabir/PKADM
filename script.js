@@ -600,6 +600,7 @@ function locateUser() {
     }
 
     isGpsActive = true;
+    let isFirstGpsFix = true;
     gpsBtn.classList.add('waiting-conditions'); // يصبح رمادياً وغير مستجيب أثناء البحث
     gpsBtn.querySelector('span').innerText = "⏳ ...";
 
@@ -621,9 +622,13 @@ function locateUser() {
         }
         lastGpsPos = { lat: lat, lon: lon, timestamp: pos.timestamp };
 
-        map.setView([lat, lon], 15);
+        if (isFirstGpsFix) {
+            map.setView([lat, lon], 15);
+            isFirstGpsFix = false;
+        }
         if (userLocationMarker) map.removeLayer(userLocationMarker);
         userLocationMarker = L.marker([lat, lon]).addTo(map);
+
 
         // 2. البحث عن أقرب مسار وحساب البُعد عنه بالمتر
         let closestRouteId = null;
