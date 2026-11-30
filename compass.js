@@ -12,7 +12,7 @@
         }
         #custom-compass-box {
             position: fixed !important;
-            top: 98px !important;
+            top: 20px !important;
             right: 14px !important;
             z-index: 99999 !important;
             display: flex !important;
