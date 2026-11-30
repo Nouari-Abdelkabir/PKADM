@@ -9,7 +9,9 @@ const ASSETS_TO_CACHE = [
     './panneaux_data.js',
     './panneaux.js',
     './oa_data.js',
-    './oa.js'
+    './oa.js',
+    './compass.js'
+    
 ];
 
 // تثبيت النسخة الجديدة وتفعيلها فوراً دون انتظار

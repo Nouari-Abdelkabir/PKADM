@@ -124,7 +124,8 @@
         stationService: true,
         gare: true,
         echangeur: true,
-        panneaux: true
+        panneaux: true,
+        compass: true // <-- أضف هذا السطر
     };
 
     window.addEventListener('load', function() {
@@ -167,6 +168,10 @@
                 <label class="layer-toggle-row">
                     <span id="lbl-panneaux">🚸 التشوير الطرقي</span>
                     <input type="checkbox" checked onchange="toggleMapElement('panneaux', this.checked)">
+                </label>
+                <label class="layer-toggle-row">
+                    <span id="lbl-compass">🧭 البوصلة</span>
+                    <input type="checkbox" checked onchange="toggleMapElement('compass', this.checked)">
                 </label>
             </div>
 
@@ -212,13 +217,16 @@
         setTxt('sec-basemap-title', '🗺️ شكل الخريطة', '🗺️ Type de carte');
         setTxt('lbl-map-osm', 'قياسية', 'Standard');
         setTxt('lbl-map-clean', 'فاتحة نظيفة', 'Claire');
+        setTxt('lbl-compass', '🧭 البوصلة', '🧭 Boussole');
     }
 
     window.toggleMapElement = function(type, isVisible) {
         window.MAP_LAYER_VISIBILITY[type] = isVisible;
 
-        if (type === 'panneaux') {
+       if (type === 'panneaux') {
             window.dispatchEvent(new CustomEvent('togglePanneauxLayer', { detail: isVisible }));
+        } else if (type === 'compass') {
+            window.dispatchEvent(new CustomEvent('toggleCompassLayer', { detail: isVisible }));
         } else {
             if (typeof refreshAllStations === 'function') refreshAllStations();
         }

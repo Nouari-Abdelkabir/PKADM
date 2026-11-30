@@ -12,7 +12,7 @@
         }
         #custom-compass-box {
             position: fixed !important;
-            top: 20px !important;
+            top: 98px !important;
             right: 14px !important;
             z-index: 99999 !important;
             display: flex !important;
@@ -199,6 +199,8 @@
         let startBearing = 0;
 
         mapEl.addEventListener('touchstart', function(e) {
+            if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.compass === false) return;
+
             if (e.touches.length === 2) {
                 const dx = e.touches.item(1).clientX - e.touches.item(0).clientX;
                 const dy = e.touches.item(1).clientY - e.touches.item(0).clientY;
@@ -208,6 +210,8 @@
         }, { passive: true });
 
         mapEl.addEventListener('touchmove', function(e) {
+            if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.compass === false) return;
+            
             if (e.touches.length === 2 && initialTouchAngle !== null) {
                 const dx = e.touches.item(1).clientX - e.touches.item(0).clientX;
                 const dy = e.touches.item(1).clientY - e.touches.item(0).clientY;
@@ -220,5 +224,19 @@
             initialTouchAngle = null;
         });
     }
+
+// الاستجابة لزر الإظهار/الإخفاء في الإعدادات
+    window.addEventListener('toggleCompassLayer', function(e) {
+        const isVisible = e.detail;
+        const box = document.getElementById('custom-compass-box');
+        if (box) {
+            box.style.setProperty('display', isVisible ? 'flex' : 'none', 'important');
+        }
+        // عند إخفاء البوصلة: نعيد الخريطة فوراً إلى الشمال (0°) لكي لا يتوه المستعمل
+        if (!isVisible) {
+            setMapAngle(0);
+        }
+    });
+
 })();
 
