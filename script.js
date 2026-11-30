@@ -1627,10 +1627,22 @@ XLSX.utils.book_append_sheet(wb, ws, "DETAIL_CALCUL_VERIFIE");
 XLSX.writeFile(wb, "Detail_Calcul_Verifie.xlsx");
 }
 
-// تفعيل العمل بدون إنترنت (Offline Mode) - يوضع في آخر سطر في الملف
+// تفعيل التحديث التلقائي والعمل بدون إنترنت (Offline Mode)
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js').catch(function() {});
+        navigator.serviceWorker.register('./sw.js').then(function(reg) {
+            // فحص وجود تحديثات جديدة في كل مرة يفتح فيها المستخدم التطبيق
+            reg.update();
+        }).catch(function() {});
+
+        // إعادة تحميل الصفحة تلقائياً بمجرد تفعيل نسخة جديدة من التطبيق
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (!refreshing) {
+                refreshing = true;
+                window.location.reload();
+            }
+        });
     });
 }
 

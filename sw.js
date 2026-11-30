@@ -1,54 +1,44 @@
-const CACHE_NAME = 'autoroute-pr-tracker-v4';
-const ASSETS_TO_CACHE = [
-    './',
-    './index.html',
-    './manifest.json',
-    './icon-192.png',
-    './icon-512.png',
-    './style.css',
-    './script.js',
-    './routes.js',
-    './settings.js',
-    './panneaux_data.js',
-    './panneaux.js',
-    './oa_data.js',
-    './oa.js',
-    './compass.js'
-];
+const CACHE_NAME = 'pk-adm-live-cache';
 
-// تثبيت النسخة الجديدة وتخزين الملفات المتاحة بشكل آمن
+// 1. التثبيت الفوري وتجاوز الانتظار لكي لا تعلق أي نسخة قديمة
 self.addEventListener('install', function(event) {
     self.skipWaiting();
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(function(cache) {
-            return Promise.allSettled(
-                ASSETS_TO_CACHE.map(url => cache.add(url).catch(() => {}))
-            );
-        })
-    );
 });
 
-// حذف النسخ القديمة من الذاكرة تلقائياً
+// 2. مسح أي كاش قديم والسيطرة الفورية على جميع الصفحات المفتوحة
 self.addEventListener('activate', function(event) {
     event.waitUntil(
         caches.keys().then(function(keys) {
             return Promise.all(
                 keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
             );
-        })
+        }).then(() => self.clients.claim())
     );
-    return self.clients.claim();
 });
 
-// عدم اعتراض خرائط الإنترنت الخارجية، وتشغيل ملفات التطبيق محلياً عند انقطاع الشبكة
+// 3. استراتيجية (Network-First): يجلب التحديثات دائماً من الإنترنت، ويستخدم الكاش عند انقطاع الشبكة فقط
 self.addEventListener('fetch', function(event) {
+    // تجاهل الروابط الخارجية (مثل خرائط OpenStreetMap) وتركها للمتصفح
     if (!event.request.url.startsWith(self.location.origin)) {
         return;
     }
 
     event.respondWith(
-        caches.match(event.request).then(function(response) {
-            return response || fetch(event.request);
-        })
+        fetch(event.request)
+            .then(function(networkResponse) {
+                // إذا نجح الاتصال بالإنترنت، نحفظ النسخة الجديدة في الكاش ونعرضها للمستخدم فوراً
+                if (networkResponse && networkResponse.status === 200) {
+                    const responseClone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then(function(cache) {
+                        cache.put(event.request, responseClone);
+                    });
+                }
+                return networkResponse;
+            })
+            .catch(function() {
+                // إذا كان المستخدم في منطقة بدون إنترنت على الطريق السيار، نعرض النسخة المحفوظة
+                return caches.match(event.request);
+            })
     );
 });
+

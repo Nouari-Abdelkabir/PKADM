@@ -1,39 +1,35 @@
 // =========================================================
-// وحدة تثبيت التطبيق على الهاتف (PWA Install Button - install_app.js)
+// وحدة التثبيت المباشر للتطبيق على الهاتف (install_app.js)
 // =========================================================
-(function initAppInstallerModule() {
-    let deferredInstallPrompt = null;
+(function initDirectAppInstaller() {
+    let deferredPrompt = null;
 
-    // 1. التقاط حدث التثبيت الرسمي من متصفح الهاتف (Android / Chrome / Edge)
+    // 1. التقاط حدث التثبيت الرسمي من متصفح الهاتف (يعمل تلقائياً على HTTPS / GitHub)
     window.addEventListener('beforeinstallprompt', function(e) {
         e.preventDefault();
-        deferredInstallPrompt = e;
-        updateInstallButtonState(true);
+        deferredPrompt = e;
+        showAndActivateInstallBtn();
     });
 
-    // إخفاء أو تحديث الزر بعد اكتمال التثبيت بنجاح
     window.addEventListener('appinstalled', function() {
-        deferredInstallPrompt = null;
-        const btn = document.getElementById('pwa-install-btn');
-        if (btn) {
-            btn.innerHTML = '✅ التطبيق مثبّت / Application installée';
-            btn.style.background = '#2f855a';
-        }
+        deferredPrompt = null;
+        const wrapper = document.getElementById('pwa-install-wrapper');
+        if (wrapper) wrapper.style.display = 'none';
     });
 
-    // 2. حقن زر التثبيت داخل لوحة الإعدادات أسفل قسم Ouvrages d'Art
-    const waitSettingsTimer = setInterval(function() {
+    // 2. حقن الزر في الإعدادات (يبقى مخفياً إذا كان التطبيق مثبّتاً أصلاً أو على خادم محلي)
+    const waitTimer = setInterval(function() {
         const container = document.getElementById('future-settings-sections');
         const oaSection = document.getElementById('sec-oa-list');
         if (container && oaSection) {
-            clearInterval(waitSettingsTimer);
+            clearInterval(waitTimer);
 
-            const installBoxHtml = `
-                <div id="pwa-install-wrapper" style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e0;">
-                    <button id="pwa-install-btn" onclick="triggerPhoneAppInstall()" style="
+            const html = `
+                <div id="pwa-install-wrapper" style="display:none; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e0;">
+                    <button id="pwa-install-btn" onclick="executeDirectInstall()" style="
                         width: 100%;
-                        padding: 8px 10px;
-                        background: #2b6cb0;
+                        padding: 9px 10px;
+                        background: #2f855a;
                         color: #ffffff;
                         border: none;
                         border-radius: 8px;
@@ -44,79 +40,37 @@
                         align-items: center;
                         justify-content: center;
                         gap: 6px;
-                        box-shadow: 0 2px 6px rgba(43, 108, 176, 0.35);
+                        box-shadow: 0 3px 8px rgba(47, 133, 90, 0.4);
                     ">
                         <span id="pwa-install-txt">📲 تثبيت التطبيق على الهاتف</span>
                     </button>
                 </div>
             `;
-            container.insertAdjacentHTML('beforeend', installBoxHtml);
-            updateInstallButtonState(!!deferredInstallPrompt);
-        }
-    }, 350);
+            container.insertAdjacentHTML('beforeend', html);
 
-    function updateInstallButtonState(isReady) {
-        const btn = document.getElementById('pwa-install-btn');
-        if (!btn) return;
-        if (isReady) {
-            btn.style.background = '#2f855a'; // يتحول للأخضر عندما يكون جاهزاً للتثبيت بضغطة واحدة
+            if (deferredPrompt) {
+                showAndActivateInstallBtn();
+            }
+        }
+    }, 300);
+
+    function showAndActivateInstallBtn() {
+        const wrapper = document.getElementById('pwa-install-wrapper');
+        const txt = document.getElementById('pwa-install-txt');
+        if (wrapper && txt) {
+            wrapper.style.display = 'block';
+            const isAr = (typeof currentLang !== 'undefined' && currentLang === 'ar');
+            txt.innerText = isAr ? '📲 تثبيت التطبيق على الهاتف' : '📲 Installer l\'application';
         }
     }
 
-    // 3. تنفيذ عملية التثبيت أو إرشاد المستخدم عند الضغط على الزر
-    window.triggerPhoneAppInstall = async function() {
-        const isAr = (typeof currentLang !== 'undefined' && currentLang === 'ar');
-
-        // الحالة أ: المتصفح جاهز للتثبيت المباشر (Android Chrome / Edge)
-        if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            const choiceResult = await deferredInstallPrompt.userChoice;
-            if (choiceResult.outcome === 'accepted') {
-                deferredInstallPrompt = null;
-            }
-            return;
-        }
-
-        // الحالة ب: التطبيق يعمل أصلاً في وضع التثبيت (Standalone)
-        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-            alert(isAr ? "✅ التطبيق مثبّت ويعمل حالياً على هاتفك!" : "✅ L'application est déjà installée !");
-            return;
-        }
-
-        // الحالة ج: هواتف iPhone (Safari)
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        if (isIOS) {
-            alert(isAr
-                ? "📱 لتثبيت التطبيق على iPhone:\n1. اضغط على زر المشاركة (⬆️) في أسفل المتصفح.\n2. اختر 'إضافة إلى الشاشة الرئيسية' (Sur l'écran d'accueil)."
-                : "📱 Pour installer sur iPhone :\n1. Appuyez sur Partager (⬆️) en bas.\n2. Choisissez 'Sur l'écran d'accueil'."
-            );
-            return;
-        }
-
-        // الحالة د: فحص سبب تأخر التثبيت التلقائي في Android وإخبارك فوراً
-        try {
-            const res = await fetch('./manifest.json');
-            if (!res.ok) {
-                alert("❌ ملف manifest.json غير موجود على الخادم (تأكد من رفعه بجانب index.html).");
-                return;
-            }
-            const manifest = await res.json();
-            if (manifest.icons && manifest.icons.length > 0) {
-                const iconRes = await fetch(manifest.icons[0].src);
-                if (!iconRes.ok) {
-                    alert("❌ صورة الأيقونة (" + manifest.icons[0].src + ") غير موجودة على الخادم! ارفعها بنفس الاسم تماماً.");
-                    return;
-                }
-            }
-            alert(isAr
-                ? "ℹ️ لتثبيت الأيقونة الآن:\nاضغط على قائمة المتصفح (⋮) في الأعلى واختر 'إضافة إلى الشاشة الرئيسية' (Ajouter à l'écran d'accueil)."
-                : "ℹ️ Pour créer l'icône maintenant :\nOuvrez le menu du navigateur (⋮) en haut et choisissez 'Ajouter à l'écran d'accueil'."
-            );
-        } catch (err) {
-            alert(isAr
-                ? "⚠️ يجب فتح التطبيق عبر رابط HTTPS (مثل GitHub Pages) لتفعيل التثبيت."
-                : "⚠️ Ouvrez l'application via un lien HTTPS (GitHub Pages) pour l'installer."
-            );
+    // 3. تشغيل نافذة تثبيت التطبيق الرسمية مباشرة بضغطة واحدة
+    window.executeDirectInstall = async function() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            deferredPrompt = null;
         }
     };
 })();
