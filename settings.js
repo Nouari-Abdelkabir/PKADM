@@ -125,7 +125,7 @@
         gare: true,
         echangeur: true,
         panneaux: true,
-        compass: true // <-- أضف هذا السطر
+        compass: false // <-- أضف هذا السطر
     };
 
     window.addEventListener('load', function() {
@@ -171,7 +171,7 @@
                 </label>
                 <label class="layer-toggle-row">
                     <span id="lbl-compass">🧭 البوصلة</span>
-                    <input type="checkbox" checked onchange="toggleMapElement('compass', this.checked)">
+                    <input type="checkbox" onchange="toggleMapElement('compass', this.checked)">
                 </label>
             </div>
 

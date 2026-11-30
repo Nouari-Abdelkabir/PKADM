@@ -68,6 +68,7 @@
 
     // 2. إنشاء البوصلة وأزرار التدوير
     window.addEventListener('load', function() {
+       
         const box = document.createElement('div');
         box.id = 'custom-compass-box';
         box.innerHTML = `
@@ -85,6 +86,9 @@
             </div>
         `;
         document.body.appendChild(box);
+         if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.compass === false) {
+            box.style.setProperty('display', 'none', 'important');
+        }
 
         document.getElementById('custom-compass-btn').onclick = function() {
             setMapAngle(0);
