@@ -1,7 +1,9 @@
-const CACHE_NAME = 'autoroute-pr-tracker-v2';
+const CACHE_NAME = 'autoroute-pr-tracker-v3';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
+    './manifest.json',
+    './icon-192.png',
     './style.css',
     './script.js',
     './routes.js',
@@ -11,7 +13,6 @@ const ASSETS_TO_CACHE = [
     './oa_data.js',
     './oa.js',
     './compass.js'
-    
 ];
 
 // تثبيت النسخة الجديدة وتفعيلها فوراً دون انتظار
