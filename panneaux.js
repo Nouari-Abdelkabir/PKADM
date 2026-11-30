@@ -138,29 +138,19 @@
     }
 
     // 3. رسم العلامات بجانب المسار بحجم ثابت على الأرض (قطر 20 متر)
-    function renderSignsOnMap() {
-        if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
-            if (mapSignsLayer) mapSignsLayer.clearLayers();
-            circleDiv.style.display = 'none';
-            return;
-        }
-        if (typeof map === 'undefined' || !map || typeof loadedLines === 'undefined' || typeof PANNEAUX_LIST === 'undefined') return;
-        if (!mapSignsLayer) mapSignsLayer = L.layerGroup().addTo(map);
-        mapSignsLayer.clearLayers();
+       let precomputedSigns = null;
 
-        const currentZoom = map.getZoom();
-        if (currentZoom < MIN_ZOOM_TO_SHOW_ON_MAP) return;
-
-        const centerLat = map.getCenter().lat;
-        const metersPerPixel = 40075016.686 * Math.abs(Math.cos(centerLat * Math.PI / 180)) / Math.pow(2, currentZoom + 8);
-        const pixelDiameter = Math.max(10, Math.round(SIGN_DIAMETER_METERS / metersPerPixel));
+    function prepareSignsCoordinates() {
+        if (precomputedSigns || typeof PANNEAUX_LIST === 'undefined' || typeof loadedLines === 'undefined') return;
+        precomputedSigns = [];
 
         PANNEAUX_LIST.forEach(function(sign) {
             const signPK = parseSignPK(sign.pk);
             if (isNaN(signPK)) return;
 
+            const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
+
             Object.values(loadedLines).forEach(function(routeObj) {
-                const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) return;
                 if (!isMatchingDirection(routeObj, sign.sens, null)) return;
 
@@ -171,7 +161,6 @@
                 if (signPK >= axisStart && signPK <= axisEnd) {
                     const distOnLine = routeObj.info.isReverse ? (axisEnd - signPK) : (signPK - axisStart);
                     const ptOnRoad = turf.along(routeObj.line, distOnLine, { units: 'kilometers' });
-
                     const p1 = turf.along(routeObj.line, Math.max(0, distOnLine - 0.02), { units: 'kilometers' });
                     const p2 = turf.along(routeObj.line, Math.min(axisLen, distOnLine + 0.02), { units: 'kilometers' });
                     const bearing = turf.bearing(p1, p2);
@@ -179,36 +168,58 @@
                     const isOldRoute = routeObj.info.name.toUpperCase().startsWith("A3");
                     const angleOffset = isOldRoute ? -90 : 90;
                     const signPos = turf.destination(ptOnRoad, OFFSET_FROM_ROAD_KM, bearing + angleOffset, { units: 'kilometers' });
-                    const sLon = signPos.geometry.coordinates.at(0);
-                    const sLat = signPos.geometry.coordinates.at(1);
 
-                    L.polyline([[ptOnRoad.geometry.coordinates.at(1), ptOnRoad.geometry.coordinates.at(0)], [sLat, sLon]], {
-                        color: '#1a365d',
-                        weight: 1.5
-                    }).addTo(mapSignsLayer);
-
-                    const signIcon = L.divIcon({
-                        className: '',
-                        html: '<div class="map-geo-sign" style="width:' + pixelDiameter + 'px; height:' + pixelDiameter + 'px;">' +
-                              '<img src="' + SIGNS_FOLDER + encodeURIComponent(sign.photo) + '" alt="' + sign.pk + '" onerror="this.parentElement.innerHTML=\'⚠️\'" />' +
-                              '</div>',
-                        iconSize: Array(pixelDiameter, pixelDiameter),
-                        iconAnchor: Array(pixelDiameter / 2, pixelDiameter / 2)
+                    precomputedSigns.push({
+                        sign: sign,
+                        roadLatLng: [ptOnRoad.geometry.coordinates.at(1), ptOnRoad.geometry.coordinates.at(0)],
+                        signLatLng: [signPos.geometry.coordinates.at(1), signPos.geometry.coordinates.at(0)]
                     });
-
-                    L.marker([sLat, sLon], { icon: signIcon })
-                     .addTo(mapSignsLayer)
-                     .bindTooltip('PK ' + sign.pk + ' (' + sign.sens + ')');
                 }
             });
         });
     }
 
+    function renderSignsOnMap() {
+        if (typeof map === 'undefined' || !map) return;
+        if (!mapSignsLayer) mapSignsLayer = L.layerGroup().addTo(map);
+        mapSignsLayer.clearLayers();
+
+        if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) return;
+        if (map.getZoom() < MIN_ZOOM_TO_SHOW_ON_MAP) return;
+
+        prepareSignsCoordinates();
+        if (!precomputedSigns) return;
+
+        const viewBounds = map.getBounds(); // إطار الشاشة الحالي فقط
+        const centerLat = map.getCenter().lat;
+        const metersPerPixel = 40075016.686 * Math.abs(Math.cos(centerLat * Math.PI / 180)) / Math.pow(2, map.getZoom() + 8);
+        const pixelDiameter = Math.max(10, Math.round(SIGN_DIAMETER_METERS / metersPerPixel));
+
+        precomputedSigns.forEach(function(item) {
+            // لا يرسم إلا العلامات الظاهرة داخل شاشة المستخدم حالياً
+            if (!viewBounds.contains(item.signLatLng)) return;
+
+            L.polyline([item.roadLatLng, item.signLatLng], { color: '#1a365d', weight: 1.5 }).addTo(mapSignsLayer);
+
+            const signIcon = L.divIcon({
+                className: '',
+                html: '<div class="map-geo-sign" style="width:' + pixelDiameter + 'px; height:' + pixelDiameter + 'px;">' +
+                      '<img loading="lazy" src="' + SIGNS_FOLDER + encodeURIComponent(item.sign.photo) + '" alt="' + item.sign.pk + '" />' +
+                      '</div>',
+                iconSize: Array(pixelDiameter, pixelDiameter),
+                iconAnchor: Array(pixelDiameter / 2, pixelDiameter / 2)
+            });
+
+            L.marker(item.signLatLng, { icon: signIcon }).addTo(mapSignsLayer);
+        });
+    }
+
+
     // 4. ربط الأحداث مع الخريطة و GPS
     const waitForMapTimer = setInterval(function() {
         if (typeof map !== 'undefined' && map && typeof loadedLines !== 'undefined' && Object.keys(loadedLines).length > 0) {
             clearInterval(waitForMapTimer);
-            map.on('zoomend', renderSignsOnMap);
+            map.on('zoomend moveend', renderSignsOnMap);
             renderSignsOnMap();
         }
     }, 300);

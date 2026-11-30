@@ -105,7 +105,7 @@
     const waitMapTimer = setInterval(function() {
         if (typeof map !== 'undefined' && map) {
             clearInterval(waitMapTimer);
-            map.on('zoomend', renderOuvragesArtOnMap);
+            map.on('zoomend moveend', renderOuvragesArtOnMap);
         }
     }, 300);
 
@@ -240,7 +240,8 @@
                             '</table>' +
                         '</div>';
 
-                    L.marker([lat, lon], { icon: oaIcon })
+                    if (!map.getBounds().contains([lat, lon])) return;
+                        L.marker([lat, lon], { icon: oaIcon })
                      .addTo(oaMapLayer)
                      .bindPopup(popupHtml);
                 }
