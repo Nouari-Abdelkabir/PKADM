@@ -109,33 +109,40 @@
     }
 
     // التحقق من تطابق اتجاه السائق (سواء من GPS Heading أو من المسار المختار بالماوس)
-    function isMatchingDirection(routeObj, signSens, driverBearing) {
-        const cleanSens = String(signSens).trim().toUpperCase();
+    // التحقق من تطابق اتجاه السائق بدقة على المقطع المحلي (100 متر حول السيارة)
+    function isMatchingDirection(routeObj, signSens, driverBearing, driverPt) {
+        const cleanSens = String(signSens || "").trim().toUpperCase();
         const routeDirCode = routeObj.info.isReverse 
             ? (routeObj.info.reverseDir || "").toUpperCase()
             : (routeObj.info.forwardDir || "").toUpperCase();
 
-        // إذا كان المسار باتجاه واحد (وصلة بدال) ولم يُحدد له forwardDir، نقبل العلامة مباشرة
+        // إذا كان المسار باتجاه واحد (وصلة بدال) ولم يُحدد له forwardDir
         if (!routeObj.info.hasReverse && !routeDirCode) {
             return true;
         }
 
         if (cleanSens !== routeDirCode) return false;
 
-        // إذا توفرت زاوية حركة السيارة الفعلية (Heading)، نتحقق أن السيارة تسير فعلاً في نفس اتجاه هذا المسار
-        if (driverBearing !== null && !isNaN(driverBearing)) {
-            const coords = routeObj.coords;
-            if (coords && coords.length >= 2) {
-                const roadBearing = turf.bearing(turf.point(coords.at(0)), turf.point(coords.at(-1)));
-                const normalizedRoadBearing = (roadBearing + 360) % 360;
-                // إذا كان الفرق أكبر من 90 درجة، فالسائق يسير في الاتجاه المعاكس
-                if (getAngleDifference(driverBearing, normalizedRoadBearing) > 90) {
-                    return false;
-                }
+        // إذا توفرت زاوية حركة السيارة الفعلية (Heading)، نقارنها باتجاه الطريق في نفس مكان السيارة بالضبط
+        if (driverBearing !== null && !isNaN(driverBearing) && driverPt) {
+            const snapped = turf.nearestPointOnLine(routeObj.line, driverPt, { units: 'kilometers' });
+            const locKm = snapped.properties.location;
+            const totalLen = turf.length(routeObj.line, { units: 'kilometers' });
+
+            // أخذ نقطتين قريبتين جداً حول موقع السيارة (50م قبل و 50م بعد) لمعرفة زاوية المنعرج الحالي بدقة
+            const pBack = turf.along(routeObj.line, Math.max(0, locKm - 0.05), { units: 'kilometers' });
+            const pAhead = turf.along(routeObj.line, Math.min(totalLen, locKm + 0.05), { units: 'kilometers' });
+
+            const localRoadBearing = (turf.bearing(pBack, pAhead) + 360) % 360;
+
+            // إذا كان الفرق أقل من 75 درجة فالسائق يسير في نفس اتجاه هذا الشريط قطعاً
+            if (getAngleDifference(driverBearing, localRoadBearing) > 75) {
+                return false;
             }
         }
         return true;
     }
+
 
     // 3. رسم العلامات بجانب المسار بحجم ثابت على الأرض (قطر 20 متر)
        let precomputedSigns = null;
@@ -144,11 +151,12 @@
         if (precomputedSigns || typeof PANNEAUX_LIST === 'undefined' || typeof loadedLines === 'undefined') return;
         precomputedSigns = [];
 
-        PANNEAUX_LIST.forEach(function(sign) {
+          PANNEAUX_LIST.forEach(function(sign) {
             const signPK = parseSignPK(sign.pk);
             if (isNaN(signPK)) return;
 
             const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
+            const drawPK = (typeof getRawAppPKFromReal === 'function') ? getRawAppPKFromReal(targetAxe, signPK) : signPK;
 
             Object.values(loadedLines).forEach(function(routeObj) {
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) return;
@@ -158,8 +166,9 @@
                 const axisLen = turf.length(routeObj.line, { units: 'kilometers' });
                 const axisEnd = axisStart + axisLen;
 
-                if (signPK >= axisStart && signPK <= axisEnd) {
-                    const distOnLine = routeObj.info.isReverse ? (axisEnd - signPK) : (signPK - axisStart);
+                // استخدم drawPK هنا بدلاً من signPK
+                if (drawPK >= axisStart && drawPK <= axisEnd) {
+                    const distOnLine = routeObj.info.isReverse ? (axisEnd - drawPK) : (drawPK - axisStart);
                     const ptOnRoad = turf.along(routeObj.line, distOnLine, { units: 'kilometers' });
                     const p1 = turf.along(routeObj.line, Math.max(0, distOnLine - 0.02), { units: 'kilometers' });
                     const p2 = turf.along(routeObj.line, Math.min(axisLen, distOnLine + 0.02), { units: 'kilometers' });
@@ -275,10 +284,12 @@ currentDriverBearing = null;
 }
 });
 function checkNearbyTrafficSigns(lat, lon, routeId) {
+    
   if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
     if (mapSignsLayer) mapSignsLayer.clearLayers();
     circleDiv.style.display = 'none';
      return;
+     
     }
 
 if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
@@ -307,7 +318,7 @@ let closestDist = Infinity;
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) continue;
 
                 // 2. فحص الاتجاه
-                if (!isMatchingDirection(routeObj, sign.sens, currentDriverBearing)) continue;
+                if (!isMatchingDirection(routeObj, sign.sens, currentDriverBearing, clickedPt)) continue;
 
                 const signPK = parseSignPK(sign.pk);
                 if (isNaN(signPK)) continue;

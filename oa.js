@@ -179,6 +179,7 @@
             if (isNaN(oaPK)) return;
 
             const targetLiaison = String(oa.liaison || 'A3').trim().toUpperCase();
+            const drawOaPK = (typeof getRawAppPKFromReal === 'function') ? getRawAppPKFromReal(targetLiaison, oaPK) : oaPK;
             const isS2 = String(oa.sens || '').trim().toUpperCase() === 'S2';
 
             Object.values(loadedLines).forEach(function(routeObj) {
@@ -190,8 +191,9 @@
                 const axisLen = turf.length(routeObj.line, { units: 'kilometers' });
                 const axisEnd = axisStart + axisLen;
 
-                if (oaPK >= axisStart && oaPK <= axisEnd) {
-                    const distOnLine = routeObj.info.isReverse ? (axisEnd - oaPK) : (oaPK - axisStart);
+                // استخدم drawOaPK هنا بدلاً من oaPK
+                if (drawOaPK >= axisStart && drawOaPK <= axisEnd) {
+                    const distOnLine = routeObj.info.isReverse ? (axisEnd - drawOaPK) : (drawOaPK - axisStart);
                     const ptOnRoad = turf.along(routeObj.line, distOnLine, { units: 'kilometers' });
                     const roadLat = ptOnRoad.geometry.coordinates.at(1);
                     const roadLon = ptOnRoad.geometry.coordinates.at(0);
