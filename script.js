@@ -235,9 +235,38 @@ let savedRoutesCoords = JSON.parse(localStorage.getItem('customAllRoutesCoords')
 function initApp() {
     map = L.map('map').setView([31.83, -8.06], 11);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap'
+    
+    // 1. الخريطة العادية (OpenStreetMap)
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap',
+        maxZoom: 20
     }).addTo(map);
+
+       // 2. صور الأقمار الصناعية المجانية (Esri World Imagery) + أسماء المدن والطرق
+    const esriSat = L.tileLayer([
+        'https:/', 'server.arcgisonline.com', 'ArcGIS', 'rest', 'services',
+        'World_Imagery', 'MapServer', 'tile', '{z}', '{y}', '{x}'
+    ].join('/'), {
+        attribution: '© Esri World Imagery',
+        maxZoom: 19
+    });
+
+    const esriLabels = L.tileLayer([
+        'https:/', 'server.arcgisonline.com', 'ArcGIS', 'rest', 'services',
+        'Reference', 'World_Boundaries_and_Places', 'MapServer', 'tile', '{z}', '{y}', '{x}'
+    ].join('/'), {
+        maxZoom: 19
+    });
+
+
+    const satelliteLayer = L.layerGroup([esriSat, esriLabels]);
+
+    // 3. زر التبديل في أعلى يسار الخريطة
+    L.control.layers({
+        "🗺️ simple": osmLayer,
+        "🛰️ Satellete": satelliteLayer
+    }, null, { position: 'topleft' }).addTo(map);
+
 
     routesLayer = L.layerGroup().addTo(map);
     majorPkLayer = L.layerGroup().addTo(map);
@@ -741,7 +770,7 @@ function toggleEditRoute() {
         currentlyEditingId = selectedId;
         btn.classList.add('active');
         btn.querySelector('span').innerText = translations[currentLang].saveRouteBtn;
-        routePolylines[currentlyEditingId].pm.enable({ allowSelfIntersection: false });
+        routePolylines[currentlyEditingId].pm.enable({ allowSelfIntersection: true, snappable: false });
         toggleControlDrawer();
     } else {
         isEditing = false;

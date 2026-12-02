@@ -174,9 +174,11 @@
                     const p2 = turf.along(routeObj.line, Math.min(axisLen, distOnLine + 0.02), { units: 'kilometers' });
                     const bearing = turf.bearing(p1, p2);
 
-                    const isOldRoute = routeObj.info.name.toUpperCase().startsWith("A3");
-                    const angleOffset = isOldRoute ? -90 : 90;
+                                         // 1. للطرق الأحادية (البدالات): يمين السائق دائماً هو (bearing + 90)
+                    // 2. للطرق المزدوجة (A3 و Pénétrante): يخرج التشوير للخارج على جانبي الطريق (bearing - 90)
+                    const angleOffset = routeObj.info.hasReverse ? -90 : 90;
                     const signPos = turf.destination(ptOnRoad, OFFSET_FROM_ROAD_KM, bearing + angleOffset, { units: 'kilometers' });
+
 
                     precomputedSigns.push({
                         sign: sign,
