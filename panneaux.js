@@ -276,7 +276,7 @@
     });
 
     // استبدل دالة checkNearbyTrafficSigns بالكامل:
-        function checkNearbyTrafficSigns(lat, lon, routeId) {
+       function checkNearbyTrafficSigns(lat, lon, routeId) {
         if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
             if (mapSignsLayer) mapSignsLayer.clearLayers();
             circleDiv.style.display = 'none';
@@ -285,9 +285,10 @@
 
         if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
 
+        // 1. نأخذ المسار الذي نقر عليه المستخدم (سواء كان أساسياً أو معاكساً)
         const currentRoute = loadedLines[routeId];
-        
-        // حساب موقع السيارة على الخط
+        const isReverseRoute = currentRoute.info.isReverse;
+
         const clickedPt = turf.point([lon, lat]);
         const snapped = turf.nearestPointOnLine(currentRoute.line, clickedPt, { units: 'kilometers' });
         const distFromStart = snapped.properties.location;
@@ -296,6 +297,7 @@
         let activeSign = null;
         let closestDist = Infinity;
 
+        // 2. المرور على العلامات
         for (let i = 0; i < PANNEAUX_LIST.length; i++) {
             const sign = PANNEAUX_LIST[i];
             const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
@@ -309,31 +311,39 @@
                 ? getRawAppPKFromReal(targetAxe, signPK) 
                 : signPK;
 
-            // حساب مسافة العلامة على الخط
+            // 3. حساب مسافة العلامة على الخط الذي نقرنا عليه
             let signDistOnLine;
-            if (currentRoute.info.isReverse) {
+            if (isReverseRoute) {
                 signDistOnLine = totalLength - (drawPK - currentRoute.info.startPK);
             } else {
                 signDistOnLine = drawPK - currentRoute.info.startPK;
             }
 
-            // المسافة بين السيارة والعلامة
-            let distanceToSign = signDistOnLine - distFromStart;
+            // 4. المسافة بين النقرة والعلامة
+            const distanceToSign = signDistOnLine - distFromStart;
 
+            // 5. نتحقق فقط إذا كانت العلامة قريبة
             if (Math.abs(distanceToSign) <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
                 
-                // فلترة الاتجاه
+                // 6. السر كله هنا: مطابقة الاتجاه بشكل صارم
                 let signIsValid = true;
 
-                if (currentDriverBearing !== null) {
-                    const sBack = turf.along(currentRoute.line, Math.max(0, signDistOnLine - 0.05), { units: 'kilometers' });
-                    const sAhead = turf.along(currentRoute.line, Math.min(totalLength, signDistOnLine + 0.05), { units: 'kilometers' });
-                    const localRoadBearing = (turf.bearing(sBack, sAhead) + 360) % 360;
-                    
-                    let diff = Math.abs(currentDriverBearing - localRoadBearing) % 360;
-                    if (diff > 180) diff = 360 - diff;
+                // أ. إذا كانت العلامة لها اتجاه (sens) محدد (مثل MC أو CM)
+                if (sign.sens) {
+                    const cleanSens = String(sign.sens).trim().toUpperCase();
+                    const routeDirCode = isReverseRoute 
+                        ? (currentRoute.info.reverseDir || "").toUpperCase()
+                        : (currentRoute.info.forwardDir || "").toUpperCase();
 
-                    if (diff > 75) signIsValid = false;
+                    // يجب أن يتطابق اتجاه العلامة مع اتجاه المسار الذي نقرنا عليه
+                    if (cleanSens !== routeDirCode) {
+                        signIsValid = false;
+                    }
+                }
+
+                // ب. إذا كان لدينا اتجاه سيارة (GPS)، نتحقق أيضاً من الزاوية
+                if (signIsValid && currentDriverBearing !== null) {
+                    // ... (يمكن ترك هذا الجزء أو حذفه، لأننا اعتمدنا على (أ) وهو كافٍ)
                 }
 
                 if (signIsValid && Math.abs(distanceToSign) < closestDist) {
@@ -356,7 +366,6 @@
             imgEl.removeAttribute('data-current');
         }
     }
-
 
 
 
