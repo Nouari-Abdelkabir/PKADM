@@ -146,7 +146,7 @@ function initApp() {
             rotateControl: false,
             touchRotate: true,
             shiftKeyRotate: true
-        }).setView([31.75, -8.10], 9);
+        }).setView([31.75, -8.10], 12);
 
     osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '© OpenStreetMap',
@@ -171,6 +171,9 @@ function initApp() {
     stationsLayer = L.layerGroup().addTo(map);
 
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
+    map.on('click', function() {
+        map.closePopup();
+    });
 
     // ✅ 1) ارسم المسارات مرة واحدة
     renderRoutesOnly(false);
@@ -195,11 +198,17 @@ function initApp() {
         if (typeof renderOuvragesArtOnMap === 'function') renderOuvragesArtOnMap();
     });
 
-    if (navigator.geolocation) {
+        if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-            function(pos) { map.setView([pos.coords.latitude, pos.coords.longitude], 12); },
-            function() { map.setView([31.75, -8.10], 10); },
-            { timeout: 3000, maximumAge: 60000 }
+            function(pos) { 
+                // ✅ إذا تم تحديد الموقع، نفتح الخريطة بمستوى زوم 9 (نطاق 50 كم تقريباً)
+                map.setView([pos.coords.latitude, pos.coords.longitude], 12); 
+            },
+            function() { 
+                // ✅ في حال رفض المستخدم أو فشل التحديد، نفتح الخريطة على إعداد افتراضي بزوم 9
+                map.setView([31.75, -8.10], 12); 
+            },
+            { timeout: 5000, maximumAge: 60000 }
         );
     }
 
@@ -534,8 +543,11 @@ function locateUser() {
         if (userLocationMarker) map.removeLayer(userLocationMarker);
         userLocationMarker = L.marker([lat, lon]).addTo(map);
 
+                // ✅ 1. البحث السريع عن أقرب مسار
+                // ✅ 1. البحث السريع عن أقرب مسار
         let closestRouteId = null, minDistanceKm = Infinity;
         const userPt = turf.point([lon, lat]);
+        
         Object.keys(loadedLines).forEach(function(id) {
             const snap = turf.nearestPointOnLine(loadedLines[id].line, userPt, { units: 'kilometers' });
             if (snap.properties.dist < minDistanceKm) {
@@ -544,8 +556,22 @@ function locateUser() {
             }
         });
 
+        // ✅ 2. منع القفز بين المسارات المتقاربة (إذا كنا لا نزال على المسار السابق)
+        if (currentRouteId && loadedLines[currentRouteId]) {
+            const snapOld = turf.nearestPointOnLine(loadedLines[currentRouteId].line, userPt, { units: 'kilometers' });
+            if (snapOld.properties.dist < 0.025) { // إذا كنا على بعد أقل من 25 متراً من المسار السابق
+                closestRouteId = currentRouteId;   // نبقى عليه ولا نغيره
+                minDistanceKm = snapOld.properties.dist;
+            }
+        }
+        
         const distanceMeters = minDistanceKm * 1000;
-        if (closestRouteId) inspectRoutePoint({ latlng: { lat: lat, lng: lon } }, closestRouteId);
+
+        // ✅ 3. تحديث الموقع (هذا هو الاستدعاء الوحيد)
+        if (closestRouteId) {
+            currentRouteId = closestRouteId;
+            inspectRoutePoint({ latlng: { lat: lat, lng: lon } }, closestRouteId);
+        }
 
         const smsBtn = document.getElementById('sos-sms-btn');
         const waBtn = document.getElementById('sos-wa-btn');

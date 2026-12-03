@@ -49,10 +49,10 @@ const PANNEAUX_LIST = [
 { axe: "A3", pk: "221+400", sens: " MA", photo: "lv120.jpg" },
 { axe: "A3", pk: "223+700", sens: " MA", photo: "Arrêt et stationnement interdits.jpg" },
 { axe: "A3", pk: "225+200", sens: " MA", photo: "lv120.jpg" },
-{ axe: "A3", pk: "228+100", sens: " MA", photo: "Cédez le passage.jpg" },
-{ axe: "A3", pk: "228+250", sens: " MA", photo: "5050.jpg" },
-{ axe: "A3", pk: "228+450", sens: " MA", photo: "lv120.jpg" },
-{ axe: "A3", pk: "229+800", sens: " MA", photo: "Arrêt et stationnement interdits.jpg" },
+{ axe: "A3", pk: "228+020", sens: " MA", photo: "Cédez le passage.jpg" },
+{ axe: "A3", pk: "228+127", sens: " MA", photo: "5050.jpg" },
+{ axe: "A3", pk: "228+372", sens: " MA", photo: "lv120.jpg" },
+{ axe: "A3", pk: "230+200", sens: " MA", photo: "Arrêt et stationnement interdits.jpg" },
 { axe: "Echangeur Targa (Bretelle 1)", pk: "0+020", sens: "", photo: "lv80.jpg" },
 { axe: "Echangeur Targa (Bretelle 1)", pk: "0+120", sens: "", photo: "lv60.jpg" },
 { axe: "Echangeur Targa (Bretelle 1)", pk: "0+220", sens: "", photo: "40virage2.jpg" },
@@ -187,9 +187,9 @@ const PANNEAUX_LIST = [
 { axe: "A3", pk: "222+600", sens: " AM", photo: "70m.jpg" },
 { axe: "A3", pk: "224+600", sens: " AM", photo: "Arrêt et stationnement interdits.jpg" },
 { axe: "A3", pk: "226+500", sens: " AM", photo: "lv120.jpg" },
-{ axe: "A3", pk: "229+400", sens: " AM", photo: "Arrêt et stationnement interdits.jpg" },
-{ axe: "A3", pk: "231+350", sens: " AM", photo: "lv120.jpg" },
-{ axe: "A3", pk: "231+500", sens: " AM", photo: "5050.jpg" },
+{ axe: "A3", pk: "229+600", sens: " AM", photo: "Arrêt et stationnement interdits.jpg" },
+{ axe: "A3", pk: "231+460", sens: " AM", photo: "lv120.jpg" },
+{ axe: "A3", pk: "231+670", sens: " AM", photo: "5050.jpg" },
 { axe: "Echangeur Targa (Voie acce)", pk: "0+540", sens: "", photo: "stopar.jpg" },
 { axe: "Echangeur Targa (Bretelle 2)", pk: "0+490", sens: "", photo: "Cédez le passage.jpg" },
 { axe: "Echangeur Targa (Bretelle 2)", pk: "0+390", sens: "", photo: "ceder virage1.jpg" },
@@ -252,8 +252,6 @@ const PANNEAUX_LIST = [
 { axe: "Echangeur Chichaoua (Bretelle 1)", pk: "0+100", sens: "", photo: "lv60.jpg" },
 { axe: "Echangeur Chichaoua (Bretelle 1)", pk: "0+020", sens: "", photo: "lv80.jpg" },
 { axe: "A3", pk: "282+150", sens: " AM", photo: "interdit a gauche.jpg" },
-
-
 
 
 ];

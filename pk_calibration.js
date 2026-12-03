@@ -6,6 +6,7 @@ const PK_CALIBRATION_TABLE = {
     "A3": [
         { appPK: 199.000, realPK: 199.000 },
         { appPK: 215.000, realPK: 215.000 },
+        { appPK: 227.992, realPK: 228.000 },
         { appPK: 231.960, realPK: 232.000 },
         { appPK: 232.960, realPK: 233.000 },
         { appPK: 235.950, realPK: 236.000 },
