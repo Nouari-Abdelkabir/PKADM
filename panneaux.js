@@ -150,12 +150,9 @@
             const drawPK = (typeof getRawAppPKFromReal === 'function') ? getRawAppPKFromReal(targetAxe, signPK) : signPK;
 
             Object.values(loadedLines).forEach(function(routeObj) {
-                // ✅ التعديل 1: تجاهل الاتجاه المعاكس لتجنب التكرار
-                if (routeObj.info.isReverse) return;
-
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) return;
                 if (!isMatchingDirection(routeObj, sign.sens, null)) return;
-
+                
                 const axisStart = routeObj.info.startPK;
                 const axisLen = turf.length(routeObj.line, { units: 'kilometers' });
                 const axisEnd = axisStart + axisLen;
@@ -278,7 +275,8 @@
         }
     });
 
-    function checkNearbyTrafficSigns(lat, lon, routeId) {
+    // استبدل دالة checkNearbyTrafficSigns بالكامل:
+        function checkNearbyTrafficSigns(lat, lon, routeId) {
         if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
             if (mapSignsLayer) mapSignsLayer.clearLayers();
             circleDiv.style.display = 'none';
@@ -286,53 +284,64 @@
         }
 
         if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
+
+        const currentRoute = loadedLines[routeId];
         
-        const baseId = routeId.replace('_rev', '');
-        const candidateRoutes = (currentDriverBearing !== null)
-            ? [loadedLines[baseId], loadedLines[baseId + '_rev']].filter(Boolean)
-            : [loadedLines[routeId]].filter(Boolean);
-            
+        // حساب موقع السيارة على الخط
+        const clickedPt = turf.point([lon, lat]);
+        const snapped = turf.nearestPointOnLine(currentRoute.line, clickedPt, { units: 'kilometers' });
+        const distFromStart = snapped.properties.location;
+        const totalLength = turf.length(currentRoute.line, { units: 'kilometers' });
+
         let activeSign = null;
         let closestDist = Infinity;
-        
-        candidateRoutes.forEach(function(routeObj) {
-            const clickedPt = turf.point([lon, lat]);
-            const snapped = turf.nearestPointOnLine(routeObj.line, clickedPt, { units: 'kilometers' });
 
-            const distFromStart = snapped.properties.location;
-            const totalLength = turf.length(routeObj.line, { units: 'kilometers' });
-            const driverPK = routeObj.info.isReverse 
-                ? (routeObj.info.startPK + totalLength - distFromStart) 
-                : (routeObj.info.startPK + distFromStart);
+        for (let i = 0; i < PANNEAUX_LIST.length; i++) {
+            const sign = PANNEAUX_LIST[i];
+            const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
+            
+            if (currentRoute.info.name.toUpperCase().indexOf(targetAxe) === -1) continue;
 
-            for (let i = 0; i < PANNEAUX_LIST.length; i++) {
-                const sign = PANNEAUX_LIST[i];
+            const signPK = parseSignPK(sign.pk);
+            if (isNaN(signPK)) continue;
 
-                const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
-                if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) continue;
+            const drawPK = (typeof getRawAppPKFromReal === 'function') 
+                ? getRawAppPKFromReal(targetAxe, signPK) 
+                : signPK;
 
-                if (!isMatchingDirection(routeObj, sign.sens, currentDriverBearing, clickedPt)) continue;
+            // حساب مسافة العلامة على الخط
+            let signDistOnLine;
+            if (currentRoute.info.isReverse) {
+                signDistOnLine = totalLength - (drawPK - currentRoute.info.startPK);
+            } else {
+                signDistOnLine = drawPK - currentRoute.info.startPK;
+            }
 
-                const signPK = parseSignPK(sign.pk);
-                if (isNaN(signPK)) continue;
+            // المسافة بين السيارة والعلامة
+            let distanceToSign = signDistOnLine - distFromStart;
 
-                // ✅ التعديل 2: تحويل PK الحقيقي إلى PK التطبيق قبل المقارنة
-                const drawPK = (typeof getRawAppPKFromReal === 'function') 
-                    ? getRawAppPKFromReal(targetAxe, signPK) 
-                    : signPK;
+            if (Math.abs(distanceToSign) <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
+                
+                // فلترة الاتجاه
+                let signIsValid = true;
 
-                let distanceToSign = routeObj.info.isReverse 
-                    ? (drawPK - driverPK)
-                    : (driverPK - drawPK);
+                if (currentDriverBearing !== null) {
+                    const sBack = turf.along(currentRoute.line, Math.max(0, signDistOnLine - 0.05), { units: 'kilometers' });
+                    const sAhead = turf.along(currentRoute.line, Math.min(totalLength, signDistOnLine + 0.05), { units: 'kilometers' });
+                    const localRoadBearing = (turf.bearing(sBack, sAhead) + 360) % 360;
+                    
+                    let diff = Math.abs(currentDriverBearing - localRoadBearing) % 360;
+                    if (diff > 180) diff = 360 - diff;
 
-                if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
-                    if (Math.abs(distanceToSign) < closestDist) {
-                        closestDist = Math.abs(distanceToSign);
-                        activeSign = sign;
-                    }
+                    if (diff > 75) signIsValid = false;
+                }
+
+                if (signIsValid && Math.abs(distanceToSign) < closestDist) {
+                    closestDist = Math.abs(distanceToSign);
+                    activeSign = sign;
                 }
             }
-        });
+        }
 
         const imgEl = document.getElementById('traffic-sign-img');
         if (activeSign) {
@@ -348,6 +357,11 @@
         }
     }
 
+
+
+
+
+
     window.addEventListener('togglePanneauxLayer', function(e) {
         if (!e.detail) {
             if (mapSignsLayer) {
@@ -359,6 +373,17 @@
             if (mapSignsLayer && typeof map !== 'undefined' && map) mapSignsLayer.addTo(map);
             renderSignsOnMap();
         }
+    });
+
+        // ✅ ربط المحاكاة مع panneaux
+    window.addEventListener('simulationGpsUpdate', function(e) {
+        const { lat, lon, routeId, bearing } = e.detail;
+        // تحديث اتجاه السيارة الوهمية
+        if (bearing !== undefined) {
+            currentDriverBearing = bearing;
+        }
+        // استدعاء فحص العلامات
+        checkNearbyTrafficSigns(lat, lon, routeId);
     });
 
 })();
