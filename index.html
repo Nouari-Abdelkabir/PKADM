@@ -2,223 +2,109 @@
 <html dir="rtl" lang="ar">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%23e74c3c%22%3E%3Cpath%20d%3D%22M12%202C8.13%202%205%205.13%205%209c0%205.25%207%2013%207%2013s7-7.75%207-13c0-3.87-3.13-7-7-7zm0%209.5c-1.38%200-2.5-1.12-2.5-2.5s1.12-2.5%202.5-2.5%202.5%201.12%202.5%202.5-1.12%202.5-2.5%202.5z%22/%3E%3C/svg%3E">
     <title>PK ADM - الطريق السيار</title>
     <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <!-- الشريط العلوي المدمج -->
-    <header class="top-navbar">
-        <div class="nav-brand">
-            <span id="app-title">🛣️ PK ADM</span>
-            <span id="status-badge" class="status-badge">⏳</span>
-        </div>
-
-         <div class="nav-actions">
-            <!--<button id="excel-panel-btn" class="nav-btn btn-excel" onclick="toggleExcelDrawer()">📊 <span data-i18n="auditBtn">تدقيق Excel</span></button>-->
-            <button id="gps-btn" class="nav-btn btn-gps" onclick="locateUser()">📍 <span data-i18n="gpsBtn">موقعي</span></button>
-            <button id="lang-btn" class="nav-btn btn-lang" onclick="toggleLanguage()">FR</button>
-            <button id="menu-toggle-btn" class="nav-btn btn-menu" onclick="toggleControlDrawer()">☰ <span data-i18n="toolsBtn">الأدوات</span></button>
-        </div>
-            <!-- إعدادات تثبيت التطبيق على الهاتف (PWA) -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1a365d">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
 
+    <!-- ===== الشريط العلوي ===== -->
+    <header class="top-navbar">
+        <div class="nav-brand">
+            <span id="app-title">🛣️ PK ADM</span>
+            <span id="status-badge" class="status-badge">⏳</span>
+        </div>
+        <div class="nav-actions">
+            <!-- زر اللغة -->
+            <button id="lang-btn" class="nav-btn btn-lang" onclick="toggleLanguage()">FR</button>
+            <!-- زر الإعدادات -->
+            <button id="settings-btn" class="nav-btn btn-settings" onclick="toggleSettingsDrawer()">
+                ⚙️ <span data-i18n="settingsBtn">إعدادات</span>
+            </button>
+            <!-- زر الموقع -->
+            <button id="gps-btn" class="nav-btn btn-gps" onclick="locateUser()">
+                📍 <span data-i18n="gpsBtn">موقعي</span>
+            </button>
+        </div>
     </header>
 
-    <!-- القائمة المنسدلة القابلة للطي (تظهر عند الضغط على زر الأدوات) -->
-        <!-- القائمة المنسدلة المقسمة إلى أقسام قابلة للطي -->
-    <div id="control-drawer" class="control-drawer collapsed">
-        <!-- زر قفل سريع لتأمين القائمة فوراً -->
-        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-            <button onclick="lockAdminDrawer()" style="background:#e53e3e; color:white; border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:4px;">
-                🔒 <span data-i18n="lockBtn">قفل الأدوات</span>
-            </button>
-        </div>
-        
-        <!-- القسم 1: إضافة / تعديل محطة (قابل للطي) -->
-        <div class="drawer-section">
-            <button id="station-form-accordion-btn" class="accordion-btn" onclick="toggleAccordion('station-form-content', this)">
-                <span>➕ <span data-i18n="addStationTitle">إضافة / تعديل محطة</span></span>
-                <span class="arrow">▼</span>
-            </button>
-            <div id="station-form-content" class="accordion-content collapsed">
-                <label data-i18n="routeLabel">المسار / البدال:</label>
-                <select id="direction"></select>
+    <!-- ===== درج الإعدادات ===== -->
+    <div id="settings-drawer" class="settings-drawer collapsed">
+        <h4 data-i18n="layersTitle">الطبقات المعروضة</h4>
 
-                <label data-i18n="pkLabel">النقطة الكيلومترية (PK):</label>
-                <input type="text" id="pk" placeholder="215+620" />
+        <label class="layer-toggle-row">
+            <span>🛣️ <span data-i18n="layerRoutes">مسارات الطريق</span></span>
+            <input type="checkbox" checked onchange="toggleMapLayer('routes', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>📏 <span data-i18n="layerPk">النقاط الكيلومترية</span></span>
+            <input type="checkbox" checked onchange="toggleMapLayer('pk', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>🚸 <span data-i18n="layerPanneaux">التشوير الطرقي</span></span>
+            <input type="checkbox" checked onchange="toggleMapLayer('panneaux', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>🌉 <span data-i18n="layerOa">المنشآت الفنية</span></span>
+            <input type="checkbox" onchange="toggleMapLayer('oa', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>⛽ <span data-i18n="layerStations">المحطات والاستراحات</span></span>
+            <input type="checkbox" checked onchange="toggleMapLayer('stations', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>🧭 <span data-i18n="layerCompass">البوصلة</span></span>
+            <input type="checkbox" onchange="toggleMapLayer('compass', this.checked)">
+        </label>
+        <label class="layer-toggle-row">
+            <span>🚗 <span data-i18n="layerAutoRotate">دوران مع السيارة</span></span>
+            <input type="checkbox" onchange="toggleMapLayer('autoRotate', this.checked)">
+        </label>
 
-                <label data-i18n="nameLabel">اسم المحطة / المنشأة:</label>
-                <input type="text" id="stationName" placeholder="Ouvrage / Aire..." />
-                <!-- حقل اختيار صورة اللوغو من مجلد image -->
-                <label data-i18n="logoLabel">شعار الباحة (اختياري من مجلد image):</label>
-                <input type="text" id="stationLogo" placeholder="مثلاً: afriquia.png" style="direction:ltr;" />
+        <div class="settings-separator"></div>
 
-                <button id="save-station-btn" class="action-btn btn-green" onclick="addOrUpdateStation()">+ <span data-i18n="addBtn">إضافة للخريطة</span></button>
-                <button id="cancel-edit-btn" class="action-btn btn-gray" style="display:none;" onclick="cancelStationEdit()">✖ <span data-i18n="cancelBtn">إلغاء التعديل</span></button>
-                <button class="action-btn btn-yellow" onclick="downloadStationsFile()">💾 تحميل ملف المحطات (defaultStations)</button>
-            </div>
-        </div>
-
-        <!-- القسم 2: أدوات المسار والبيانات (قابل للطي) -->
-        <div class="drawer-section">
-            <button class="accordion-btn" onclick="toggleAccordion('route-tools-content', this)">
-                <span>🛠️ <span data-i18n="routeToolsTitle">أدوات المسار والبيانات</span></span>
-                <span class="arrow">▼</span>
-            </button>
-            <div id="route-tools-content" class="accordion-content collapsed">
-                <button id="edit-route-btn" class="action-btn btn-purple" onclick="toggleEditRoute()">✏️ <span data-i18n="editRouteBtn">تعديل مسار الطريق</span></button>
-                <button class="action-btn btn-yellow" onclick="downloadRouteCoords()">💾 <span data-i18n="downloadCoordsBtn">تحميل إحداثيات المسار</span></button>
-                <button class="action-btn btn-yellow" onclick="exportToCSV()">📥 <span data-i18n="exportCsvBtn">تصدير إلى Excel (CSV)</span></button>
-            </div>
-        </div>
-
-        <!-- القسم 3: المحطات المسجلة (قابل للطي) -->
-        <div class="drawer-section">
-            <button class="accordion-btn" onclick="toggleAccordion('stations-accordion-content', this)">
-                <span>📋 <span data-i18n="savedStationsTitle">المحطات المسجلة</span> (<span id="stations-count">0</span>)</span>
-                <span class="arrow">▼</span>
-            </button>
-            <div id="stations-accordion-content" class="accordion-content collapsed">
-                <div id="stations-list-container"></div>
-                <button class="action-btn btn-red" style="margin-top:8px;" onclick="clearStations()">🗑️ <span data-i18n="clearAllBtn">مسح الكل</span></button>
-            </div>
-        </div>
-                <!-- القسم 4: مسار الدورية وحساب الكيلومترات (قابل للطي) -->
-        <div class="drawer-section">
-            <button class="accordion-btn" style="background:#ebf8ff; border-color:#90cdf4;" onclick="toggleAccordion('patrol-circuit-content', this)">
-                <span>🚓 <span data-i18n="patrolTitle">مسار الدورية وحساب الكيلومترات</span></span>
-                <span class="arrow">▼</span>
-            </button>
-            <div id="patrol-circuit-content" class="accordion-content collapsed">
-                <label data-i18n="selectSegmentAxis">اختر المحور / البدال:</label>
-                <select id="patrol-route-select"></select>
-
-                <div style="display:flex; gap:5px; margin-top:4px;">
-                    <div style="flex:1;">
-                        <label data-i18n="fromPkLabel">من (PK):</label>
-                        <input type="text" id="patrol-start-pk" placeholder="199+000" />
-                    </div>
-                    <div style="flex:1;">
-                        <label data-i18n="toPkLabel">إلى (PK):</label>
-                        <input type="text" id="patrol-end-pk" placeholder="209+100" />
-                    </div>
-                </div>
-
-                <button class="action-btn btn-green" onclick="addPatrolSegment()">+ <span data-i18n="addSegBtn">إضافة مقطع للدورية</span></button>
-
-                <!-- عداد الكيلومترات الإجمالي -->
-                <div class="mileage-box">
-                    <span data-i18n="totalMileageLabel">المسافة الإجمالية للدورية:</span>
-                    <strong id="total-patrol-km" style="font-size:15px; color:#2b6cb0;">0.000 km</strong>
-                </div>
-
-                <!-- قائمة مقاطع الدورية (قابلة للتعديل والحذف عند وقوع حادث) -->
-                <div id="patrol-segments-list" style="margin-top:6px; max-height:140px; overflow-y:auto;"></div>
-
-                <!-- أزرار تحريك سيارة المساعدة -->
-                <div style="display:flex; gap:5px; margin-top:8px;">
-                    <button id="play-car-btn" class="action-btn btn-purple" style="margin:0;" onclick="toggleCarSimulation()">▶️ <span data-i18n="startCarBtn">تحريك السيارة</span></button>
-                    <button class="action-btn btn-gray" style="margin:0; width:auto; padding:0 10px;" onclick="resetCarSimulation()">⏹️</button>
-                </div>
-                <div id="car-live-status" style="font-size:11px; text-align:center; margin-top:5px; color:#2d3748; font-weight:bold;"></div>
-
-                <button class="action-btn btn-yellow" onclick="exportPatrolCSV()">📥 <span data-i18n="exportPatrolBtn">تصدير تقرير الكيلومترات</span></button>
-                <button class="action-btn btn-red" onclick="clearPatrolCircuit()">🗑️ <span data-i18n="clearPatrolBtn">مسح مسار الدورية</span></button>
-            </div>
-        </div>
-
-
-
-
+        <h4 data-i18n="baseMapTitle">نوع الخريطة</h4>
+        <label class="layer-toggle-row">
+            <span>🗺️ <span data-i18n="baseSimple">خريطة عادية</span></span>
+            <input type="radio" name="basemap" checked onchange="switchBaseMap('osm')">
+        </label>
+        <label class="layer-toggle-row">
+            <span>🛰️ <span data-i18n="baseSat">قمر صناعي</span></span>
+            <input type="radio" name="basemap" onchange="switchBaseMap('sat')">
+        </label>
     </div>
 
-
-     <!-- شريط علوي لعرض النقطة الكيلومترية وأزرار طلب المساعدة (تظهر فقط للواقف داخل الطريق السيار) -->
+    <!-- ===== شريط PK العلوي ===== -->
     <div id="pk-top-banner" class="info-banner top-banner" style="display: none;">
         <span id="pk-display-text">PK 000+000</span>
-        
-        <!-- أزرار إرسال البلاغ (مخفية افتراضياً ولا تظهر إلا للواقف داخل نطاق 200م) -->
         <a id="sos-sms-btn" href="#" class="sos-btn btn-sms" style="display: none;">📩 SMS</a>
         <a id="sos-wa-btn" href="#" target="_blank" class="sos-btn btn-wa" style="display: none;">💬 WhatsApp</a>
     </div>
 
-    <!-- شريط عرض إحداثيات GPS -->
+    <!-- ===== شريط GPS السفلي ===== -->
     <div id="gps-bottom-banner" class="info-banner bottom-banner" style="display: none;">
         <span id="gps-display-text">00.000000, -00.000000</span>
     </div>
 
-    <!-- لوحة تدقيق ملفات Excel/CSV السفلية (قابلة للطي) -->
-    <div id="excel-drawer" class="excel-drawer collapsed">
-        <div class="excel-header">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display:none;" onchange="handleExcelUpload(event)" />
-                <button class="nav-btn btn-green" onclick="document.getElementById('excel-file-input').click()">📂 <span data-i18n="importExcelBtn">استيراد Excel / CSV</span></button>
-                <button class="nav-btn btn-yellow" onclick="exportAuditedExcel()">📥 <span data-i18n="exportExcelBtn">تصدير الملف المدقق</span></button>
-                
-                <!-- أزرار تصفية المركبات -->
-                <div class="filter-pills">
-                    <button class="pill-btn active" onclick="filterExcelRows('ALL', this)">الكل</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M1', this)">M1</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M2', this)">M2</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M3', this)">M3</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M4', this)">M4</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M5', this)">M5</button>
-                    <button class="pill-btn" onclick="filterExcelRows('M6', this)">M6</button>
-                    <button class="pill-btn pill-alert" onclick="filterExcelRows('ANOMALY', this)">⚠️ انحراف / حادث</button>
-                </div>
-            </div>
-            <button class="nav-btn btn-red" style="padding:4px 8px;" onclick="toggleExcelDrawer()">✖</button>
-        </div>
-
-        <div id="excel-summary-bar" class="excel-summary-bar">
-            يرجى استيراد ملف Excel (.xlsx) أو CSV لبدء التدقيق ورسم المسارات...
-        </div>
-
-        <div class="excel-table-wrapper">
-            <table id="excel-audit-table">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Poste</th>
-                        <th>Mobile</th>
-                        <th>Réel</th>
-                        <th>Théorique</th>
-                        <th>Ecart</th>
-                        <th>KM Comp.</th>
-                        <th>Détail de calcul (قابل للتعديل)</th>
-                        <th>Observations</th>
-                        <th>خريطة</th>
-                    </tr>
-                </thead>
-                <tbody id="excel-table-body"></tbody>
-            </table>
-        </div>
-    </div>
-
-
-
-    <!-- الخريطة تملأ الشاشة بالكامل -->
+    <!-- ===== الخريطة ===== -->
     <div id="map"></div>
 
+    <!-- ===== السكربتات ===== -->
     <script src="routes.js"></script>
     <script src="pk_calibration.js"></script>
-    <script src="script.js?v=5"></script>
+    <script src="script.js?v=8"></script>
     <script src="panneaux_data.js"></script>
     <script src="panneaux.js"></script>
-     <script src="settings.js"></script>
-     <script src="oa_data.js"></script>
+    <script src="oa_data.js"></script>
     <script src="oa.js"></script>
     <script src="compass.js"></script>
     <script src="install_app.js"></script>
-    
-    
+
 </body>
 </html>
-

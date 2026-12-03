@@ -14,7 +14,7 @@
     style.innerHTML = `
         #traffic-sign-circle {
             position: fixed;
-            bottom: 65px; /* تم النقل من الأعلى إلى أسفل يمين الشاشة */
+            bottom: 65px;
             right: 14px;
             width: 72px;
             height: 72px;
@@ -70,7 +70,7 @@
     let prevDriverCoord = null;
     let currentDriverBearing = null;
 
-    // 2. إدارة إبقاء شاشة الهاتف مضاءة (Screen Wake Lock) أثناء القيادة
+    // 2. إدارة إبقاء شاشة الهاتف مضاءة
     async function requestScreenWakeLock() {
         try {
             if ('wakeLock' in navigator && !wakeLock) {
@@ -86,7 +86,6 @@
         }
     }
 
-    // إعادة تفعيل قفل الشاشة إذا عاد السائق للتطبيق بعد تصغيره
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && typeof isGpsActive !== 'undefined' && isGpsActive) {
             requestScreenWakeLock();
@@ -102,40 +101,33 @@
         return parseFloat(clean);
     }
 
-    // حساب الفرق بين زاويتين (0 إلى 180 درجة)
     function getAngleDifference(a, b) {
         let diff = Math.abs(a - b) % 360;
         return diff > 180 ? 360 - diff : diff;
     }
 
-    // التحقق من تطابق اتجاه السائق (سواء من GPS Heading أو من المسار المختار بالماوس)
-    // التحقق من تطابق اتجاه السائق بدقة على المقطع المحلي (100 متر حول السيارة)
     function isMatchingDirection(routeObj, signSens, driverBearing, driverPt) {
         const cleanSens = String(signSens || "").trim().toUpperCase();
         const routeDirCode = routeObj.info.isReverse 
             ? (routeObj.info.reverseDir || "").toUpperCase()
             : (routeObj.info.forwardDir || "").toUpperCase();
 
-        // إذا كان المسار باتجاه واحد (وصلة بدال) ولم يُحدد له forwardDir
         if (!routeObj.info.hasReverse && !routeDirCode) {
             return true;
         }
 
         if (cleanSens !== routeDirCode) return false;
 
-        // إذا توفرت زاوية حركة السيارة الفعلية (Heading)، نقارنها باتجاه الطريق في نفس مكان السيارة بالضبط
         if (driverBearing !== null && !isNaN(driverBearing) && driverPt) {
             const snapped = turf.nearestPointOnLine(routeObj.line, driverPt, { units: 'kilometers' });
             const locKm = snapped.properties.location;
             const totalLen = turf.length(routeObj.line, { units: 'kilometers' });
 
-            // أخذ نقطتين قريبتين جداً حول موقع السيارة (50م قبل و 50م بعد) لمعرفة زاوية المنعرج الحالي بدقة
             const pBack = turf.along(routeObj.line, Math.max(0, locKm - 0.05), { units: 'kilometers' });
             const pAhead = turf.along(routeObj.line, Math.min(totalLen, locKm + 0.05), { units: 'kilometers' });
 
             const localRoadBearing = (turf.bearing(pBack, pAhead) + 360) % 360;
 
-            // إذا كان الفرق أقل من 75 درجة فالسائق يسير في نفس اتجاه هذا الشريط قطعاً
             if (getAngleDifference(driverBearing, localRoadBearing) > 75) {
                 return false;
             }
@@ -143,15 +135,14 @@
         return true;
     }
 
-
-    // 3. رسم العلامات بجانب المسار بحجم ثابت على الأرض (قطر 20 متر)
-       let precomputedSigns = null;
+    // 3. رسم العلامات بجانب المسار
+    let precomputedSigns = null;
 
     function prepareSignsCoordinates() {
         if (precomputedSigns || typeof PANNEAUX_LIST === 'undefined' || typeof loadedLines === 'undefined') return;
         precomputedSigns = [];
 
-          PANNEAUX_LIST.forEach(function(sign) {
+        PANNEAUX_LIST.forEach(function(sign) {
             const signPK = parseSignPK(sign.pk);
             if (isNaN(signPK)) return;
 
@@ -159,6 +150,9 @@
             const drawPK = (typeof getRawAppPKFromReal === 'function') ? getRawAppPKFromReal(targetAxe, signPK) : signPK;
 
             Object.values(loadedLines).forEach(function(routeObj) {
+                // ✅ التعديل 1: تجاهل الاتجاه المعاكس لتجنب التكرار
+                if (routeObj.info.isReverse) return;
+
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) return;
                 if (!isMatchingDirection(routeObj, sign.sens, null)) return;
 
@@ -166,7 +160,6 @@
                 const axisLen = turf.length(routeObj.line, { units: 'kilometers' });
                 const axisEnd = axisStart + axisLen;
 
-                // استخدم drawPK هنا بدلاً من signPK
                 if (drawPK >= axisStart && drawPK <= axisEnd) {
                     const distOnLine = routeObj.info.isReverse ? (axisEnd - drawPK) : (drawPK - axisStart);
                     const ptOnRoad = turf.along(routeObj.line, distOnLine, { units: 'kilometers' });
@@ -174,11 +167,8 @@
                     const p2 = turf.along(routeObj.line, Math.min(axisLen, distOnLine + 0.02), { units: 'kilometers' });
                     const bearing = turf.bearing(p1, p2);
 
-                                         // 1. للطرق الأحادية (البدالات): يمين السائق دائماً هو (bearing + 90)
-                    // 2. للطرق المزدوجة (A3 و Pénétrante): يخرج التشوير للخارج على جانبي الطريق (bearing - 90)
                     const angleOffset = routeObj.info.hasReverse ? -90 : 90;
                     const signPos = turf.destination(ptOnRoad, OFFSET_FROM_ROAD_KM, bearing + angleOffset, { units: 'kilometers' });
-
 
                     precomputedSigns.push({
                         sign: sign,
@@ -201,13 +191,12 @@
         prepareSignsCoordinates();
         if (!precomputedSigns) return;
 
-        const viewBounds = map.getBounds(); // إطار الشاشة الحالي فقط
+        const viewBounds = map.getBounds();
         const centerLat = map.getCenter().lat;
         const metersPerPixel = 40075016.686 * Math.abs(Math.cos(centerLat * Math.PI / 180)) / Math.pow(2, map.getZoom() + 8);
         const pixelDiameter = Math.max(10, Math.round(SIGN_DIAMETER_METERS / metersPerPixel));
 
         precomputedSigns.forEach(function(item) {
-            // لا يرسم إلا العلامات الظاهرة داخل شاشة المستخدم حالياً
             if (!viewBounds.contains(item.signLatLng)) return;
 
             L.polyline([item.roadLatLng, item.signLatLng], { color: '#1a365d', weight: 1.5 }).addTo(mapSignsLayer);
@@ -221,10 +210,14 @@
                 iconAnchor: Array(pixelDiameter / 2, pixelDiameter / 2)
             });
 
-            L.marker(item.signLatLng, { icon: signIcon }).addTo(mapSignsLayer);
+            L.marker(item.signLatLng, { icon: signIcon })
+            .addTo(mapSignsLayer)
+            .on('click', function() {
+                const center = L.latLng(item.signLatLng[0], item.signLatLng[1]);
+                map.fitBounds(center.toBounds(1000));
+            });
         });
     }
-
 
     // 4. ربط الأحداث مع الخريطة و GPS
     const waitForMapTimer = setInterval(function() {
@@ -255,53 +248,53 @@
             inspectRoutePoint = function(e, routeId) {
                 originalInspect(e, routeId);
 
-                // حساب اتجاه حركة السيارة (Heading) إذا كان GPS مفعلاً وتحركت السيارة أكثر من 5 أمتار
                 if (typeof isGpsActive !== 'undefined' && isGpsActive && !e.originalEvent) {
                     const newPt = turf.point([e.latlng.lng, e.latlng.lat]);
                     if (prevDriverCoord) {
                         const movedKm = turf.distance(prevDriverCoord, newPt, { units: 'kilometers' });
-                        if (movedKm > 0.005) { // أكثر من 5 أمتار
+                        if (movedKm > 0.005) {
                             currentDriverBearing = (turf.bearing(prevDriverCoord, newPt) + 360) % 360;
                             prevDriverCoord = newPt;
                         }
                     } else {
-prevDriverCoord = newPt;
-}
-} else {
-// في حالة النقر اليدوي بالماوس للتجربة، نلغي قيد زاوية الحركة
-currentDriverBearing = null;
-}
-checkNearbyTrafficSigns(e.latlng.lat, e.latlng.lng, routeId);
-};
-}
-if (typeof hideInspectionBanners === 'function') {
-const originalHide = hideInspectionBanners;
-hideInspectionBanners = function() {
-originalHide();
-circleDiv.style.display = 'none';
-releaseScreenWakeLock();
-prevDriverCoord = null;
-currentDriverBearing = null;
-};
-}
-});
-function checkNearbyTrafficSigns(lat, lon, routeId) {
-    
-  if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
-    if (mapSignsLayer) mapSignsLayer.clearLayers();
-    circleDiv.style.display = 'none';
-     return;
-     
-    }
+                        prevDriverCoord = newPt;
+                    }
+                } else {
+                    currentDriverBearing = null;
+                }
+                checkNearbyTrafficSigns(e.latlng.lat, e.latlng.lng, routeId);
+            };
+        }
 
-if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
- // إذا كان النقر بالماوس أو السيارة متوقفة، نفحص المسار المحدد فقط (routeId) لعدم الخلط بين الاتجاهين
+        if (typeof hideInspectionBanners === 'function') {
+            const originalHide = hideInspectionBanners;
+            hideInspectionBanners = function() {
+                originalHide();
+                circleDiv.style.display = 'none';
+                releaseScreenWakeLock();
+                prevDriverCoord = null;
+                currentDriverBearing = null;
+            };
+        }
+    });
+
+    function checkNearbyTrafficSigns(lat, lon, routeId) {
+        if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
+            if (mapSignsLayer) mapSignsLayer.clearLayers();
+            circleDiv.style.display = 'none';
+            return;
+        }
+
+        if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
+        
         const baseId = routeId.replace('_rev', '');
         const candidateRoutes = (currentDriverBearing !== null)
             ? [loadedLines[baseId], loadedLines[baseId + '_rev']].filter(Boolean)
             : [loadedLines[routeId]].filter(Boolean);
-let activeSign = null;
-let closestDist = Infinity;
+            
+        let activeSign = null;
+        let closestDist = Infinity;
+        
         candidateRoutes.forEach(function(routeObj) {
             const clickedPt = turf.point([lon, lat]);
             const snapped = turf.nearestPointOnLine(routeObj.line, clickedPt, { units: 'kilometers' });
@@ -315,21 +308,22 @@ let closestDist = Infinity;
             for (let i = 0; i < PANNEAUX_LIST.length; i++) {
                 const sign = PANNEAUX_LIST[i];
 
-                // 1. فحص تطابق اسم المحور/البدال (بعد تعريف sign)
                 const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
                 if (routeObj.info.name.toUpperCase().indexOf(targetAxe) === -1) continue;
 
-                // 2. فحص الاتجاه
                 if (!isMatchingDirection(routeObj, sign.sens, currentDriverBearing, clickedPt)) continue;
 
                 const signPK = parseSignPK(sign.pk);
                 if (isNaN(signPK)) continue;
 
-                // موجبة (+) = السائق قبل العلامة (تظهر من 300م قبلها)
-                // سالبة (-) = السائق تجاوز العلامة (تختفي بعد 100م من تجاوزها)
+                // ✅ التعديل 2: تحويل PK الحقيقي إلى PK التطبيق قبل المقارنة
+                const drawPK = (typeof getRawAppPKFromReal === 'function') 
+                    ? getRawAppPKFromReal(targetAxe, signPK) 
+                    : signPK;
+
                 let distanceToSign = routeObj.info.isReverse 
-                    ? (signPK - driverPK)
-                    : (driverPK - signPK);
+                    ? (drawPK - driverPK)
+                    : (driverPK - drawPK);
 
                 if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
                     if (Math.abs(distanceToSign) < closestDist) {
@@ -340,21 +334,21 @@ let closestDist = Infinity;
             }
         });
 
+        const imgEl = document.getElementById('traffic-sign-img');
+        if (activeSign) {
+            const newSrc = SIGNS_FOLDER + encodeURIComponent(activeSign.photo);
+            if (imgEl.getAttribute('data-current') !== activeSign.photo) {
+                imgEl.src = newSrc;
+                imgEl.setAttribute('data-current', activeSign.photo);
+            }
+            circleDiv.style.display = 'flex';
+        } else {
+            circleDiv.style.display = 'none';
+            imgEl.removeAttribute('data-current');
+        }
+    }
 
-const imgEl = document.getElementById('traffic-sign-img');
-if (activeSign) {
-const newSrc = SIGNS_FOLDER + encodeURIComponent(activeSign.photo);
-if (imgEl.getAttribute('data-current') !== activeSign.photo) {
-imgEl.src = newSrc;
-imgEl.setAttribute('data-current', activeSign.photo);
-}
-circleDiv.style.display = 'flex';
-} else {
-circleDiv.style.display = 'none';
-imgEl.removeAttribute('data-current');
-}
-}
-   window.addEventListener('togglePanneauxLayer', function(e) {
+    window.addEventListener('togglePanneauxLayer', function(e) {
         if (!e.detail) {
             if (mapSignsLayer) {
                 mapSignsLayer.clearLayers();
@@ -367,7 +361,4 @@ imgEl.removeAttribute('data-current');
         }
     });
 
-
 })();
-
- 
