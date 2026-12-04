@@ -411,18 +411,18 @@ function renderAllRoutes(fitMap) {
         const dir = route.labelDir || 'top';
         const offsetVal = (dir === 'right') ? Array(6, 0) : (dir === 'left') ? Array(-6, 0) : Array(0, -4);
 
-         for (let km = 0; km <= totalLength; km += step) {
+        for (let km = 0; km <= totalLength; km += step) {
             const cleanKm = Math.round(km * 100) / 100;
             const realPK = Math.round((route.startPK + cleanKm) * 100) / 100;
 
-            // حساب المسافة المصححة على الخط لكي تتحرك البطاقة الزرقاء (PK) لموقعها الواقعي
             let drawDistKm = cleanKm;
-            if (typeof getRawAppPKFromReal === 'function') {
-                const calibratedAppPK = getRawAppPKFromReal(route.name, realPK);
+            if (typeof window.getRawAppPKFromReal === 'function') {
+                const calibratedAppPK = window.getRawAppPKFromReal(route.name, realPK);
                 drawDistKm = Math.max(0, Math.min(totalLength, calibratedAppPK - route.startPK));
             }
 
             const pt = turf.along(turfLine, drawDistKm, { units: 'kilometers' });
+
             const lon = pt.geometry.coordinates.at(0);
             const lat = pt.geometry.coordinates.at(1);
            
@@ -528,16 +528,19 @@ function inspectRoutePoint(e, routeId) {
     const clickedPt = turf.point([e.latlng.lng, e.latlng.lat]);
     const snapped = turf.nearestPointOnLine(selected.line, clickedPt, { units: 'kilometers' });
 
-    const distFromStart = snapped.properties.location;
-    const totalLength = turf.length(selected.line, { units: 'kilometers' });
-    const startPK = selected.info.startPK;
+    // استخدام الخط الأساسي (بدون _rev) لحساب المسافة الكيلومترية الموحدة للشريطين معاً
+    const baseId = routeId.replace('_rev', '');
+    const baseRoute = loadedLines[baseId] || selected;
+    const baseSnapped = turf.nearestPointOnLine(baseRoute.line, clickedPt, { units: 'kilometers' });
 
-    let exactPK = selected.info.isReverse 
-        ? (startPK + totalLength - distFromStart) 
-        : (startPK + distFromStart);
-         if (typeof getCalibratedPK === 'function') {
+    const distFromStart = baseSnapped.properties.location;
+    const startPK = baseRoute.info.startPK;
+    let exactPK = startPK + distFromStart;
+
+    if (typeof getCalibratedPK === 'function') {
         exactPK = getCalibratedPK(selected.info.name, exactPK);
     }
+
 
     const kmPart = Math.floor(exactPK);
     const meterPart = Math.round((exactPK - kmPart) * 1000);

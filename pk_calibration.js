@@ -1,14 +1,15 @@
 // =========================================================
-// نظام نقاط البداية المرجعية الميدانية لجميع المقاطع (pk_calibration.js)
+// نظام المعايرة الخطية الناعمة للنقاط الكيلومترية لجميع المقاطع (pk_calibration.js)
 // =========================================================
 const PK_CALIBRATION_TABLE = {
     // 1. محور الطريق السيار A3
     "A3": [
         { appPK: 0.000, realPK: 0.000 },     // بداية المقطع من الدار البيضاء
         { appPK: 108.202, realPK: 108.000 }, // نقطة مرجعية عند مشرع بن عبو
+        { appPK: 159.000, realPK: 159.100 },
+        { appPK: 198.000, realPK: 198.000 }, // نهاية المقطع الأول قبل مراكش
         
-        { appPK:  197.998, realPK: 198.000 }, // نهاية المقطع الأول قبل مراكش
-
+        
         
         { appPK: 199.000, realPK: 199.000 },
         { appPK: 215.000, realPK: 215.000 },
@@ -25,17 +26,18 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 425.000, realPK: 425.260 }
     ],
 
-    // 2. مثال لإضافة أي مقطع أو طريق آخر مستقبلاً (غيّر الاسم حسب routes.js)
-    "VOIE ACCÈS PALMERAIE": [
+    // 2. وصلة A301
+    "A301": [
         { appPK: 0.000, realPK: 0.000 },
-       
+        { appPK: 13.000, realPK: 13.000 },
+        { appPK: 13.760, realPK: 13.760 }
     ]
 };
 
-// دالة مساعدة تجلب الجدول المطابق لاسم أي طريق أو مقطع
+// دالة مساعدة تجلب الجدول المطابق لاسم أي طريق (مرتبة من الأطول للأقصر لمنع خلط A301 مع A3)
 function findCalibrationTableForRoute(routeName) {
     const cleanName = String(routeName || "").trim().toUpperCase();
-    const keys = Object.keys(PK_CALIBRATION_TABLE);
+    const keys = Object.keys(PK_CALIBRATION_TABLE).sort((a, b) => b.length - a.length);
     for (let i = 0; i < keys.length; i++) {
         if (cleanName.indexOf(keys[i].toUpperCase()) !== -1) {
             return PK_CALIBRATION_TABLE[keys[i]];
@@ -44,40 +46,46 @@ function findCalibrationTableForRoute(routeName) {
     return null;
 }
 
-// 1. من التطبيق إلى الواقع (عند النقر أو السير بـ GPS)
+// 1. من التطبيق إلى الواقع (توزيع تدريجي ناعم يمنع تكرار أي PK مرتين)
 window.getCalibratedPK = function(routeName, rawAppPK) {
     const table = findCalibrationTableForRoute(routeName);
-    if (!table || table.length === 0) return rawAppPK;
+    if (!table || table.length < 2) return rawAppPK;
 
-    let activeAnchor = null;
-    for (let i = 0; i < table.length; i++) {
-        if (rawAppPK >= table[i].appPK) {
-            activeAnchor = table[i];
-        } else {
-            break;
+    if (rawAppPK <= table.at(0).appPK) return rawAppPK;
+    if (rawAppPK >= table.at(-1).appPK) return rawAppPK;
+
+    for (let i = 0; i < table.length - 1; i++) {
+        const p1 = table[i];
+        const p2 = table[i + 1];
+
+        if (rawAppPK >= p1.appPK && rawAppPK <= p2.appPK) {
+            const ratio = (rawAppPK - p1.appPK) / (p2.appPK - p1.appPK);
+            return p1.realPK + ratio * (p2.realPK - p1.realPK);
         }
     }
 
-    if (!activeAnchor) return rawAppPK;
-    return activeAnchor.realPK + (rawAppPK - activeAnchor.appPK);
+    return rawAppPK;
 };
 
-// 2. دالة عكسية (لرسم المربعات الزرقاء والتشوير والمنشآت)
+// 2. دالة عكسية (ترسم المربعات الزرقاء والتشوير والمنشآت في موقعها الفريد الدقيق)
 window.getRawAppPKFromReal = function(routeName, targetRealPK) {
     const table = findCalibrationTableForRoute(routeName);
-    if (!table || table.length === 0) return targetRealPK;
+    if (!table || table.length < 2) return targetRealPK;
 
-    let activeAnchor = null;
-    for (let i = 0; i < table.length; i++) {
-        if (targetRealPK >= table[i].realPK) {
-            activeAnchor = table[i];
-        } else {
-            break;
+    if (targetRealPK <= table.at(0).realPK) return targetRealPK;
+    if (targetRealPK >= table.at(-1).realPK) return targetRealPK;
+
+    for (let i = 0; i < table.length - 1; i++) {
+        const p1 = table[i];
+        const p2 = table[i + 1];
+
+        if (targetRealPK >= p1.realPK && targetRealPK <= p2.realPK) {
+            const ratio = (targetRealPK - p1.realPK) / (p2.realPK - p1.realPK);
+            return p1.appPK + ratio * (p2.appPK - p1.appPK);
         }
     }
 
-    if (!activeAnchor) return targetRealPK;
-    return activeAnchor.appPK + (targetRealPK - activeAnchor.realPK);
+    return targetRealPK;
 };
 
 
