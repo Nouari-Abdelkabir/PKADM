@@ -242,14 +242,10 @@
                             '</table>' +
                         '</div>';
 
-                    L.marker([lat, lon], { icon: oaIcon })
-                    .addTo(oaMapLayer)
-                    .bindPopup(popupHtml)
-                    .on('click', function() {
-                        // ✅ زوم للمنشأة عند الضغط
-                        const center = L.latLng(lat, lon);
-                        map.fitBounds(center.toBounds(500), { maxZoom: 18 }); // 👈 زوم أقوى
-                    });
+                    if (!map.getBounds().contains([lat, lon])) return;
+                        L.marker([lat, lon], { icon: oaIcon })
+                     .addTo(oaMapLayer)
+                     .bindPopup(popupHtml);
                 }
             });
         });

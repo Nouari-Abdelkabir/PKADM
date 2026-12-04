@@ -1,172 +1,299 @@
 // =========================================================
-// settings.js — ملف المطوّر (خاص، لا يُرفع على GitHub)
-// يضيف: أدوات المسار، الدورية، التدقيق Excel، إضافة محطات، إعدادات OA
-// يعمل فقط إذا وُجد في نفس مجلد index.html
+// وحدة الإعدادات والتحكم في إظهار/إخفاء الصور (ملف مستقل: settings.js)
 // =========================================================
-(function initAdminTools() {
-    // 1. أظهر زر الأدوات
-    const menuBtn = document.getElementById('menu-toggle-btn');
-    if (menuBtn) menuBtn.style.display = 'inline-block';
+(function initUserSettingsModule() {
+    const style = document.createElement('style');
+    style.innerHTML = `
+        #user-settings-btn {
+            background-color: #2d3748;
+            font-size: 14px;
+            padding: 6px 10px;
+        }
+        #user-settings-btn.active {
+            background-color: #3182ce;
+        }
 
-    // 2. احقن أقسام الأدوات في الدرج
-    const container = document.getElementById('admin-sections-container');
-    if (!container) return;
+        @media screen and (max-width: 768px) {
+              #user-settings-btn {
+                position: fixed;
+                left: 60px; /* بجانب زر اللغة (12px + 42px + 6px مسافة) */
+                top: 12px;  /* في نفس الصف العلوي مع زر اللغة */
+                width: 42px;
+                height: 36px;
+                padding: 0;
+                font-size: 16px;
+                border-radius: 10px;
+                background-color: #4a5568;
+                color: #ffffff;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+                z-index: 1005;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+            #user-settings-drawer {
+                top: 54px; /* تفتح قائمة الإعدادات تحت الزرين مباشرة */
+                left: 12px;
+                width: 205px;
+                max-width: 62vw;
+                max-height: 38vh;
+                padding: 6px;
+            }
+            .leaflet-top.leaflet-left { top: 135px !important; }
+            .top-banner { top: 138px !important; }
+        }
 
-    container.innerHTML = `
-        <!-- قفل سريع -->
-        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
-            <button onclick="lockAdminDrawer()" style="background:#e53e3e; color:white; border:none; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer;">
-                🔒 <span data-i18n="lockBtn">قفل الأدوات</span>
-            </button>
-        </div>
+        /* لوحة إعدادات مدمجة وصغيرة لا تغطي الخريطة */
+        #user-settings-drawer {
+            position: fixed;
+            top: 56px;
+            left: 15px;
+            z-index: 1007;
+            background: rgba(255, 255, 255, 0.94);
+            width: 225px;
+            max-width: 65vw;
+            max-height: 45vh;
+            overflow-y: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.28);
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+        }
 
-        <!-- قسم 1: إضافة / تعديل محطة -->
-        <div class="drawer-section">
-            <button class="accordion-btn" onclick="toggleAccordion('station-form-content', this)">
-                <span>➕ إضافة / تعديل محطة</span><span class="arrow">▼</span>
-            </button>
-            <div id="station-form-content" class="accordion-content collapsed">
-                <label>المسار / البدال:</label>
-                <select id="direction"></select>
-                <label>النقطة الكيلومترية (PK):</label>
-                <input type="text" id="pk" placeholder="215+620" />
-                <label>اسم المحطة / المنشأة:</label>
-                <input type="text" id="stationName" placeholder="Ouvrage / Aire..." />
-                <label>شعار الباحة (اختياري):</label>
-                <input type="text" id="stationLogo" placeholder="afriquia.png" style="direction:ltr;" />
-                <button class="action-btn btn-green" onclick="addOrUpdateStation()">+ إضافة للخريطة</button>
-                <button class="action-btn btn-gray" style="display:none;" onclick="cancelStationEdit()">✖ إلغاء</button>
-            </div>
-        </div>
+        @media screen and (max-width: 768px) {
+            #user-settings-drawer {
+                top: 132px;
+                left: 12px;
+                width: 160px;
+                max-width: 62vw;
+                max-height: 38vh;
+                padding: 6px;
+            }
+        }
 
-        <!-- قسم 2: أدوات المسار والبيانات -->
-        <div class="drawer-section">
-            <button class="accordion-btn" onclick="toggleAccordion('route-tools-content', this)">
-                <span>🛠️ أدوات المسار والبيانات</span><span class="arrow">▼</span>
-            </button>
-            <div id="route-tools-content" class="accordion-content collapsed">
-                <button class="action-btn btn-purple" onclick="toggleEditRoute()">✏️ تعديل مسار الطريق</button>
-                <button class="action-btn btn-yellow" onclick="downloadRouteCoords()">💾 تحميل إحداثيات المسار</button>
-                <button class="action-btn btn-yellow" onclick="exportToCSV()">📥 تصدير إلى Excel (CSV)</button>
-            </div>
-        </div>
+        #user-settings-drawer.collapsed { display: none; }
 
-        <!-- قسم 3: المحطات المسجلة -->
-        <div class="drawer-section">
-            <button class="accordion-btn" onclick="toggleAccordion('stations-accordion-content', this)">
-                <span>📋 المحطات المسجلة (<span id="stations-count">0</span>)</span><span class="arrow">▼</span>
-            </button>
-            <div id="stations-accordion-content" class="accordion-content collapsed">
-                <div id="stations-list-container"></div>
-                <button class="action-btn btn-red" style="margin-top:8px;" onclick="clearStations()">🗑️ مسح الكل</button>
-            </div>
-        </div>
+        .settings-accordion-btn {
+            width: 100%;
+            background: #edf2f7;
+            color: #1a365d;
+            border: 1px solid #cbd5e0;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
 
-        <!-- قسم 4: مسار الدورية -->
-        <div class="drawer-section">
-            <button class="accordion-btn" style="background:#ebf8ff; border-color:#90cdf4;" onclick="toggleAccordion('patrol-circuit-content', this)">
-                <span>🚓 مسار الدورية وحساب الكيلومترات</span><span class="arrow">▼</span>
-            </button>
-            <div id="patrol-circuit-content" class="accordion-content collapsed">
-                <label>اختر المحور / البدال:</label>
-                <select id="patrol-route-select"></select>
-                <div style="display:flex; gap:5px; margin-top:4px;">
-                    <div style="flex:1;"><label>من (PK):</label><input type="text" id="patrol-start-pk" placeholder="199+000" /></div>
-                    <div style="flex:1;"><label>إلى (PK):</label><input type="text" id="patrol-end-pk" placeholder="209+100" /></div>
-                </div>
-                <button class="action-btn btn-green" onclick="addPatrolSegment()">+ إضافة مقطع للدورية</button>
-                <div class="mileage-box">
-                    <span>المسافة الإجمالية للدورية:</span>
-                    <strong id="total-patrol-km" style="font-size:15px; color:#2b6cb0;">0.000 km</strong>
-                </div>
-                <div id="patrol-segments-list" style="margin-top:6px; max-height:140px; overflow-y:auto;"></div>
-                <div style="display:flex; gap:5px; margin-top:8px;">
-                    <button class="action-btn btn-purple" style="margin:0;" onclick="toggleCarSimulation()">▶️ تحريك السيارة</button>
-                    <button class="action-btn btn-gray" style="margin:0; width:auto; padding:0 10px;" onclick="resetCarSimulation()">⏹️</button>
-                </div>
-                <div id="car-live-status" style="font-size:11px; text-align:center; margin-top:5px; color:#2d3748; font-weight:bold;"></div>
-                <button class="action-btn btn-yellow" onclick="exportPatrolCSV()">📥 تصدير تقرير الكيلومترات</button>
-                <button class="action-btn btn-red" onclick="clearPatrolCircuit()">🗑️ مسح مسار الدورية</button>
-            </div>
-        </div>
+        .settings-accordion-content {
+            padding: 3px 2px 6px 2px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .settings-accordion-content.collapsed { display: none; }
+
+        .layer-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f7fafc;
+            padding: 4px 6px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            font-size: 11px;
+            color: #2d3748;
+            cursor: pointer;
+        }
+
+        .layer-toggle-row input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+            accent-color: #2b6cb0;
+        }
     `;
+    document.head.appendChild(style);
 
-    // 3. إظهار لوحة Excel
-    const excelDrawer = document.getElementById('excel-drawer');
-    if (excelDrawer) {
-        excelDrawer.style.display = 'block';
-        excelDrawer.innerHTML = `
-            <div class="excel-header">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display:none;" onchange="handleExcelUpload(event)" />
-                    <button class="nav-btn btn-green" onclick="document.getElementById('excel-file-input').click()">📂 استيراد Excel / CSV</button>
-                    <button class="nav-btn btn-yellow" onclick="exportAuditedExcel()">📥 تصدير الملف المدقق</button>
-                </div>
-                <button class="nav-btn btn-red" style="padding:4px 8px;" onclick="toggleExcelDrawer()">✖</button>
+    window.MAP_LAYER_VISIBILITY = {
+        stationService: true,
+        gare: true,
+        echangeur: true,
+        panneaux: true,
+        compass: false // <-- أضف هذا السطر
+    };
+
+    window.addEventListener('load', function() {
+        const gpsBtn = document.getElementById('gps-btn');
+        if (gpsBtn && gpsBtn.parentNode) {
+            const settingsBtn = document.createElement('button');
+            settingsBtn.id = 'user-settings-btn';
+            settingsBtn.className = 'nav-btn';
+            settingsBtn.innerHTML = '⚙️';
+            settingsBtn.onclick = toggleUserSettingsDrawer;
+            gpsBtn.parentNode.insertBefore(settingsBtn, gpsBtn.nextSibling);
+        }
+
+        const drawer = document.createElement('div');
+        drawer.id = 'user-settings-drawer';
+        drawer.className = 'collapsed';
+        drawer.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">
+                <b style="font-size:11px; color:#1a365d;" id="settings-drawer-title">⚙️ إعدادات</b>
+                <button onclick="toggleUserSettingsDrawer()" style="background:#e53e3e; color:white; border:none; border-radius:4px; padding:1px 6px; font-size:10px; cursor:pointer;">✖</button>
             </div>
-            <div id="excel-summary-bar" class="excel-summary-bar">يرجى استيراد ملف لبدء التدقيق...</div>
-            <div class="excel-table-wrapper">
-                <table id="excel-audit-table">
-                    <thead><tr>
-                        <th>Date</th><th>Poste</th><th>Mobile</th><th>Réel</th><th>Théorique</th>
-                        <th>Ecart</th><th>KM Comp.</th><th>Détail</th><th>Observations</th><th>خريطة</th>
-                    </tr></thead>
-                    <tbody id="excel-table-body"></tbody>
-                </table>
+
+            <button class="settings-accordion-btn" onclick="toggleSettingsSection('sec-layers', this)">
+                <span id="sec-layers-title">👁️ الصور</span>
+                <span class="arrow">▲</span>
+            </button>
+            <div id="sec-layers" class="settings-accordion-content">
+                <label class="layer-toggle-row">
+                    <span id="lbl-service">⛽ باحات الاستراحة</span>
+                    <input type="checkbox" checked onchange="toggleMapElement('stationService', this.checked)">
+                </label>
+                <label class="layer-toggle-row">
+                    <span id="lbl-gare">🛂 محطات الأداء</span>
+                    <input type="checkbox" checked onchange="toggleMapElement('gare', this.checked)">
+                </label>
+                <label class="layer-toggle-row">
+                    <span id="lbl-echangeur">🔄 البدالات / Bifurc.</span>
+                    <input type="checkbox" checked onchange="toggleMapElement('echangeur', this.checked)">
+                </label>
+                <label class="layer-toggle-row">
+                    <span id="lbl-panneaux">🚸 التشوير الطرقي</span>
+                    <input type="checkbox" checked onchange="toggleMapElement('panneaux', this.checked)">
+                </label>
+                <label class="layer-toggle-row">
+                    <span id="lbl-compass">🧭 البوصلة</span>
+                    <input type="checkbox" onchange="toggleMapElement('compass', this.checked)">
+                </label>
             </div>
+
+            <div id="future-settings-sections"></div>
         `;
+        document.body.appendChild(drawer);
+
+        if (typeof toggleLanguage === 'function') {
+            const origToggleLang = toggleLanguage;
+            toggleLanguage = function() {
+                origToggleLang();
+                updateSettingsLanguage();
+            };
+        }
+        updateSettingsLanguage();
+    });
+
+    window.toggleUserSettingsDrawer = function() {
+        const drawer = document.getElementById('user-settings-drawer');
+        const btn = document.getElementById('user-settings-btn');
+        drawer.classList.toggle('collapsed');
+        btn.classList.toggle('active', !drawer.classList.contains('collapsed'));
+    };
+
+    window.toggleSettingsSection = function(secId, btn) {
+        const content = document.getElementById(secId);
+        const arrow = btn.querySelector('.arrow');
+        content.classList.toggle('collapsed');
+        if (arrow) arrow.innerText = content.classList.contains('collapsed') ? '▼' : '▲';
+    };
+
+    function updateSettingsLanguage() {
+        const isAr = (typeof currentLang === 'undefined' || currentLang === 'ar');
+        const setTxt = (id, ar, fr) => { const el = document.getElementById(id); if (el) el.innerText = isAr ? ar : fr; };
+        
+        setTxt('settings-btn-label', 'إعدادات', 'Paramètres');
+        setTxt('settings-drawer-title', '⚙️ إعدادات', '⚙️ Paramètres');
+        setTxt('sec-layers-title', '👁️ إظهار / إخفاء ', '👁️ Afficher/Cacher');
+        setTxt('lbl-service', '⛽ باحات الاستراحة', '⛽ Stations');
+        setTxt('lbl-gare', '🛂 محطات الأداء', '🛂 Gares');
+        setTxt('lbl-echangeur', '🔄 البدالات', '🔄 Échang./Bifurc.');
+        setTxt('lbl-panneaux', '🚸 التشوير الطرقي', '🚸 Panneaux');
+        setTxt('sec-basemap-title', '🗺️ شكل الخريطة', '🗺️ Type de carte');
+        setTxt('lbl-map-osm', 'قياسية', 'Standard');
+        setTxt('lbl-map-clean', 'فاتحة نظيفة', 'Claire');
+        setTxt('lbl-compass', '🧭 البوصلة', '🧭 Boussole');
     }
 
-    // 4. تهيئة منطق الأدوات (هنا تضع كل دوال التعديل/الدورية/التدقيق)
-    initAdminLogic();
+    window.toggleMapElement = function(type, isVisible) {
+        window.MAP_LAYER_VISIBILITY[type] = isVisible;
 
-    // 5. ملء القوائم المنسدلة بالمسارات
-    setTimeout(populateAdminSelects, 500);
+       if (type === 'panneaux') {
+            window.dispatchEvent(new CustomEvent('togglePanneauxLayer', { detail: isVisible }));
+        } else if (type === 'compass') {
+            window.dispatchEvent(new CustomEvent('toggleCompassLayer', { detail: isVisible }));
+        } else {
+            if (typeof refreshAllStations === 'function') refreshAllStations();
+        }
+    };
+
+
+       // =========================================================
+    // القسم الثالث في الإعدادات: تبديل شكل الخريطة (خفيف وسريع)
+    // =========================================================
+    const MAP_STYLES = {
+        osm: {
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            attr: '© OpenStreetMap',
+            subdomains: ['a', 'b', 'c']
+        },
+        clean: {
+            url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+            attr: '© OpenStreetMap France',
+            subdomains: ['a', 'b', 'c']
+        }
+    };
+
+    // حقن قسم "شكل الخريطة" داخل لوحة الإعدادات
+    const waitBasemapSlot = setInterval(function() {
+        const container = document.getElementById('future-settings-sections');
+        if (container) {
+            clearInterval(waitBasemapSlot);
+            const basemapHtml = `
+                <button class="settings-accordion-btn" onclick="toggleSettingsSection('sec-basemap', this)" style="margin-top:6px;">
+                    <span id="sec-basemap-title">🗺️ شكل الخريطة</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div id="sec-basemap" class="settings-accordion-content collapsed">
+                    <label class="layer-toggle-row">
+                        <span id="lbl-map-osm"> قياسية</span>
+                        <input type="radio" name="basemapStyle" checked onchange="switchBaseMap('osm')">
+                    </label>
+                    <label class="layer-toggle-row">
+                        <span id="lbl-map-clean"> فاتحة نظيفة</span>
+                        <input type="radio" name="basemapStyle" onchange="switchBaseMap('clean')">
+                    </label>
+                </div>
+            `;
+            container.insertAdjacentHTML('afterbegin', basemapHtml);
+            
+            // تحديث اللغة فوراً لضمان ترجمة القسم بمجرد إضافته
+            if (typeof updateSettingsLanguage === 'function') {
+                updateSettingsLanguage();
+            }
+        }
+    }, 300);
+
+    window.switchBaseMap = function(styleKey) {
+        if (typeof map === 'undefined' || !map || !MAP_STYLES[styleKey]) return;
+
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.TileLayer) {
+                map.removeLayer(layer);
+            }
+        });
+
+        L.tileLayer(MAP_STYLES[styleKey].url, {
+            attribution: MAP_STYLES[styleKey].attr,
+            subdomains: MAP_STYLES[styleKey].subdomains || ['a', 'b', 'c'],
+            maxZoom: 20
+        }).addTo(map).bringToBack();
+    };
+
 })();
 
-// ============ منطق الأدوات الإدارية ============
-// (هنا تنسخ دوال script.js القديمة المتعلقة بـ:
-//  addOrUpdateStation, toggleEditRoute, addPatrolSegment,
-//  toggleCarSimulation, handleExcelUpload, exportAuditedExcel, ...)
-
-function initAdminLogic() {
-    // مثال: ملء قائمة "المسار" في إضافة محطة
-    window.populateAdminSelects = function() {
-        const dirSel = document.getElementById('direction');
-        const patrolSel = document.getElementById('patrol-route-select');
-        if (!dirSel || !patrolSel) return;
-        dirSel.innerHTML = '';
-        patrolSel.innerHTML = '';
-        Object.values(loadedLines).forEach(function(r) {
-            if (r.info.isReverse) return; // فقط الاتجاه الأصلي
-            const opt = '<option value="' + r.info.id + '">' + r.info.name + ' (' + r.info.id + ')</option>';
-            dirSel.innerHTML += opt;
-            patrolSel.innerHTML += opt;
-        });
-    };
-}
-
-function toggleControlDrawer() {
-    document.getElementById('control-drawer').classList.toggle('collapsed');
-}
-
-function toggleAccordion(id, btn) {
-    const content = document.getElementById(id);
-    if (!content) return;
-    content.classList.toggle('collapsed');
-    const arrow = btn.querySelector('.arrow');
-    if (arrow) arrow.textContent = content.classList.contains('collapsed') ? '▼' : '▲';
-}
-
-function lockAdminDrawer() {
-    document.getElementById('control-drawer').classList.add('collapsed');
-}
-
-// ⚠️ هنا تُضاف بقية دوال الأدوات (التي كانت في script.js القديم):
-// - addOrUpdateStation / cancelStationEdit / clearStations
-// - toggleEditRoute / downloadRouteCoords / exportToCSV
-// - addPatrolSegment / toggleCarSimulation / resetCarSimulation
-// - exportPatrolCSV / clearPatrolCircuit
-// - handleExcelUpload / exportAuditedExcel / filterExcelRows
-// - toggleExcelDrawer
-// انسخها كما هي من script.js القديم — لا تحتاج تعديلاً.
