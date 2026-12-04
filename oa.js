@@ -2,7 +2,6 @@
 // وحدة المنشآت الفنية (Ouvrages d'Art) - بحجم جغرافي ثابت على الأرض (oa.js)
 // =========================================================
 (function initOuvragesArtModule() {
-    const OA_PASSWORD = "na";            // كلمة المرور
     const OA_IMAGES_FOLDER = "oa/";      // مجلد صور المنشآت
     const OA_DIAMETER_METERS = 25;       // حجم أيقونة المنشأة على الأرض (25 متراً)
     const MIN_ZOOM_TO_SHOW_OA = 14;      // تبدأ بالظهور عند الزوم 14 فأكثر (مثل التشوير الطرقي)
@@ -109,18 +108,31 @@
         }
     }, 300);
 
+
+
     window.unlockAndToggleOaSection = function() {
         const content = document.getElementById('sec-oa-list');
         const btn = document.getElementById('oa-accordion-btn');
         const isOpening = content.classList.contains('collapsed');
 
         if (isOpening && !isOaUnlocked) {
-            const msg = (typeof currentLang !== 'undefined' && currentLang === 'ar')
+            const secretOaPass = (window.APP_SECRETS && window.APP_SECRETS.oaPassword) 
+                ? window.APP_SECRETS.oaPassword 
+                : null;
+
+            const isAr = (typeof currentLang !== 'undefined' && currentLang === 'ar');
+
+            if (!secretOaPass) {
+                alert(isAr ? "🔒 قسم المنشآت الفنية مقفل في هذه النسخة." : "🔒 Section Ouvrages d'Art verrouillée.");
+                return;
+            }
+
+            const msg = isAr
                 ? "🔒 أدخل كلمة المرور للوصول إلى المنشآت الفنية (OA):"
                 : "🔒 Mot de passe Ouvrages d'Art (OA) :";
             const pass = prompt(msg);
 
-            if (pass !== OA_PASSWORD) {
+            if (pass !== secretOaPass) {
                 if (pass !== null) alert("❌ كلمة المرور غير صحيحة / Mot de passe incorrect");
                 return;
             }
@@ -132,6 +144,7 @@
         const arrow = btn.querySelector('.arrow');
         if (arrow) arrow.innerText = content.classList.contains('collapsed') ? '▼' : '▲';
     };
+
 
     window.toggleOaFamily = function(familyKey, isChecked) {
         if (!isOaUnlocked) return;
@@ -250,4 +263,6 @@
             });
         });
     }
+
+
 })();
