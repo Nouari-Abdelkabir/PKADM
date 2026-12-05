@@ -672,7 +672,11 @@ function locateUser() {
 
    
     // مراقبة مستمرة للتحقق من التوقف الفعلي وحساب السرعة بدقة
-    gpsWatchId = navigator.geolocation.watchPosition(function(pos) {
+    navigator.geolocation.watchPosition(function(pos) {
+            // حفظ زاوية حركة السيارة الحقيقية من مستشعر GPS الهاتف مباشرة
+            if (pos.coords && pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
+                window.realGpsHeading = pos.coords.heading;
+            }
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
         const accuracy = pos.coords.accuracy; // دقة الإشارة بالمتر

@@ -281,36 +281,48 @@
             inspectRoutePoint = function(e, routeId) {
                 originalInspect(e, routeId);
 
-                // حساب اتجاه حركة السيارة (Heading) إذا كان GPS مفعلاً وتحركت السيارة أكثر من 5 أمتار
+                // حساب اتجاه حركة السيارة (Heading) إذا كان GPS مفعلاً
                 if (typeof isGpsActive !== 'undefined' && isGpsActive && !e.originalEvent) {
                     const newPt = turf.point([e.latlng.lng, e.latlng.lat]);
-                    if (prevDriverCoord) {
+
+                    // 1. الأولوية القصوى: زاوية البوصلة الحقيقية من مستشعر GPS الهاتف
+                    if (typeof window.realGpsHeading === 'number' && !isNaN(window.realGpsHeading)) {
+                        currentDriverBearing = window.realGpsHeading;
+                        prevDriverCoord = newPt;
+                    } 
+                    // 2. البديل (للمحاكاة أو الهواتف القديمة): حساب الزاوية بعد قطع 25 متراً لمنع الاهتزاز
+                    else if (prevDriverCoord) {
                         const movedKm = turf.distance(prevDriverCoord, newPt, { units: 'kilometers' });
-                        if (movedKm > 0.005) { // أكثر من 5 أمتار
+                        if (movedKm >= 0.025) {
                             currentDriverBearing = (turf.bearing(prevDriverCoord, newPt) + 360) % 360;
                             prevDriverCoord = newPt;
                         }
                     } else {
-prevDriverCoord = newPt;
-}
-} else {
-// في حالة النقر اليدوي بالماوس للتجربة، نلغي قيد زاوية الحركة
-currentDriverBearing = null;
-}
-checkNearbyTrafficSigns(e.latlng.lat, e.latlng.lng, routeId);
-};
-}
-if (typeof hideInspectionBanners === 'function') {
-const originalHide = hideInspectionBanners;
-hideInspectionBanners = function() {
-originalHide();
-circleDiv.style.display = 'none';
-releaseScreenWakeLock();
-prevDriverCoord = null;
-currentDriverBearing = null;
-};
-}
-});
+                        prevDriverCoord = newPt;
+                    }
+                } else {
+                    // في حالة النقر اليدوي بالماوس للتجربة، نلغي قيد زاوية الحركة
+                    prevDriverCoord = null;
+                    currentDriverBearing = null;
+                }
+
+                checkNearbyTrafficSigns(e.latlng.lat, e.latlng.lng, routeId);
+            };
+        }
+
+        if (typeof hideInspectionBanners === 'function') {
+            const originalHide = hideInspectionBanners;
+            hideInspectionBanners = function() {
+                originalHide();
+                circleDiv.style.display = 'none';
+                releaseScreenWakeLock();
+                prevDriverCoord = null;
+                currentDriverBearing = null;
+                window.realGpsHeading = null;
+            };
+        }
+    });
+
 function checkNearbyTrafficSigns(lat, lon, routeId) {
     if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
         if (mapSignsLayer) mapSignsLayer.clearLayers();
