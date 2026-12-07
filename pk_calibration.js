@@ -7,13 +7,18 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 0.000, realPK: 0.000 },     // بداية المقطع من الدار البيضاء
         { appPK: 108.202, realPK: 108.000 }, // نقطة مرجعية عند مشرع بن عبو
         { appPK: 159.000, realPK: 159.100 },
-        { appPK: 198.000, realPK: 198.000 }, // نهاية المقطع الأول قبل مراكش
+        { appPK: 194.000, realPK: 194.000 },
+        { appPK: 197.930, realPK: 198.000 }, // نهاية المقطع الأول قبل مراكش
         
         
         
         { appPK: 199.000, realPK: 199.000 },
-        { appPK: 215.000, realPK: 215.000 },
+        { appPK: 199.990, realPK: 200.000 },
+        { appPK: 210.000, realPK: 210.000 },
+        { appPK: 214.980, realPK: 215.000 },
+        { appPK: 226.972, realPK: 227.000 },
         { appPK: 227.992, realPK: 228.000 },
+        { appPK: 229.984, realPK: 230.000 },
         { appPK: 231.960, realPK: 232.000 },
         { appPK: 232.960, realPK: 233.000 },
         { appPK: 235.950, realPK: 236.000 },
@@ -25,26 +30,39 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 281.740, realPK: 282.000 },
         { appPK: 425.000, realPK: 425.260 }
     ],
+   
 
     // 2. وصلة A301
     "A301": [
         { appPK: 0.000, realPK: 0.000 },
-        { appPK: 13.000, realPK: 13.000 },
-        { appPK: 13.760, realPK: 13.760 }
+        
+        { appPK: 13.077, realPK: 13.000 },
+        { appPK: 13.850, realPK: 13.850 }
+ ],
+    // 3. وصلة Bifurcation (Bretelle 1)
+    "Bifurcation (Bretelle 1)": [
+        { appPK: 198.000, realPK: 198.000 },
+        { appPK: 199.060, realPK: 199.000 }
     ]
 };
 
 // دالة مساعدة تجلب الجدول المطابق لاسم أي طريق (مرتبة من الأطول للأقصر لمنع خلط A301 مع A3)
 function findCalibrationTableForRoute(routeName) {
-    const cleanName = String(routeName || "").trim().toUpperCase();
-    const keys = Object.keys(PK_CALIBRATION_TABLE).sort((a, b) => b.length - a.length);
+    // استخراج اسم المحور الأساسي فقط (قبل أي شرطة مثل " - MC")
+    const cleanName = String(routeName || "").split(' - ').at(0).trim().toUpperCase();
+    
+    const keys = Object.keys(PK_CALIBRATION_TABLE);
     for (let i = 0; i < keys.length; i++) {
-        if (cleanName.indexOf(keys[i].toUpperCase()) !== -1) {
+        // التطابق التام (===) يمنع "A3" من سرقة "A301"
+        if (cleanName === keys[i].trim().toUpperCase()) {
             return PK_CALIBRATION_TABLE[keys[i]];
         }
     }
     return null;
 }
+
+
+
 
 // 1. من التطبيق إلى الواقع (توزيع تدريجي ناعم يمنع تكرار أي PK مرتين)
 window.getCalibratedPK = function(routeName, rawAppPK) {

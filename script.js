@@ -380,8 +380,10 @@ function renderAllRoutes(fitMap) {
         selectMenu.appendChild(opt);
 
         if (route.hasReverse) {
-            const offsetDistance = route.offsetDist || 0.015; // القيمة الافتراضية 15 متراً
-            const offsetLine = turf.lineOffset(turfLine, offsetDistance, { units: 'kilometers' });
+            // يقرأ المسافة الخاصة بكل طريق (بالكيلومتر)، أو يستخدم 0.015 كم (15 متراً) كافتراضي
+            const laneOffsetKm = (typeof route.offsetKm === 'number') ? route.offsetKm : 0.015;
+            const offsetLine = turf.lineOffset(turfLine, laneOffsetKm, { units: 'kilometers' });
+
 
             const coordsRev = [...offsetLine.geometry.coordinates].reverse();
             const turfRevLine = turf.lineString(coordsRev);
@@ -406,8 +408,8 @@ function renderAllRoutes(fitMap) {
             selectMenu.appendChild(optRev);
         }
 
-                const totalLength = turf.length(turfLine, { units: 'kilometers' });
-        const step = route.pkInterval || 1;
+        const totalLength = turf.length(turfLine, { units: 'kilometers' });
+        const step = (route.pkInterval && route.pkInterval > 0) ? route.pkInterval : 1;
         const dir = route.labelDir || 'top';
         const offsetVal = (dir === 'right') ? Array(6, 0) : (dir === 'left') ? Array(-6, 0) : Array(0, -4);
 
@@ -415,6 +417,7 @@ function renderAllRoutes(fitMap) {
             const cleanKm = Math.round(km * 100) / 100;
             const realPK = Math.round((route.startPK + cleanKm) * 100) / 100;
 
+            // حساب المسافة المصححة على الخريطة لكي ينتقل المربع الأزرق إلى مكانه الحقيقي
             let drawDistKm = cleanKm;
             if (typeof window.getRawAppPKFromReal === 'function') {
                 const calibratedAppPK = window.getRawAppPKFromReal(route.name, realPK);
@@ -422,6 +425,9 @@ function renderAllRoutes(fitMap) {
             }
 
             const pt = turf.along(turfLine, drawDistKm, { units: 'kilometers' });
+
+
+
 
             const lon = pt.geometry.coordinates.at(0);
             const lat = pt.geometry.coordinates.at(1);
@@ -857,12 +863,18 @@ function addOrUpdateStation() {
     const startPK = selected.info.startPK;
     const endPK = Math.round((startPK + maxKm) * 1000) / 1000;
 
-    if (numericPK < startPK || numericPK > endPK) {
+    // تحويل الـ PK الواقعي المدخل إلى مسافة الخريطة المعايَرة
+    const cleanAxe = String(selected.info.name || "").split(' - ').at(0).trim().toUpperCase();
+    const calibratedPK = (typeof window.getRawAppPKFromReal === 'function')
+        ? window.getRawAppPKFromReal(cleanAxe, numericPK)
+        : numericPK;
+
+    if (calibratedPK < startPK || calibratedPK > endPK) {
         alert(formatPkDisplay(startPK) + " ➔ " + formatPkDisplay(endPK));
         return;
     }
 
-    const distanceOnLine = selected.info.isReverse ? (endPK - numericPK) : (numericPK - startPK);
+    const distanceOnLine = selected.info.isReverse ? (endPK - calibratedPK) : (calibratedPK - startPK);
     const point = turf.along(selected.line, distanceOnLine, { units: 'kilometers' });
     const lon = point.geometry.coordinates.at(0);
     const lat = point.geometry.coordinates.at(1);
@@ -874,7 +886,7 @@ function addOrUpdateStation() {
     const pt2 = turf.along(selected.line, nextDist, { units: 'kilometers' });
     const roadBearing = turf.bearing(pt1, pt2);
 
-    // عكس الزاوية في الاتجاه المعاكس (AC) ليخرج الخط للخارج نحو الباحة وليس فوق المسار الثاني
+    // إخراج الخط نحو الخارج نحو الباحة
     const finalAngle = roadBearing - 90;    
     const sidePoint = turf.destination(point, LOGO_CONFIG.lineOffsetKm, finalAngle, { units: 'kilometers' });
     const logoLon = sidePoint.geometry.coordinates.at(0);
@@ -908,6 +920,7 @@ function addOrUpdateStation() {
     document.getElementById('stationLogo').value = '';
     map.setView([lat, lon], 15);
 }
+
 
 
 // رسم المحطات بنوافذ نظيفة (بدون أزرار تعديل وحذف على الخريطة)
