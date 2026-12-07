@@ -69,6 +69,10 @@
     let wakeLock = null;
     let prevDriverCoord = null;
     let currentDriverBearing = null;
+    let prevDriverPK = null;
+    let prevDriverAxe = null;
+    let detectedDirectionIsReverse = null; // null = لم يُحدد بعد، false = مباشر (PK يزيد)، true = معاكس (PK ينقص)
+
 
     // 2. إدارة إبقاء شاشة الهاتف مضاءة (Screen Wake Lock) أثناء القيادة
     async function requestScreenWakeLock() {
@@ -334,28 +338,38 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
 
     const clickedPt = turf.point([lon, lat]);
     const baseId = routeId.replace('_rev', '');
+    const fwdRoute = loadedLines[baseId] || loadedLines[routeId];
+    const revRoute = loadedLines[baseId + '_rev'];
+
+    // 1. قياس الـ PK الفعلي الحالي على المحور الأساسي (مقياس موحد للاتجاهين)
+    const snapBase = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
+    const currentBasePK = fwdRoute.info.startPK + snapBase.properties.location;
+    const currentAxe = String(fwdRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
+
+    // 2. كشف الاتجاه تلقائياً من تزايد أو تناقص الـ PK أثناء حركة السيارة (GPS)
+    if (typeof isGpsActive !== 'undefined' && isGpsActive && fwdRoute.info.hasReverse && revRoute) {
+        if (prevDriverAxe === currentAxe && prevDriverPK !== null) {
+            const pkDiff = currentBasePK - prevDriverPK;
+            // إذا تحركت السيارة أكثر من 15 متراً (0.015 كم) على الطريق
+            if (Math.abs(pkDiff) >= 0.015) {
+                detectedDirectionIsReverse = (pkDiff < 0); // ينقص = معاكس (true)، يزيد = مباشر (false)
+                prevDriverPK = currentBasePK;
+            }
+        } else {
+            prevDriverAxe = currentAxe;
+            prevDriverPK = currentBasePK;
+            detectedDirectionIsReverse = null;
+        }
+    } else {
+        prevDriverPK = null;
+        prevDriverAxe = null;
+        detectedDirectionIsReverse = null;
+    }
+
+    // 3. تحديد الشريط النشط بدقة
     let activeRoute = loadedLines[routeId];
-
-    // 1. إذا كانت السيارة تتحرك بـ GPS: نختار الشريط الذي يطابق زاوية حركة السيارة فعلياً
-    // (هذا يمنع انحراف GPS الهاتف من التقاط الشريط المعاكس بالخطأ)
-    if (currentDriverBearing !== null && loadedLines[baseId] && loadedLines[baseId + '_rev']) {
-        const fwdRoute = loadedLines[baseId];
-        const revRoute = loadedLines[baseId + '_rev'];
-
-        const snapFwd = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
-        const lenFwd = turf.length(fwdRoute.line, { units: 'kilometers' });
-        const dFwd = snapFwd.properties.location;
-        const bearingFwd = (turf.bearing(
-            turf.along(fwdRoute.line, Math.max(0, dFwd - 0.03), { units: 'kilometers' }),
-            turf.along(fwdRoute.line, Math.min(lenFwd, dFwd + 0.03), { units: 'kilometers' })
-        ) + 360) % 360;
-
-        // حساب الفارق الزاوي بين مقدمة السيارة والخط المباشر
-        let diff = Math.abs(currentDriverBearing - bearingFwd);
-        if (diff > 180) diff = 360 - diff;
-
-        // إذا كانت الزاوية قريبة (< 90°) فالسيارة في المباشر، وإلا فهي في المعاكس
-        activeRoute = (diff < 90) ? fwdRoute : revRoute;
+    if (detectedDirectionIsReverse !== null && fwdRoute.info.hasReverse && revRoute) {
+        activeRoute = detectedDirectionIsReverse ? revRoute : fwdRoute;
     }
 
     const isReverseRoute = activeRoute.info.isReverse;
@@ -367,16 +381,14 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
     let activeSign = null;
     let closestDist = Infinity;
 
-    // 2. المرور على العلامات ومطابقة الشريط والاتجاه بصرامة
+    // 4. فحص علامات التشوير الخاصة بهذا الشريط فقط
     for (let i = 0; i < PANNEAUX_LIST.length; i++) {
         const sign = PANNEAUX_LIST[i];
         const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
         const cleanRouteAxe = String(activeRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
 
-        // تطابق تام لاسم المحور (يمنع خلط A3 مع A301)
         if (cleanRouteAxe !== targetAxe) continue;
 
-        // 3. مطابقة رمز الاتجاه (sens) مع الشريط المختار (activeRoute)
         if (sign.sens) {
             const cleanSens = String(sign.sens).trim().toUpperCase();
             const routeDirCode = isReverseRoute 
@@ -394,12 +406,10 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
             ? getRawAppPKFromReal(targetAxe, signPK) 
             : signPK;
 
-        // 4. حساب مسافة العلامة على الخط المرسوم بنفس معادلة prepareSignsCoordinates تماماً
         const signDistOnLine = isReverseRoute 
             ? (routeEndPK - drawPK) 
             : (drawPK - activeRoute.info.startPK);
 
-        // موجبة (+) = السائق قبل العلامة، سالبة (-) = السائق تجاوز العلامة
         const distanceToSign = signDistOnLine - distFromStart;
 
         if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
@@ -423,6 +433,7 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
         imgEl.removeAttribute('data-current');
     }
 }
+
 
 
 
