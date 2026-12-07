@@ -332,54 +332,83 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
 
     if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
 
+    const clickedPt = turf.point([lon, lat]);
     const baseId = routeId.replace('_rev', '');
-    const candidateRoutes = (currentDriverBearing !== null)
-        ? [loadedLines[baseId], loadedLines[baseId + '_rev']].filter(Boolean)
-        : [loadedLines[routeId]].filter(Boolean);
+    let activeRoute = loadedLines[routeId];
+
+    // 1. إذا كانت السيارة تتحرك بـ GPS: نختار الشريط الذي يطابق زاوية حركة السيارة فعلياً
+    // (هذا يمنع انحراف GPS الهاتف من التقاط الشريط المعاكس بالخطأ)
+    if (currentDriverBearing !== null && loadedLines[baseId] && loadedLines[baseId + '_rev']) {
+        const fwdRoute = loadedLines[baseId];
+        const revRoute = loadedLines[baseId + '_rev'];
+
+        const snapFwd = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
+        const lenFwd = turf.length(fwdRoute.line, { units: 'kilometers' });
+        const dFwd = snapFwd.properties.location;
+        const bearingFwd = (turf.bearing(
+            turf.along(fwdRoute.line, Math.max(0, dFwd - 0.03), { units: 'kilometers' }),
+            turf.along(fwdRoute.line, Math.min(lenFwd, dFwd + 0.03), { units: 'kilometers' })
+        ) + 360) % 360;
+
+        // حساب الفارق الزاوي بين مقدمة السيارة والخط المباشر
+        let diff = Math.abs(currentDriverBearing - bearingFwd);
+        if (diff > 180) diff = 360 - diff;
+
+        // إذا كانت الزاوية قريبة (< 90°) فالسيارة في المباشر، وإلا فهي في المعاكس
+        activeRoute = (diff < 90) ? fwdRoute : revRoute;
+    }
+
+    const isReverseRoute = activeRoute.info.isReverse;
+    const snapped = turf.nearestPointOnLine(activeRoute.line, clickedPt, { units: 'kilometers' });
+    const distFromStart = snapped.properties.location;
+    const totalLength = turf.length(activeRoute.line, { units: 'kilometers' });
+    const routeEndPK = activeRoute.info.startPK + totalLength;
 
     let activeSign = null;
     let closestDist = Infinity;
 
-    candidateRoutes.forEach(function(routeObj) {
-        const clickedPt = turf.point([lon, lat]);
-        const snapped = turf.nearestPointOnLine(routeObj.line, clickedPt, { units: 'kilometers' });
+    // 2. المرور على العلامات ومطابقة الشريط والاتجاه بصرامة
+    for (let i = 0; i < PANNEAUX_LIST.length; i++) {
+        const sign = PANNEAUX_LIST[i];
+        const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
+        const cleanRouteAxe = String(activeRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
 
-        const distFromStart = snapped.properties.location;
-        const totalLength = turf.length(routeObj.line, { units: 'kilometers' });
-        let driverPK = routeObj.info.isReverse 
-            ? (routeObj.info.startPK + totalLength - distFromStart) 
-            : (routeObj.info.startPK + distFromStart);
+        // تطابق تام لاسم المحور (يمنع خلط A3 مع A301)
+        if (cleanRouteAxe !== targetAxe) continue;
 
-        if (typeof getCalibratedPK === 'function') {
-            driverPK = getCalibratedPK(routeObj.info.name, driverPK);
+        // 3. مطابقة رمز الاتجاه (sens) مع الشريط المختار (activeRoute)
+        if (sign.sens) {
+            const cleanSens = String(sign.sens).trim().toUpperCase();
+            const routeDirCode = isReverseRoute 
+                ? (activeRoute.info.reverseDir || "").trim().toUpperCase()
+                : (activeRoute.info.forwardDir || "").trim().toUpperCase();
+
+            if (activeRoute.info.hasReverse && cleanSens !== routeDirCode) continue;
+            if (!activeRoute.info.hasReverse && routeDirCode && cleanSens !== routeDirCode) continue;
         }
 
-        for (let i = 0; i < PANNEAUX_LIST.length; i++) {
-            const sign = PANNEAUX_LIST[i];
+        const signPK = parseSignPK(sign.pk);
+        if (isNaN(signPK)) continue;
 
-            // 1. مطابقة اسم المحور بدقة تامة (A3 لا يختلط مع A301)
-            const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
-            if (!isExactAxeMatch(routeObj.info.name, targetAxe)) continue;
+        const drawPK = (typeof getRawAppPKFromReal === 'function') 
+            ? getRawAppPKFromReal(targetAxe, signPK) 
+            : signPK;
 
-            // 2. فحص الاتجاه
-            if (!isMatchingDirection(routeObj, sign.sens, currentDriverBearing, clickedPt)) continue;
+        // 4. حساب مسافة العلامة على الخط المرسوم بنفس معادلة prepareSignsCoordinates تماماً
+        const signDistOnLine = isReverseRoute 
+            ? (routeEndPK - drawPK) 
+            : (drawPK - activeRoute.info.startPK);
 
-            const signPK = parseSignPK(sign.pk);
-            if (isNaN(signPK)) continue;
+        // موجبة (+) = السائق قبل العلامة، سالبة (-) = السائق تجاوز العلامة
+        const distanceToSign = signDistOnLine - distFromStart;
 
-            // المسافة المتبقية للوصول إلى العلامة (موجبة = قبل العلامة بـ 300م، سالبة = بعد تجاوزها بـ 100م)
-            const distanceToSign = routeObj.info.isReverse 
-                ? (driverPK - signPK)
-                : (signPK - driverPK);
-
-            if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
-                if (Math.abs(distanceToSign) < closestDist) {
-                    closestDist = Math.abs(distanceToSign);
-                    activeSign = sign;
-                }
+        if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
+            if (Math.abs(distanceToSign) < closestDist) {
+                closestDist = Math.abs(distanceToSign);
+                activeSign = sign;
             }
         }
-    });
+    }
 
     const imgEl = document.getElementById('traffic-sign-img');
     if (activeSign) {
@@ -394,6 +423,7 @@ function checkNearbyTrafficSigns(lat, lon, routeId) {
         imgEl.removeAttribute('data-current');
     }
 }
+
 
 
 
