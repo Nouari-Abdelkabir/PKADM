@@ -326,9 +326,9 @@
         }
     });
 
- let prevDriverPK = null;
+    let prevDriverPK = null;
     let prevDriverAxe = null;
-    let detectedDirectionIsReverse = null;
+    let detectedSensCode = null; // يخزن رمز الاتجاه الفعلي (MA, AM, CM, MC...)
 
     function checkNearbyTrafficSigns(lat, lon, routeId) {
         if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
@@ -344,62 +344,61 @@
         const fwdRoute = loadedLines[baseId] || loadedLines[routeId];
         const revRoute = loadedLines[baseId + '_rev'];
 
-        // 1. قياس الـ PK الحالي على المحور الأساسي (مقياس موحد للاتجاهين)
+        // 1. حساب الـ PK الحالي على المحور الأساسي
         const snapBase = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
         const currentBasePK = fwdRoute.info.startPK + snapBase.properties.location;
         const currentAxe = String(fwdRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
 
-        // 2. كشف الاتجاه تلقائياً من تزايد أو تناقص الـ PK أثناء حركة السيارة (GPS)
+        // 2. كشف رمز الاتجاه الصحيح أثناء القيادة (GPS) بناءً على تزايد أو تناقص الـ PK
         if (typeof isGpsActive !== 'undefined' && isGpsActive && fwdRoute.info.hasReverse && revRoute) {
             if (prevDriverAxe === currentAxe && prevDriverPK !== null) {
                 const pkDiff = currentBasePK - prevDriverPK;
-                // بعد تحرك السيارة بـ 15 متراً: يتزايد الـ PK = مباشر، يتناقص الـ PK = معاكس
-                if (Math.abs(pkDiff) >= 0.015) {
-                    detectedDirectionIsReverse = (pkDiff < 0);
+                if (Math.abs(pkDiff) >= 0.015) { // تحرك أكثر من 15 متراً
+                    const isIncreasingPK = (pkDiff > 0);
+                    
+                    // تصحيح المقلوب في A3: تزايد الـ PK = CM (البيضاء->مراكش) أو MA (مراكش->أكادير)
+                    if (currentAxe === "A3") {
+                        detectedSensCode = isIncreasingPK
+                            ? (currentBasePK < 198.5 ? "CM" : "MA")
+                            : (currentBasePK < 198.5 ? "MC" : "AM");
+                    } else {
+                        // باقي المسارات (A301 والبدالات)
+                        detectedSensCode = isIncreasingPK
+                            ? String(fwdRoute.info.forwardDir || "").trim().toUpperCase()
+                            : String(fwdRoute.info.reverseDir || "").trim().toUpperCase();
+                    }
                     prevDriverPK = currentBasePK;
                 }
             } else {
                 prevDriverAxe = currentAxe;
                 prevDriverPK = currentBasePK;
-                detectedDirectionIsReverse = null;
+                detectedSensCode = null;
             }
         } else {
             prevDriverPK = null;
             prevDriverAxe = null;
-            detectedDirectionIsReverse = null;
+            detectedSensCode = null;
         }
 
-        // 3. تحديد الشريط النشط (إذا تم كشف الاتجاه نثبّته، وإلا نأخذ الشريط المنقور عليه)
-        let currentRoute = loadedLines[routeId];
-        if (detectedDirectionIsReverse !== null && fwdRoute.info.hasReverse && revRoute) {
-            currentRoute = detectedDirectionIsReverse ? revRoute : fwdRoute;
-        }
+        // تحديد الرمز المستهدف (إما المكتشف من GPS أو من الشريط المنقور عليه بالماوس)
+        const clickedRoute = loadedLines[routeId];
+        const targetSens = detectedSensCode || (clickedRoute.info.isReverse 
+            ? String(clickedRoute.info.reverseDir || "").trim().toUpperCase()
+            : String(clickedRoute.info.forwardDir || "").trim().toUpperCase());
 
-        const isReverseRoute = currentRoute.info.isReverse;
-        const snapped = turf.nearestPointOnLine(currentRoute.line, clickedPt, { units: 'kilometers' });
-        const distFromStart = snapped.properties.location;
-        const totalLength = turf.length(currentRoute.line, { units: 'kilometers' });
-
+        const totalLength = turf.length(fwdRoute.line, { units: 'kilometers' });
         let activeSign = null;
         let closestDist = Infinity;
 
-        // 4. نفس منطق الملف القديم: مطابقة المحور والاتجاه (sens) بصرامة تامة
+        // 3. البحث عن العلامة المطابقة لرمز الاتجاه targetSens
         for (let i = 0; i < PANNEAUX_LIST.length; i++) {
             const sign = PANNEAUX_LIST[i];
             const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
-            const cleanRouteAxe = String(currentRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
+            if (currentAxe !== targetAxe) continue;
 
-            // تطابق تام للمحور (يمنع خلط A3 مع A301)
-            if (cleanRouteAxe !== targetAxe) continue;
-
-            // مطابقة الاتجاه (sens) مع الشريط الحالي
             if (sign.sens) {
                 const cleanSens = String(sign.sens).trim().toUpperCase();
-                const routeDirCode = isReverseRoute 
-                    ? (currentRoute.info.reverseDir || "").trim().toUpperCase()
-                    : (currentRoute.info.forwardDir || "").trim().toUpperCase();
-
-                if (cleanSens !== routeDirCode) continue;
+                if (cleanSens !== targetSens) continue;
             }
 
             const signPK = parseSignPK(sign.pk);
@@ -409,11 +408,14 @@
                 ? getRawAppPKFromReal(targetAxe, signPK) 
                 : signPK;
 
-            const signDistOnLine = isReverseRoute 
-                ? (totalLength - (drawPK - currentRoute.info.startPK))
-                : (drawPK - currentRoute.info.startPK);
+            // حساب المسافة المتبقية للوصول للوحة حسب اتجاه السير
+            const isForwardMovement = (detectedSensCode)
+                ? (detectedSensCode === "CM" || detectedSensCode === "MA" || detectedSensCode === String(fwdRoute.info.forwardDir || "").toUpperCase())
+                : !clickedRoute.info.isReverse;
 
-            const distanceToSign = signDistOnLine - distFromStart;
+            const distanceToSign = isForwardMovement 
+                ? (drawPK - currentBasePK) 
+                : (currentBasePK - drawPK);
 
             if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
                 if (Math.abs(distanceToSign) < closestDist) {

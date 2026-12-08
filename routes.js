@@ -10,7 +10,7 @@ const allRoutes = [
         reverseDir: "CM",
         color: "#2b6cb0",       // نفس اللون الأزرق للمحور الرئيسي
         hasReverse: true,       // سيرسم المسار المعاكس الأحمر تلقائياً
-         offsetKm: 0.025,
+        offsetKm: 0.025,
         startPK: 0,             // يبدأ الترقيم من PK 0
         pkInterval: 1,          // نقطة كيلومترية كل 5 كم (مناسب للمسافات الطويلة)
         coords: [
@@ -269,6 +269,7 @@ const allRoutes = [
         reverseDir: "MA",       // رمز اتجاه أكادير -> الدار البيضاء
         color: "#2b6cb0",       // أزرق
         hasReverse: true,       // يرسم مساراً معاكساً أحمر موازياً له
+         offsetKm: 0.015,
         startPK: 199,           // يبدأ الترقيم من PK 199
         pkInterval: 1,          // نقطة كيلومترية كل 1 كم
         coords: [
