@@ -783,8 +783,8 @@ const allRoutes = [
   // Echangeur Tamnsourt
     {
         id: "echangeur_11",
-        name: "Echangeur Tamnsourt (Bretelle 1)",
-        color: "#1618a3",       // أخضر مميز للبدال
+        name: "Echangeur Tamnsourt (Bretelle 2)",
+        color: "#37a316",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 0,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,  
@@ -801,8 +801,8 @@ const allRoutes = [
     },
     {
         id: "echangeur_12",
-        name: "Echangeur Tamnsourt (Bretelle 2)",
-        color: "#37a316",       // أخضر مميز للبدال
+        name: "Echangeur Tamnsourt (Bretelle 1)",
+        color: "#1618a3",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 0,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,        // نقطة كيلومترية كل 200 متر (0.2 كم) لدقة البدال
