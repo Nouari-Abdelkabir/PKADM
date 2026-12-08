@@ -1,6 +1,6 @@
 const PANNEAUX_LIST = [
  
-{ axe: "A301", pk: "0+750", sens: "CM", photo: "lv120.jpg" },
+{ axe: "A301", pk: "0+750", sens: "MC", photo: "lv120.jpg" },
 { axe: "A301", pk: "2+300", sens: "MC", photo: "5050.jpg" },
 { axe: "A301", pk: "2+600", sens: "MC", photo: "70m.jpg" },
 { axe: "A301", pk: "4+700", sens: "MC", photo: "Arrêt et stationnement interdits.jpg" },
