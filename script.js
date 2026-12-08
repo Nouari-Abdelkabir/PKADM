@@ -233,6 +233,7 @@ let isEditing = false;
 let currentlyEditingId = null;
 let inspectMarker = null;
 let isGpsActive = false;
+
 let userLocationMarker = null;
 let editingStationIndex = null;
 let isFirstGpsFix = true;
@@ -673,24 +674,26 @@ function locateUser() {
     }
 
     isGpsActive = true;
-    gpsBtn.classList.add('waiting-conditions'); // يصبح رمادياً وغير مستجيب أثناء البحث
+    gpsBtn.classList.add('waiting-conditions');
     gpsBtn.querySelector('span').innerText = "⏳ ...";
 
-   
-    // مراقبة مستمرة للتحقق من التوقف الفعلي وحساب السرعة بدقة
-    navigator.geolocation.watchPosition(function(pos) {
-            // حفظ زاوية حركة السيارة الحقيقية من مستشعر GPS الهاتف مباشرة
-            if (pos.coords && pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
-                window.realGpsHeading = pos.coords.heading;
-            }
+    gpsWatchId = navigator.geolocation.watchPosition(function(pos) {
+        if (pos.coords && pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
+            window.realGpsHeading = pos.coords.heading;
+        }
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
-        const accuracy = pos.coords.accuracy; // دقة الإشارة بالمتر
-        let speedKmh = 0;
+        const accuracy = pos.coords.accuracy;
 
-        // 1. حساب السرعة (إما من حساس الهاتف أو بحساب المسافة بين قراءتين)
+        // تجاهل الإشارات التقريبية البعيدة (أكثر من 100 متر) قبل تحريك الخريطة
+        if (accuracy > 100) {
+            gpsBtn.querySelector('span').innerText = "⏳ GPS (" + Math.round(accuracy) + "m)...";
+            return;
+        }
+
+        let speedKmh = 0;
         if (pos.coords.speed !== null && pos.coords.speed >= 0) {
-            speedKmh = pos.coords.speed * 3.6; // تحويل من م/ث إلى كم/س
+            speedKmh = pos.coords.speed * 3.6;
         } else if (lastGpsPos) {
             const distKm = turf.distance(turf.point([lastGpsPos.lon, lastGpsPos.lat]), turf.point([lon, lat]), { units: 'kilometers' });
             const timeHours = (pos.timestamp - lastGpsPos.timestamp) / 3600000;
@@ -702,7 +705,6 @@ function locateUser() {
         if (userLocationMarker) map.removeLayer(userLocationMarker);
         userLocationMarker = L.marker([lat, lon]).addTo(map);
 
-        // 2. البحث عن أقرب مسار وحساب البُعد عنه بالمتر
         let closestRouteId = null;
         let minDistanceKm = Infinity;
         const userPt = turf.point([lon, lat]);
@@ -717,49 +719,38 @@ function locateUser() {
 
         const distanceMeters = minDistanceKm * 1000;
 
-        // عرض الشريط المعلوماتي للمستخدم
         if (closestRouteId) {
             inspectRoutePoint({ latlng: { lat: lat, lng: lon } }, closestRouteId);
         }
 
-        // 3. التحقق الصارم من الشروط الثلاثة لإظهار أو إخفاء أزرار طلب المساعدة
         const smsBtn = document.getElementById('sos-sms-btn');
         const waBtn = document.getElementById('sos-wa-btn');
 
-        const isStopped = speedKmh <= 5;           // شرط 1: واقف (أقل من 5 كم/س)
-        const isInsideHighway = distanceMeters <= 200; // شرط 2: داخل هامش 200 متر من الطريق السيار
-        const isGoodAccuracy = accuracy <= 100;    // شرط 3: دقة GPS مقبولة (أقل من 100 متر)
+        const isStopped = speedKmh <= 5;
+        const isInsideHighway = distanceMeters <= 200;
+        const isGoodAccuracy = accuracy <= 100;
 
         if (isStopped && isInsideHighway && isGoodAccuracy && closestRouteId) {
-            // تجهيز نص الرسالة الجاهزة
             gpsBtn.classList.remove('waiting-conditions');
             gpsBtn.classList.add('active');
             gpsBtn.querySelector('span').innerText = translations[currentLang].gpsActiveBtn;
 
             const pkInfo = document.getElementById('pk-display-text').innerText;
-            const mapsLink = 'https:/' + '/://google.com' + lat.toFixed(6) + ',' + lon.toFixed(6);
+            const mapsLink = 'https://google.com' + lat.toFixed(6) + ',' + lon.toFixed(6);
             const messageText = "🚨 Demande d'assistance Autoroute:\n" +
                                 "• Position: " + pkInfo + "\n" +
                                 "• GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6) + "\n" +
                                 "• Lien: " + mapsLink;
 
             const encodedMsg = encodeURIComponent(messageText);
-
-                        // استخراج رقم الهاتف المناسب تلقائياً حسب موقع المستخدم
             const targetPhone = getDispatchPhoneForLocation(lat, lon, closestRouteId);
 
-            // تفعيل الروابط بالرقم المناسب وإظهار الأزرار
             smsBtn.href = "sms:+" + targetPhone + "?body=" + encodedMsg;
-            waBtn.href = "https:/" + "/wa.me/" + targetPhone + "?text=" + encodedMsg;
+            waBtn.href = "https://wa.me" + targetPhone + "?text=" + encodedMsg;
             
             smsBtn.style.display = 'inline-flex';
             waBtn.style.display = 'inline-flex';
-
-           
-
-
         } else {
-            // إخفاء الأزرار تماماً إذا كان متحركاً بسرعة أو خارج الطريق السيار أو الإشارة ضعيفة
             smsBtn.style.display = 'none';
             waBtn.style.display = 'none';
         }
@@ -768,7 +759,7 @@ function locateUser() {
         alert("تعذر الوصول لإشارة GPS، يرجى تفعيل الموقع في الهاتف.");
         hideInspectionBanners();
     }, {
-        enableHighAccuracy: true, // إجبار الهاتف على استخدام شريحة GPS الدقيقة وليس أبراج الاتصال
+        enableHighAccuracy: true,
         maximumAge: 0,
         timeout: 10000
     });

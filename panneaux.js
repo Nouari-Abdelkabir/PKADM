@@ -69,10 +69,9 @@
     let wakeLock = null;
     let prevDriverCoord = null;
     let currentDriverBearing = null;
-    let prevDriverPK = null;
-    let prevDriverAxe = null;
-    let detectedDirectionIsReverse = null; // null = لم يُحدد بعد، false = مباشر (PK يزيد)، true = معاكس (PK ينقص)
-
+    
+    
+    
 
     // 2. إدارة إبقاء شاشة الهاتف مضاءة (Screen Wake Lock) أثناء القيادة
     async function requestScreenWakeLock() {
@@ -327,112 +326,116 @@
         }
     });
 
-function checkNearbyTrafficSigns(lat, lon, routeId) {
-    if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
-        if (mapSignsLayer) mapSignsLayer.clearLayers();
-        circleDiv.style.display = 'none';
-        return;
-    }
+ let prevDriverPK = null;
+    let prevDriverAxe = null;
+    let detectedDirectionIsReverse = null;
 
-    if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
+    function checkNearbyTrafficSigns(lat, lon, routeId) {
+        if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
+            if (mapSignsLayer) mapSignsLayer.clearLayers();
+            circleDiv.style.display = 'none';
+            return;
+        }
 
-    const clickedPt = turf.point([lon, lat]);
-    const baseId = routeId.replace('_rev', '');
-    const fwdRoute = loadedLines[baseId] || loadedLines[routeId];
-    const revRoute = loadedLines[baseId + '_rev'];
+        if (typeof PANNEAUX_LIST === 'undefined' || !loadedLines[routeId]) return;
 
-    // 1. قياس الـ PK الفعلي الحالي على المحور الأساسي (مقياس موحد للاتجاهين)
-    const snapBase = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
-    const currentBasePK = fwdRoute.info.startPK + snapBase.properties.location;
-    const currentAxe = String(fwdRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
+        const clickedPt = turf.point([lon, lat]);
+        const baseId = routeId.replace('_rev', '');
+        const fwdRoute = loadedLines[baseId] || loadedLines[routeId];
+        const revRoute = loadedLines[baseId + '_rev'];
 
-    // 2. كشف الاتجاه تلقائياً من تزايد أو تناقص الـ PK أثناء حركة السيارة (GPS)
-    if (typeof isGpsActive !== 'undefined' && isGpsActive && fwdRoute.info.hasReverse && revRoute) {
-        if (prevDriverAxe === currentAxe && prevDriverPK !== null) {
-            const pkDiff = currentBasePK - prevDriverPK;
-            // إذا تحركت السيارة أكثر من 15 متراً (0.015 كم) على الطريق
-            if (Math.abs(pkDiff) >= 0.015) {
-                detectedDirectionIsReverse = (pkDiff < 0); // ينقص = معاكس (true)، يزيد = مباشر (false)
+        // 1. قياس الـ PK الحالي على المحور الأساسي (مقياس موحد للاتجاهين)
+        const snapBase = turf.nearestPointOnLine(fwdRoute.line, clickedPt, { units: 'kilometers' });
+        const currentBasePK = fwdRoute.info.startPK + snapBase.properties.location;
+        const currentAxe = String(fwdRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
+
+        // 2. كشف الاتجاه تلقائياً من تزايد أو تناقص الـ PK أثناء حركة السيارة (GPS)
+        if (typeof isGpsActive !== 'undefined' && isGpsActive && fwdRoute.info.hasReverse && revRoute) {
+            if (prevDriverAxe === currentAxe && prevDriverPK !== null) {
+                const pkDiff = currentBasePK - prevDriverPK;
+                // بعد تحرك السيارة بـ 15 متراً: يتزايد الـ PK = مباشر، يتناقص الـ PK = معاكس
+                if (Math.abs(pkDiff) >= 0.015) {
+                    detectedDirectionIsReverse = (pkDiff < 0);
+                    prevDriverPK = currentBasePK;
+                }
+            } else {
+                prevDriverAxe = currentAxe;
                 prevDriverPK = currentBasePK;
+                detectedDirectionIsReverse = null;
             }
         } else {
-            prevDriverAxe = currentAxe;
-            prevDriverPK = currentBasePK;
+            prevDriverPK = null;
+            prevDriverAxe = null;
             detectedDirectionIsReverse = null;
         }
-    } else {
-        prevDriverPK = null;
-        prevDriverAxe = null;
-        detectedDirectionIsReverse = null;
-    }
 
-    // 3. تحديد الشريط النشط بدقة
-    let activeRoute = loadedLines[routeId];
-    if (detectedDirectionIsReverse !== null && fwdRoute.info.hasReverse && revRoute) {
-        activeRoute = detectedDirectionIsReverse ? revRoute : fwdRoute;
-    }
-
-    const isReverseRoute = activeRoute.info.isReverse;
-    const snapped = turf.nearestPointOnLine(activeRoute.line, clickedPt, { units: 'kilometers' });
-    const distFromStart = snapped.properties.location;
-    const totalLength = turf.length(activeRoute.line, { units: 'kilometers' });
-    const routeEndPK = activeRoute.info.startPK + totalLength;
-
-    let activeSign = null;
-    let closestDist = Infinity;
-
-    // 4. فحص علامات التشوير الخاصة بهذا الشريط فقط
-    for (let i = 0; i < PANNEAUX_LIST.length; i++) {
-        const sign = PANNEAUX_LIST[i];
-        const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
-        const cleanRouteAxe = String(activeRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
-
-        if (cleanRouteAxe !== targetAxe) continue;
-
-        if (sign.sens) {
-            const cleanSens = String(sign.sens).trim().toUpperCase();
-            const routeDirCode = isReverseRoute 
-                ? (activeRoute.info.reverseDir || "").trim().toUpperCase()
-                : (activeRoute.info.forwardDir || "").trim().toUpperCase();
-
-            if (activeRoute.info.hasReverse && cleanSens !== routeDirCode) continue;
-            if (!activeRoute.info.hasReverse && routeDirCode && cleanSens !== routeDirCode) continue;
+        // 3. تحديد الشريط النشط (إذا تم كشف الاتجاه نثبّته، وإلا نأخذ الشريط المنقور عليه)
+        let currentRoute = loadedLines[routeId];
+        if (detectedDirectionIsReverse !== null && fwdRoute.info.hasReverse && revRoute) {
+            currentRoute = detectedDirectionIsReverse ? revRoute : fwdRoute;
         }
 
-        const signPK = parseSignPK(sign.pk);
-        if (isNaN(signPK)) continue;
+        const isReverseRoute = currentRoute.info.isReverse;
+        const snapped = turf.nearestPointOnLine(currentRoute.line, clickedPt, { units: 'kilometers' });
+        const distFromStart = snapped.properties.location;
+        const totalLength = turf.length(currentRoute.line, { units: 'kilometers' });
 
-        const drawPK = (typeof getRawAppPKFromReal === 'function') 
-            ? getRawAppPKFromReal(targetAxe, signPK) 
-            : signPK;
+        let activeSign = null;
+        let closestDist = Infinity;
 
-        const signDistOnLine = isReverseRoute 
-            ? (routeEndPK - drawPK) 
-            : (drawPK - activeRoute.info.startPK);
+        // 4. نفس منطق الملف القديم: مطابقة المحور والاتجاه (sens) بصرامة تامة
+        for (let i = 0; i < PANNEAUX_LIST.length; i++) {
+            const sign = PANNEAUX_LIST[i];
+            const targetAxe = String(sign.axe || "A3").trim().toUpperCase();
+            const cleanRouteAxe = String(currentRoute.info.name || "").split(' - ').at(0).trim().toUpperCase();
 
-        const distanceToSign = signDistOnLine - distFromStart;
+            // تطابق تام للمحور (يمنع خلط A3 مع A301)
+            if (cleanRouteAxe !== targetAxe) continue;
 
-        if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
-            if (Math.abs(distanceToSign) < closestDist) {
-                closestDist = Math.abs(distanceToSign);
-                activeSign = sign;
+            // مطابقة الاتجاه (sens) مع الشريط الحالي
+            if (sign.sens) {
+                const cleanSens = String(sign.sens).trim().toUpperCase();
+                const routeDirCode = isReverseRoute 
+                    ? (currentRoute.info.reverseDir || "").trim().toUpperCase()
+                    : (currentRoute.info.forwardDir || "").trim().toUpperCase();
+
+                if (cleanSens !== routeDirCode) continue;
+            }
+
+            const signPK = parseSignPK(sign.pk);
+            if (isNaN(signPK)) continue;
+
+            const drawPK = (typeof getRawAppPKFromReal === 'function') 
+                ? getRawAppPKFromReal(targetAxe, signPK) 
+                : signPK;
+
+            const signDistOnLine = isReverseRoute 
+                ? (totalLength - (drawPK - currentRoute.info.startPK))
+                : (drawPK - currentRoute.info.startPK);
+
+            const distanceToSign = signDistOnLine - distFromStart;
+
+            if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
+                if (Math.abs(distanceToSign) < closestDist) {
+                    closestDist = Math.abs(distanceToSign);
+                    activeSign = sign;
+                }
             }
         }
-    }
 
-    const imgEl = document.getElementById('traffic-sign-img');
-    if (activeSign) {
-        const newSrc = SIGNS_FOLDER + encodeURIComponent(activeSign.photo);
-        if (imgEl.getAttribute('data-current') !== activeSign.photo) {
-            imgEl.src = newSrc;
-            imgEl.setAttribute('data-current', activeSign.photo);
+        const imgEl = document.getElementById('traffic-sign-img');
+        if (activeSign) {
+            const newSrc = SIGNS_FOLDER + encodeURIComponent(activeSign.photo);
+            if (imgEl.getAttribute('data-current') !== activeSign.photo) {
+                imgEl.src = newSrc;
+                imgEl.setAttribute('data-current', activeSign.photo);
+            }
+            circleDiv.style.display = 'flex';
+        } else {
+            circleDiv.style.display = 'none';
+            imgEl.removeAttribute('data-current');
         }
-        circleDiv.style.display = 'flex';
-    } else {
-        circleDiv.style.display = 'none';
-        imgEl.removeAttribute('data-current');
     }
-}
 
 
 
