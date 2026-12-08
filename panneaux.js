@@ -328,7 +328,7 @@
 
     let prevDriverPK = null;
     let prevDriverAxe = null;
-    let detectedSensCode = null; // يخزن رمز الاتجاه الفعلي (MA, AM, CM, MC...)
+    let detectedSensCode = null; // يخزن رمز الاتجاه الفعلي (MA, AM, CM, MC, TA, AT...)
 
     function checkNearbyTrafficSigns(lat, lon, routeId) {
         if (window.MAP_LAYER_VISIBILITY && window.MAP_LAYER_VISIBILITY.panneaux === false) {
@@ -355,18 +355,34 @@
                 const pkDiff = currentBasePK - prevDriverPK;
                 if (Math.abs(pkDiff) >= 0.015) { // تحرك أكثر من 15 متراً
                     const isIncreasingPK = (pkDiff > 0);
-                    
-                    // تصحيح المقلوب في A3: تزايد الـ PK = CM (البيضاء->مراكش) أو MA (مراكش->أكادير)
-                    if (currentAxe === "A3") {
-                        detectedSensCode = isIncreasingPK
-                            ? (currentBasePK < 198.5 ? "CM" : "MA")
-                            : (currentBasePK < 198.5 ? "MC" : "AM");
+
+                    // قائمة المسارات التي سُجّلت رموزها بعكس اتجاه تزايد الكيلومترات (PK)
+                    const invertedAxes = [
+                        "A3",
+                        "A301",
+                        "PÉNÉTRANTE TARGA",
+                        "PÉNÉTRANTE TAMNASOURTE",
+                        "PÉNÉTRANTE LOUDAYA",
+                        "PÉNÉTRANTE CHICHAOUA"
+                    ];
+
+                    if (invertedAxes.includes(currentAxe)) {
+                        if (currentAxe === "A3") {
+                            detectedSensCode = isIncreasingPK
+                                ? (currentBasePK < 198.5 ? "CM" : "MA")
+                                : (currentBasePK < 198.5 ? "MC" : "AM");
+                        } else {
+                            // في الـ Pénétrantes المقلوبة: تزايد الـ PK يأخذ reverseDir وتناقصه يأخذ forwardDir
+                            detectedSensCode = isIncreasingPK
+                                ? String(fwdRoute.info.reverseDir || "").trim().toUpperCase()
+                                : String(fwdRoute.info.forwardDir || "").trim().toUpperCase();
+                        }
                     } else {
-                        // باقي المسارات (A301 والبدالات)
                         detectedSensCode = isIncreasingPK
                             ? String(fwdRoute.info.forwardDir || "").trim().toUpperCase()
                             : String(fwdRoute.info.reverseDir || "").trim().toUpperCase();
                     }
+
                     prevDriverPK = currentBasePK;
                 }
             } else {
@@ -382,11 +398,10 @@
 
         // تحديد الرمز المستهدف (إما المكتشف من GPS أو من الشريط المنقور عليه بالماوس)
         const clickedRoute = loadedLines[routeId];
-        const targetSens = detectedSensCode || (clickedRoute.info.isReverse 
+        const targetSens = detectedSensCode || (clickedRoute.info.isReverse
             ? String(clickedRoute.info.reverseDir || "").trim().toUpperCase()
             : String(clickedRoute.info.forwardDir || "").trim().toUpperCase());
 
-        const totalLength = turf.length(fwdRoute.line, { units: 'kilometers' });
         let activeSign = null;
         let closestDist = Infinity;
 
@@ -404,17 +419,22 @@
             const signPK = parseSignPK(sign.pk);
             if (isNaN(signPK)) continue;
 
-            const drawPK = (typeof getRawAppPKFromReal === 'function') 
-                ? getRawAppPKFromReal(targetAxe, signPK) 
+            const drawPK = (typeof getRawAppPKFromReal === 'function')
+                ? getRawAppPKFromReal(targetAxe, signPK)
                 : signPK;
 
             // حساب المسافة المتبقية للوصول للوحة حسب اتجاه السير
-            const isForwardMovement = (detectedSensCode)
-                ? (detectedSensCode === "CM" || detectedSensCode === "MA" || detectedSensCode === String(fwdRoute.info.forwardDir || "").toUpperCase())
-                : !clickedRoute.info.isReverse;
+            let isForwardMovement = !clickedRoute.info.isReverse;
+            if (detectedSensCode) {
+                const revCode = String(fwdRoute.info.reverseDir || "").trim().toUpperCase();
+                const invertedAxes = ["A3", "A301", "PÉNÉTRANTE TARGA", "PÉNÉTRANTE TAMNASOURTE", "PÉNÉTRANTE LOUDAYA", "PÉNÉTRANTE CHICHAOUA"];
+                isForwardMovement = invertedAxes.includes(currentAxe)
+                    ? (detectedSensCode === revCode)
+                    : (detectedSensCode !== revCode);
+            }
 
-            const distanceToSign = isForwardMovement 
-                ? (drawPK - currentBasePK) 
+            const distanceToSign = isForwardMovement
+                ? (drawPK - currentBasePK)
                 : (currentBasePK - drawPK);
 
             if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
@@ -438,7 +458,6 @@
             imgEl.removeAttribute('data-current');
         }
     }
-
 
 
 
