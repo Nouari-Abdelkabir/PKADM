@@ -1840,3 +1840,84 @@ function downloadStationsFile() {
     link.download = "defaultStations.txt";
     link.click();
 }
+
+
+// إضافة قسم تحميل تطبيق الأندرويد في قائمة الإعدادات فوق "شكل الخريطة"
+// إضافة قسم تحميل تطبيق الأندرويد فوق "شكل الخريطة"
+(function addApkDownloadSection() {
+    const apkUrl = "https://github.com/Nouari-Abdelkabir/PKADM/releases/download/v1.0/PK-ADM.apk";
+
+    const waitSettings = setInterval(function() {
+        // البحث في جميع الأزرار والعناوين داخل الصفحة عن "شكل الخريطة"
+        const allElements = Array.from(document.querySelectorAll('button, div, span, h3, label'));
+        const targetEl = allElements.find(el =>
+            el.children.length <= 2 &&
+            (el.textContent.includes('شكل الخريطة') || el.textContent.includes('Style de carte'))
+        );
+
+        if (!targetEl) return;
+        clearInterval(waitSettings);
+
+        // الصعود للحاوية الرئيسية للقسم (البطاقة التي تحتوي على شكل الخريطة)
+        const mapStyleBox = targetEl.closest('.accordion-item') || targetEl.closest('div[style*="border"]') || targetEl.parentElement;
+        if (!mapStyleBox || document.getElementById('apk-download-section')) return;
+
+        const isFr = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+
+        const wrapper = document.createElement('div');
+        wrapper.id = 'apk-download-section';
+        wrapper.style.cssText = 'margin: 8px 0; width: 100%;';
+
+        const link = document.createElement('a');
+        link.href = apkUrl;
+        link.setAttribute('download', 'PK-ADM.apk');
+        link.addEventListener('click', function() {
+            const frNow = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+            const msg = frNow
+                ? "📥 Téléchargement de PK-ADM.apk démarré !\nAppuyez sur « Ouvrir » puis « Installer » une fois terminé."
+                : "📥 بدأ تحميل التطبيق (PK-ADM.apk)...\nبعد اكتمال التحميل اضغط على «فتح» ثم «تثبيت».";
+            setTimeout(function() { alert(msg); }, 400);
+        });
+        link.style.cssText = 'display: flex; align-items: center; justify-content: space-between; background: #16a34a; color: #ffffff; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);';
+
+        const leftSpan = document.createElement('span');
+        leftSpan.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+
+        const svgNS = "http://w3.org";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "#ffffff");
+        const path = document.createElementNS(svgNS, "path");
+        path.setAttribute("d", "M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.8 10.85 3.5 12.62 3.5 14.5h17c0-1.88-1.3-3.65-2.9-5.02zM8.5 12.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm7 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM3.5 15.5h17v3c0 1.1-.9 2-2 2h-13c-1.1 0-2-.9-2-2v-3z");
+        svg.appendChild(path);
+
+        const textSpan = document.createElement('span');
+        textSpan.id = 'apk-download-text';
+        textSpan.textContent = isFr ? "Télécharger l'application" : "تحميل التطبيق";
+
+        leftSpan.appendChild(svg);
+        leftSpan.appendChild(textSpan);
+
+        const iconDown = document.createElement('span');
+        iconDown.textContent = '⬇️';
+
+        link.appendChild(leftSpan);
+        link.appendChild(iconDown);
+        wrapper.appendChild(link);
+
+        // إدراجه مباشرة فوق قسم "شكل الخريطة"
+        mapStyleBox.parentNode.insertBefore(wrapper, mapStyleBox);
+
+        const langBtn = document.getElementById('lang-btn');
+        if (langBtn) {
+            langBtn.addEventListener('click', function() {
+                setTimeout(function() {
+                    const frNow = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+                    textSpan.textContent = frNow ? "Télécharger l'application" : "تحميل التطبيق";
+                }, 50);
+            });
+        }
+    }, 400);
+})();
