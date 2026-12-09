@@ -233,6 +233,7 @@ let isEditing = false;
 let currentlyEditingId = null;
 let inspectMarker = null;
 let isGpsActive = false;
+let userMapPauseUntil = 0; // وقت انتهاء إيقاف التتبع التلقائي للكاميرا
 
 let userLocationMarker = null;
 let editingStationIndex = null;
@@ -305,6 +306,13 @@ function initApp() {
     const localSt = JSON.parse(localStorage.getItem('myHighwayStations')) || [];
     savedStations = (typeof defaultStations !== 'undefined' && localSt.length === 0) ? [...defaultStations] : localSt;
     refreshAllStations();
+
+    // 👇 ضع الكود الجديد هنا (مباشرة قبل map.on('zoomend'...))
+    map.on('dragstart zoomstart', function() {
+        if (isGpsActive) {
+            userMapPauseUntil = Date.now() + 8000; // 8000 = 8 ثوانٍ
+        }
+    });
 
     map.on('zoomend', updatePkVisibility);
         map.on('click', function(e) {
@@ -701,7 +709,11 @@ function locateUser() {
         }
         lastGpsPos = { lat: lat, lon: lon, timestamp: pos.timestamp };
 
-        map.setView([lat, lon], 15);
+        // 👇 استبدل سطر map.setView([lat, lon], 15); القديم بهذا الكود:
+        if (Date.now() > userMapPauseUntil) {
+            map.panTo([lat, lon], { animate: true });
+        }
+
         if (userLocationMarker) map.removeLayer(userLocationMarker);
         userLocationMarker = L.marker([lat, lon]).addTo(map);
 
