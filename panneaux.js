@@ -437,7 +437,12 @@
                 ? (drawPK - currentBasePK)
                 : (currentBasePK - drawPK);
 
-            if (distanceToSign <= SHOW_BEFORE_KM && distanceToSign >= -HIDE_AFTER_KM) {
+            // تحديد نطاق الرؤية حسب نوع المسار (للطريق السيار الرئيسي كما هو، و 80م/20م للبدالات فقط)
+            const isRampOrShort = !fwdRoute.info.hasReverse;
+            const dynamicShowBefore = isRampOrShort ? 0.100 : SHOW_BEFORE_KM;
+            const dynamicHideAfter  = isRampOrShort ? 0.020 : HIDE_AFTER_KM;
+
+            if (distanceToSign <= dynamicShowBefore && distanceToSign >= -dynamicHideAfter) {
                 if (Math.abs(distanceToSign) < closestDist) {
                     closestDist = Math.abs(distanceToSign);
                     activeSign = sign;

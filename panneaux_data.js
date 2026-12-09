@@ -57,7 +57,9 @@ const PANNEAUX_LIST = [
 { axe: "Entrée Afriquia 227MA", pk: "0+320", sens: "", photo: "40virage1.jpg" },
 { axe: "Sortiee Afriquia 227MA", pk: "0+380", sens: "", photo: "stopar.jpg" },
 { axe: "Sortiee Afriquia 227MA", pk: "0+720", sens: "", photo: "Cédez le passage.jpg" },
-{ axe: "A3", pk: "228+011", sens: "MA", photo: "interdit a gauche.jpg" },
+{ axe: "Sortiee Afriquia 227MA", pk: "0+538", sens: "", photo: "ceder virage1.jpg" },
+{ axe: "A3", pk: "227+849", sens: "MA", photo: "interdit a gauche.jpg" },
+
 { axe: "A3", pk: "228+127", sens: "MA", photo: "5050.jpg" },
 { axe: "A3", pk: "228+372", sens: "MA", photo: "lv120.jpg" },
 { axe: "A3", pk: "230+200", sens: "MA", photo: "Arrêt et stationnement interdits.jpg" },
