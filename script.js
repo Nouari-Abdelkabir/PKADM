@@ -239,6 +239,7 @@ let userLocationMarker = null;
 let editingStationIndex = null;
 let isFirstGpsFix = true;
 
+
 let savedRoutesCoords = JSON.parse(localStorage.getItem('customAllRoutesCoords')) || {};
 
 function initApp() {
@@ -682,6 +683,7 @@ function locateUser() {
     }
 
     isGpsActive = true;
+    isFirstGpsFix = true; // 👈 أضف هذا السطر هنا
     gpsBtn.classList.add('waiting-conditions');
     gpsBtn.querySelector('span').innerText = "⏳ ...";
 
@@ -709,8 +711,11 @@ function locateUser() {
         }
         lastGpsPos = { lat: lat, lon: lon, timestamp: pos.timestamp };
 
-        // 👇 استبدل سطر map.setView([lat, lon], 15); القديم بهذا الكود:
-        if (Date.now() > userMapPauseUntil) {
+        // في أول ضغطة يقرّب الزوم إلى 15، وبعدها يتتبع بنعومة دون تغيير الزوم اليدوي
+        if (isFirstGpsFix) {
+            map.setView([lat, lon], 16);
+            isFirstGpsFix = false;
+        } else if (Date.now() > userMapPauseUntil) {
             map.panTo([lat, lon], { animate: true });
         }
 
