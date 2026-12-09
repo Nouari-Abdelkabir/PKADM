@@ -226,7 +226,7 @@ function toggleAccordion(contentId, btnElement) {
 })();
 
 
-let map, stationsLayer, savedStations, superMajorPkLayer, majorPkLayer, minorPkLayer, routesLayer;
+let map, stationsLayer, savedStations, superMajorPkLayer, majorPkLayer, mediumPkLayer, minorPkLayer, routesLayer;
 let loadedLines = {};
 let routePolylines = {};
 let isEditing = false;
@@ -282,8 +282,9 @@ function initApp() {
     majorPkLayer = L.layerGroup().addTo(map);
     minorPkLayer = L.layerGroup();
     stationsLayer = L.layerGroup().addTo(map);
-        superMajorPkLayer = L.layerGroup().addTo(map);
+    superMajorPkLayer = L.layerGroup().addTo(map);
     majorPkLayer = L.layerGroup().addTo(map);
+    mediumPkLayer = L.layerGroup(); // 👈 أضف هذا السطر لطبقة الـ 5 كم
     minorPkLayer = L.layerGroup();
 
 
@@ -351,6 +352,7 @@ function initApp() {
 function renderAllRoutes(fitMap) {
     routesLayer.clearLayers();
     majorPkLayer.clearLayers();
+    if (mediumPkLayer) mediumPkLayer.clearLayers(); // 👈 أضف هذا السطر
     minorPkLayer.clearLayers();
     loadedLines = {};
     routePolylines = {};
@@ -443,19 +445,23 @@ function renderAllRoutes(fitMap) {
             const lat = pt.geometry.coordinates.at(1);
            
 
-            // تصنيف النقطة إلى 3 مستويات حسب الرقم الكيلومتري
+            // تصنيف النقطة إلى 4 مستويات حسب الرقم الكيلومتري
             let targetLayer = minorPkLayer;
             let isSuperMajor = false;
             let isMajor = false;
+            let isMedium = false;
 
             if (route.hasReverse) {
                 // للطريق السيار الرئيسي
                 if (realPK % 50 === 0 || cleanKm === 0) {
-                    targetLayer = superMajorPkLayer; // تظهر دائماً حتى في الزوم البعيد جداً
+                    targetLayer = superMajorPkLayer; // كل 50 كم (تظهر دائماً)
                     isSuperMajor = true;
                 } else if (realPK % 10 === 0) {
-                    targetLayer = majorPkLayer;      // تظهر في الزوم المتوسط (9 إلى 12)
+                    targetLayer = majorPkLayer;      // كل 10 كم (من زوم 10)
                     isMajor = true;
+                } else if (realPK % 5 === 0) {
+                    targetLayer = mediumPkLayer;     // كل 5 كم (من زوم 13)
+                    isMedium = true;
                 }
             } else {
                 // للبدالات القصيرة: تظهر فقط عند التقريب الشديد
@@ -463,11 +469,11 @@ function renderAllRoutes(fitMap) {
             }
 
             L.circleMarker([lat, lon], {
-                radius: isSuperMajor ? 5 : isMajor ? 3.5 : 2.5,
+                radius: isSuperMajor ? 2.5 : isMajor ? 2 : isMedium ? 1.5 : 1.2, // أحجام صغيرة جداً وثابتة بالبكسل
                 color: '#1a202c',
-                fillColor: isSuperMajor ? '#ef4444' : isMajor ? '#ecc94b' : '#ffffff',
+                fillColor: isSuperMajor ? '#ef4444' : isMajor ? '#ecc94b' : isMedium ? '#38bdf8' : '#ffffff',
                 fillOpacity: 1,
-                weight: 1
+                weight: 0.9 // إطار رفيع جداً حتى لا يضخّم النقطة
             })
             .addTo(targetLayer)
             .bindTooltip('PK ' + realPK, {
@@ -476,6 +482,8 @@ function renderAllRoutes(fitMap) {
                 offset: offsetVal,
                 className: 'pk-label'
             });
+
+
         }
 
     });
@@ -490,23 +498,31 @@ function renderAllRoutes(fitMap) {
 function updatePkVisibility() {
     const currentZoom = map.getZoom();
 
-    // 1. طبقة الـ 50 كم: تظهر دائماً (حتى لو كان الزوم صغيراً جداً)
+    // 1. طبقة الـ 50 كم: تظهر دائماً
     if (!map.hasLayer(superMajorPkLayer)) map.addLayer(superMajorPkLayer);
 
-    // 2. طبقة الـ 10 كم: تظهر فقط إذا كان الزوم 9 أو أكثر
-    if (currentZoom >= 9) {
+    // 2. طبقة الـ 10 كم: تظهر من زوم 10 فما فوق
+    if (currentZoom >= 10) {
         if (!map.hasLayer(majorPkLayer)) map.addLayer(majorPkLayer);
     } else {
         if (map.hasLayer(majorPkLayer)) map.removeLayer(majorPkLayer);
     }
 
-    // 3. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر فقط إذا كان الزوم 13 أو أكثر
+    // 3. طبقة الـ 5 كم: تظهر من زوم 13 فما فوق
     if (currentZoom >= 13) {
+        if (!map.hasLayer(mediumPkLayer)) map.addLayer(mediumPkLayer);
+    } else {
+        if (map.hasLayer(mediumPkLayer)) map.removeLayer(mediumPkLayer);
+    }
+
+    // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
+    if (currentZoom >= 15) {
         if (!map.hasLayer(minorPkLayer)) map.addLayer(minorPkLayer);
     } else {
         if (map.hasLayer(minorPkLayer)) map.removeLayer(minorPkLayer);
     }
-     // تحديث حجم شعارات المحطات مع تغيير الزوم
+
+    // تحديث حجم شعارات المحطات مع تغيير الزوم
     if (savedStations && savedStations.length > 0) {
         refreshAllStations();
     }
@@ -528,6 +544,8 @@ function updatePkVisibility() {
         });
     }, 10);
 }
+
+
 
 
 // فحص نقطة على الشريطين وعرض الأشرطة العلوية والسفلية
@@ -949,6 +967,65 @@ function getLogoSizeForZoom(zoom) {
     return LOGO_CONFIG.zoomLargeSize;
 }
 
+// دالة ذكية لترجمة أسماء المحطات والمسارات تلقائياً عند اختيار اللغة العربية
+function translateStationOrRouteName(text) {
+    if (!text || currentLang !== 'ar') return text;
+
+    let translated = String(text);
+
+    // 1. ترجمة أنواع المنشآت والمحاور
+    const terms = [
+        [/Gare de péage1/gi, "محطة الأداء 1"],
+        [/Gare de péage2/gi, "محطة الأداء 2"],
+        [/Gare de péage/gi, "محطة الأداء"],
+        [/Station de Service/gi, "محطة الإستراحة"],
+        [/Echangeur de|Echangeur d'|Echangeur/gi, "بدّال"],
+        [/Bifurcation de|Bifurcation/gi, "مفترق الطرق السيار"],
+        [/Pénétrante/gi, "وصلة"],
+        [/Tunel-Tube2|Tunel Tube2/gi, "نفق - أنبوب 2"],
+        [/Tunel-Tube1|Tunel Tube1/gi, "نفق - أنبوب 1"],
+        [/Tunel/gi, "نفق"],
+        [/Bretelle/gi, "ممر"],
+
+        // 2. ترجمة أسماء المدن والمناطق
+        [/Targa/gi, "تاركة"],
+        [/Tamnasourte|Tamansourt/gi, "تامنصورت"],
+        [/Loudaya/gi, "الأوداية"],
+        [/Chichaoua/gi, "شيشاوة"],
+        [/Amskroud/gi, "أمسكرود"],
+        [/Imintanoute/gi, "إمنتانوت"],
+        [/Argana/gi, "أركانة"],
+        [/Benguerir/gi, "ابن جرير"],
+        [/Skhour Rhamna/gi, "صخور الرحامنة"],
+        [/Machraa Ben Abou/gi, "مشرع بن عبو"],
+        [/Settat Centre/gi, "وسط سطات "],
+        [/Settat Nord/gi, "شمال سطات "],
+        [/Berchid Est/gi, "شرق برشيد "],
+        [/Berchid Nord/gi, "شمال برشيد "],
+        [/Khourebga/gi, "خريبكة"],
+        [/Sidi Maarouf/gi, "سيدي معروف"],
+        [/Bouskoura Nord/gi, "شمال بوسكورة "],
+        [/Bouskoura Sud/gi, "جنوب بوسكورة "],
+        [/Nouaceur/gi, "النواصر"],
+        [/Palmeraie/gi, "النخيل"],
+        [/Jbilat/gi, "الجبيلات"],
+
+        // 3. ترجمة شركات الإستراحة
+        [/Vivo-Energy/gi, "فيفو إنيرجي"],
+        [/Afriquia/gi, "إفريقيا"],
+        [/Petrom/gi, "بتروم"],
+        [/Winxo/gi, "وينكسو"],
+        [/Total/gi, "طوطال"],
+        [/Ola/gi, "أولا"]
+    ];
+
+    terms.forEach(function(pair) {
+        translated = translated.replace(pair[0], pair[1]);
+    });
+
+    return translated;
+}
+
 function refreshAllStations() {
     stationsLayer.clearLayers();
     const listContainer = document.getElementById('stations-list-container');
@@ -968,8 +1045,10 @@ function refreshAllStations() {
         }
 
         const displayPK = st.formattedPK || ('PK ' + st.km);
-        const rName = st.routeName || st.direction;
-        const cleanPopupHtml = '<b>' + st.name + '</b><br>' + t.popupRoute + rName + '<br>' + t.popupLoc + '<b>' + displayPK + '</b>';
+        const rName = translateStationOrRouteName(st.routeName || st.direction); // 👈 ترجمة اسم المسار
+        const sName = translateStationOrRouteName(st.name);                        // 👈 ترجمة اسم المحطة
+        const cleanPopupHtml = '<b>' + sName + '</b><br>' + t.popupRoute + rName + '<br>' + t.popupLoc + '<b dir="ltr">' + displayPK + '</b>';
+
 
          // 👇 استبدل الأسطر الثلاثة الأولى داخل هذا الشرط بهذا الكود 👇
         // إذا كانت المحطة تحتوي على صورة لوغو
