@@ -336,7 +336,7 @@ function initApp() {
             if (closestPoint && minDistKm <= 25) {
                 const targetLatLng = L.latLng(closestPoint.at(1), closestPoint.at(0));
                 // تقريب الخريطة لمجال رؤية يساوي 50 كيلومتراً (50,000 متر) حول النقطة
-                map.fitBounds(targetLatLng.toBounds(5000));
+                map.fitBounds(targetLatLng.toBounds(3000));
                 return; // التوقف هنا لترك المستخدم يختار ما يريد بعد التقريب
             }
         }
@@ -535,7 +535,7 @@ function inspectRoutePoint(e, routeId) {
     if (e.originalEvent) L.DomEvent.stopPropagation(e);
      // إذا كانت الخريطة بعيدة جداً، نقرّب أولاً لمجال 50 كم حول مكان الضغطة
     if (map.getZoom() < 11 && e.originalEvent) {
-        map.fitBounds(L.latLng(e.latlng.lat, e.latlng.lng).toBounds(5000));
+        map.fitBounds(L.latLng(e.latlng.lat, e.latlng.lng).toBounds(3000));
         return;
     }
     const selected = loadedLines[routeId];
@@ -894,6 +894,11 @@ function addOrUpdateStation() {
     const pt2 = turf.along(selected.line, nextDist, { units: 'kilometers' });
     const roadBearing = turf.bearing(pt1, pt2);
 
+    // 👇 ضع الكود الجديد هنا (استبدل به سطر const sidePoint القديم)
+    const customOffsetKm = (editingStationIndex !== null && typeof savedStations[editingStationIndex].offsetKm === 'number')
+        ? savedStations[editingStationIndex].offsetKm
+        : LOGO_CONFIG.lineOffsetKm;
+
     // إخراج الخط نحو الخارج نحو الباحة
     const finalAngle = roadBearing - 90;    
     const sidePoint = turf.destination(point, LOGO_CONFIG.lineOffsetKm, finalAngle, { units: 'kilometers' });
@@ -907,6 +912,7 @@ function addOrUpdateStation() {
         formattedPK: formatPkDisplay(numericPK),
         name: name,
         logo: logoFile,
+        offsetKm: customOffsetKm, // 👈 أضف هذا السطر هنا لحفظ المسافة المخصصة
         lat: lat, 
         lon: lon,
         logoLat: logoLat,
@@ -965,10 +971,32 @@ function refreshAllStations() {
         const rName = st.routeName || st.direction;
         const cleanPopupHtml = '<b>' + st.name + '</b><br>' + t.popupRoute + rName + '<br>' + t.popupLoc + '<b>' + displayPK + '</b>';
 
+         // 👇 استبدل الأسطر الثلاثة الأولى داخل هذا الشرط بهذا الكود 👇
         // إذا كانت المحطة تحتوي على صورة لوغو
         if (st.logo && st.logo.length > 0) {
-            const targetLat = st.logoLat || (st.lat + 0.001);
-            const targetLon = st.logoLon || (st.lon + 0.001);
+            let targetLat = st.logoLat || (st.lat + 0.001);
+            let targetLon = st.logoLon || (st.lon + 0.001);
+
+            // حساب موقع اللوغو عمودياً على المسار دائماً حسب offsetKm (أو الافتراضي 0.25 كم)
+            const effectiveOffsetKm = (typeof st.offsetKm === 'number') ? st.offsetKm : LOGO_CONFIG.lineOffsetKm;
+
+            if (st.routeId && loadedLines[st.routeId] && typeof st.numericPK === 'number') {
+                const rObj = loadedLines[st.routeId];
+                const len = turf.length(rObj.line, { units: 'kilometers' });
+                const cleanAxe = String(rObj.info.name || "").split(' - ')[0].trim().toUpperCase();
+                const calPK = (typeof window.getRawAppPKFromReal === 'function')
+                    ? window.getRawAppPKFromReal(cleanAxe, st.numericPK)
+                    : st.numericPK;
+
+                const d = rObj.info.isReverse ? (len - (calPK - rObj.info.startPK)) : (calPK - rObj.info.startPK);
+                if (d >= 0 && d <= len) {
+                    const p1 = turf.along(rObj.line, Math.max(0, d - 0.02), { units: 'kilometers' });
+                    const p2 = turf.along(rObj.line, Math.min(len, d + 0.02), { units: 'kilometers' });
+                    const sidePt = turf.destination(turf.point([st.lon, st.lat]), effectiveOffsetKm, turf.bearing(p1, p2) - 90, { units: 'kilometers' });
+                    targetLon = sidePt.geometry.coordinates[0];
+                    targetLat = sidePt.geometry.coordinates[1];
+                }
+            }
 
             // 1. نقطة ارتكاز صغيرة على مسار الطريق السيار
             L.circleMarker([st.lat, st.lon], {
@@ -1002,7 +1030,7 @@ function refreshAllStations() {
              .on('click', function() {
                  // تقريب الخريطة ليشمل مجال 5 كيلومترات (5000 متر) مع جعل المحطة وسط الشاشة
                  const stationCenter = L.latLng(st.lat, st.lon);
-                 map.fitBounds(stationCenter.toBounds(3000));
+                 map.fitBounds(stationCenter.toBounds(1000));
              });
 
         } else {
@@ -1018,7 +1046,7 @@ function refreshAllStations() {
             const infoSpan = document.createElement('span');
             infoSpan.style.cursor = 'pointer';
             infoSpan.innerHTML = '<b>' + st.name + '</b> (' + displayPK + ')';
-            infoSpan.onclick = function() { map.setView([st.lat, st.lon], 15); };
+            infoSpan.onclick = function() { map.setView([st.lat, st.lon], 17); };
 
             const btnGroup = document.createElement('div');
             const editBtn = document.createElement('button');
