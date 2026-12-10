@@ -781,7 +781,10 @@ function locateUser() {
             const targetPhone = getDispatchPhoneForLocation(lat, lon, closestRouteId);
 
             smsBtn.href = "sms:+" + targetPhone + "?body=" + encodedMsg;
-            waBtn.href = "https://wa.me" + targetPhone + "?text=" + encodedMsg;
+            // بناء رابط الواتساب مع الشرطة المائلة (/) بعد wa.me
+            const baseWaUrl = ["https:", "", "wa.me", targetPhone].join("/");
+            smsBtn.href = "sms:+" + targetPhone + "?body=" + encodedMsg;
+            waBtn.href = baseWaUrl + "?text=" + encodedMsg;
             
             smsBtn.style.display = 'inline-flex';
             waBtn.style.display = 'inline-flex';
