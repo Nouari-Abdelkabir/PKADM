@@ -74,7 +74,7 @@ const PANNEAUX_LIST = [
 { axe: "Echangeur Targa (Bretelle 4)", pk: "0+600", sens: "", photo: "Cédez le passage.jpg" },
 { axe: "Pénétrante Targa", pk: "0+020", sens: "TA", photo: "60virage2.jpg" },
 { axe: "Pénétrante Targa", pk: "1+230", sens: "TA", photo: "dd.jpg" },
-{ axe: "Pénétrante Targa", pk: "1+150", sens: "TA", photo: "lv80.jpg" },
+{ axe: "Pénétrante Targa", pk: "1+150", sens: "TA", photo: "doubler1.jpg" },
 { axe: "Pénétrante Targa", pk: "1+040", sens: "TA", photo: "debut autoroute.jpg" },
 { axe: "Pénétrante Targa", pk: "0+970", sens: "TA", photo: "lv60.jpg" },
 { axe: "Pénétrante Targa", pk: "0+850", sens: "TA", photo: "lv40.jpg" },
