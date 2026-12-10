@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pk-adm-live-cache-v14';
+const CACHE_NAME = 'pk-adm-live-cache-v15';
 
 // 1. التثبيت الفوري وتجاوز الانتظار لكي لا تعلق أي نسخة قديمة
 self.addEventListener('install', function(event) {

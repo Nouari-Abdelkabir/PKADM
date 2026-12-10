@@ -616,35 +616,36 @@ const DISPATCH_ZONES = [
 const DEFAULT_CENTER_PHONE = "212618160586";
 
 // دالة ذكية تحدد رقم الهاتف المناسب لموقع المستخدم (حتى لو كان داخل بدال أو Pénétrante)
-// دالة مضمونة لتحديد رقم الهاتف حسب موقع المستخدم على الطريق السيار أو البدالات
 function getDispatchPhoneForLocation(lat, lon, routeId) {
-    const PHONE_CENTER_1 = "212667822774"; // المركز 1: A3 (0 -> 199) + A301 + سطات، بن جرير، صخور الرحامنة، مشرع بن عبو
-    const PHONE_CENTER_2 = "212662053193"; // المركز 2: A3 (199 -> 450) + تامنصورت، تاركة، لوداية، شيشاوة، إمنتانوت، أركانة، أمسكرود
+    const PHONE_CENTER_1 = "212667822774"; // المركز 1: PK 0 -> 199 + A301 + البدالات ومداخل الباحات الشمالية
+    const PHONE_CENTER_2 = "212662053193"; // المركز 2: PK 199 -> 450 + تامنصورت + البدالات ومداخل الباحات و Voie accès الجنوبية
 
-    // 1. التحقق المباشر من اسم المسار أو البدال أو الوصلة (أولوية قصوى لمنع أي تداخل)
     if (routeId && loadedLines[routeId]) {
         const rName = String(loadedLines[routeId].info.name || "").toUpperCase();
 
-        // أ. كل ما ينتمي لوصلة تامنصورت أو بدالات الجنوب (تاركة، لوداية، شيشاوة...) -> المركز 2
+        // 1. استثناءات صريحة للمركز 2 (من 199 إلى أكادير: أسماء المناطق وأرقام PK فقط دون أسماء شركات الوقود العامة)
         const center2Keywords = [
             "TAMNASOURTE", "TAMANSOURT",
-            "TARGA", "LOUDAYA", "CHICHAOUA",
-            "IMINTANOUTE", "ARGANA", "AMSKROUD", "AGADIR"
+            "TARGA", "VOIE ACCE TARGA",
+            "LOUDAYA", "CHICHAOUA",
+            "IMINTANOUTE", "ARGANA", "AMSKROUD", "AGADIR",
+            "227", "278"
         ];
         if (center2Keywords.some(kw => rName.includes(kw))) {
             return PHONE_CENTER_2;
         }
 
-        // ب. وصلة A301 (باستثناء تامنصورت المحددة أعلاه) وبدالات الشمال -> المركز 1
+        // 2. استثناءات صريحة للمركز 1 (من 0 إلى 199 + A301: أسماء المناطق وأرقام PK فقط)
         const center1Keywords = [
-            "A301", "SETTAT", "BENGUERIR", "SKHOUR", "MACHRAA", "BEN ABOU", "BERCHID"
+            "A301", "PALMERAIE", "SETTAT", "BENGUERIR", "SKHOUR", "MACHRAA", "BEN ABOU", "BERCHID",
+            "JBILAT", "194", "153"
         ];
         if (center1Keywords.some(kw => rName.includes(kw))) {
             return PHONE_CENTER_1;
         }
     }
 
-    // 2. بالنسبة للمحور الرئيسي A3 أو أي ممر غير مسمى: القياس على محور A3 الرئيسي
+    // 3. القياس الجغرافي المرجعي على محور A3 الرئيسي لأي مدخل باحة أو ممر غير مسمى
     const userPt = turf.point([lon, lat]);
     let referencePK = null;
     let minA3Dist = Infinity;
@@ -2135,4 +2136,284 @@ function downloadStationsFile() {
             modalOverlay.style.display = 'none';
         });
     }, 400);
+})();
+
+// =========================================================
+// ميزة خاصة بالحاسوب فقط: جولة تفاعلية موجهة لشرح الأزرار (عربي / فرنسي)
+// =========================================================
+(function initDesktopGuidedTourFeature() {
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+                           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isMobileDevice) return; // يظهر على الحاسوب فقط
+
+    const STEP_DURATION_MS = 5000; // مدة بقاء الشرح عند كل زر (5 ثوانٍ)
+
+    function isFrenchActive() {
+        return (document.documentElement.dir === 'ltr' ||
+                document.documentElement.lang === 'fr' ||
+                (typeof window.currentLang !== 'undefined' && window.currentLang === 'fr'));
+    }
+
+    // خطوات الجولة مرتبة حسب ظهور الأزرار على الشاشة
+    const tourSteps = [
+        {
+            selector: "#gps-btn",
+            arTitle: "📍 زر موقعي (GPS)",
+            arDesc: "يحدد موقعك الحالي بدقة على الطريق السيار ويعرض النقطة الكيلومترية (PK) والاتجاه، ويُفعّل أزرار إرسال موقع الاستغاثة.",
+            frTitle: "📍 Bouton Ma position (GPS)",
+            frDesc: "Localise votre position exacte sur l'autoroute, affiche le PK et le sens, et active les boutons SOS."
+        },
+        {
+            selector: "#lang-btn",
+            arTitle: "🌐 زر تبديل اللغة (AR / FR)",
+            arDesc: "يحوّل واجهة التطبيق بالكامل وأسماء المحطات والمنشآت والتقارير بين العربية والفرنسية فوراً.",
+            frTitle: "🌐 Bouton de langue (AR / FR)",
+            frDesc: "Bascule instantanément toute l'interface, les noms des stations et les rapports entre le français et l'arabe."
+        },
+        {
+            selector: "#desktop-send-app-btn",
+            arTitle: "📲 زر إرسال التطبيق",
+            arDesc: "يتيح لك إدخال رقم هاتف مستعمل الطريق وإرسال رابط التطبيق ونسخة الأندرويد (APK) عبر WhatsApp أو SMS لكي يرسل لك موقعه.",
+            frTitle: "📲 Bouton Envoyer l'application",
+            frDesc: "Permet d'envoyer le lien direct et l'application Android (APK) par WhatsApp ou SMS à un usager pour recevoir sa position."
+        },
+        {
+            selector: "#tools-btn, .menu-btn, [onclick*='toggleDrawer'], [onclick*='Tools']",
+            arTitle: "☰ قائمة الأدوات والإعدادات",
+            arDesc: "تفتح لوحة التحكم الكاملة: إظهار/إخفاء التشوير والمنشآت، تحميل التطبيق، مسار الدورية، واستخراج البيانات.",
+            frTitle: "☰ Menu Outils et Paramètres",
+            frDesc: "Ouvre le panneau de contrôle : affichage des couches, téléchargement de l'application, patrouille et extraction de données."
+        },
+        {
+            selector: "#excel-import-btn, input[type='file'][accept*='xlsx'], .excel-panel-toggle, #toggle-excel-btn",
+            arTitle: "📂 استيراد وتدقيق ملفات Excel",
+            arDesc: "يستورد جداول التدخلات والدوريات (M1 إلى M6 والحوادث) لمطابقة النقاط الكيلومترية ورسم مساراتها على الخريطة.",
+            frTitle: "📂 Importation et audit Excel",
+            frDesc: "Importe les fichiers d'interventions et patrouilles (M1 à M6, accidents) pour vérifier les PK et tracer les trajets."
+        }
+    ];
+
+    let currentStepIndex = 0;
+    let tourTimer = null;
+    let activeHighlightedEl = null;
+    let isTourRunning = false;
+
+    const style = document.createElement('style');
+    style.textContent = [
+        ".tour-highlight-target { position: relative !important; z-index: 10002 !important; box-shadow: 0 0 0 4px #f59e0b, 0 0 20px rgba(245, 158, 11, 0.9) !important; border-radius: 8px !important; transition: box-shadow 0.3s ease !important; }",
+        "#tour-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 10000; }",
+        "#tour-tooltip-card { display: none; position: fixed; z-index: 10003; width: 320px; max-width: 90vw; background: #ffffff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); border-top: 4px solid #f59e0b; padding: 14px; font-family: Arial, sans-serif; transition: top 0.3s ease, left 0.3s ease; }",
+        "#tour-progress-bar { height: 4px; background: #f59e0b; width: 100%; border-radius: 2px; margin-top: 10px; transform-origin: left; }"
+    ].join("\n");
+    document.head.appendChild(style);
+
+    const waitBar = setInterval(function() {
+        const sendBtn = document.getElementById('desktop-send-app-btn');
+        const langBtn = document.getElementById('lang-btn');
+        const targetBar = sendBtn ? sendBtn.parentElement : (langBtn ? langBtn.parentElement : null);
+
+        if (!targetBar || document.getElementById('desktop-help-btn')) return;
+        clearInterval(waitBar);
+
+        // 1. إنشاء زر الأيقونة فقط بدون كتابة بجانب زر الإرسال
+        const helpBtn = document.createElement('button');
+        helpBtn.id = 'desktop-help-btn';
+        helpBtn.type = 'button';
+        helpBtn.style.cssText = 'background: #475569; color: #ffffff; border: none; border-radius: 6px; width: 28px; height: 28px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2); flex-shrink: 0;';
+
+        const svgNS = "http://w3.org";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", "16");
+        svg.setAttribute("height", "16");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "#ffffff");
+        svg.setAttribute("stroke-width", "2.5");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+
+        const circle = document.createElementNS(svgNS, "circle");
+        circle.setAttribute("cx", "12");
+        circle.setAttribute("cy", "12");
+        circle.setAttribute("r", "10");
+
+        const pathQ = document.createElementNS(svgNS, "path");
+        pathQ.setAttribute("d", "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3");
+
+        const lineDot = document.createElementNS(svgNS, "line");
+        lineDot.setAttribute("x1", "12");
+        lineDot.setAttribute("y1", "17");
+        lineDot.setAttribute("x2", "12.01");
+        lineDot.setAttribute("y2", "17");
+
+        svg.appendChild(circle);
+        svg.appendChild(pathQ);
+        svg.appendChild(lineDot);
+        helpBtn.appendChild(svg);
+
+        if (sendBtn && sendBtn.nextSibling) {
+            targetBar.insertBefore(helpBtn, sendBtn.nextSibling);
+        } else {
+            targetBar.appendChild(helpBtn);
+        }
+
+        // 2. بناء عناصر الجولة الموجهة (الخلفية + البطاقة العائمة)
+        const backdrop = document.createElement('div');
+        backdrop.id = 'tour-backdrop';
+
+        const tooltipCard = document.createElement('div');
+        tooltipCard.id = 'tour-tooltip-card';
+
+        const topRow = document.createElement('div');
+        topRow.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;';
+
+        const stepCounter = document.createElement('span');
+        stepCounter.id = 'tour-step-counter';
+        stepCounter.style.cssText = 'font-size: 11px; font-weight: bold; color: #d97706; background: #fef3c7; padding: 2px 7px; border-radius: 10px;';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.id = 'tour-cancel-btn';
+        cancelBtn.type = 'button';
+        cancelBtn.style.cssText = 'background: #ef4444; color: #ffffff; border: none; border-radius: 6px; padding: 3px 9px; font-size: 11.5px; font-weight: bold; cursor: pointer;';
+
+        topRow.appendChild(stepCounter);
+        topRow.appendChild(cancelBtn);
+
+        const stepTitle = document.createElement('div');
+        stepTitle.id = 'tour-step-title';
+        stepTitle.style.cssText = 'font-weight: bold; font-size: 14px; color: #1a365d; margin-bottom: 5px;';
+
+        const stepDesc = document.createElement('div');
+        stepDesc.id = 'tour-step-desc';
+        stepDesc.style.cssText = 'font-size: 12.5px; color: #334155; line-height: 1.5; margin-bottom: 10px;';
+
+        const footerRow = document.createElement('div');
+        footerRow.style.cssText = 'display: flex; justify-content: flex-end; gap: 6px;';
+
+        const nextBtn = document.createElement('button');
+        nextBtn.id = 'tour-next-btn';
+        nextBtn.type = 'button';
+        nextBtn.style.cssText = 'background: #1a365d; color: #ffffff; border: none; border-radius: 6px; padding: 4px 12px; font-size: 12px; font-weight: bold; cursor: pointer;';
+
+        footerRow.appendChild(nextBtn);
+
+        const progressWrap = document.createElement('div');
+        progressWrap.style.cssText = 'width: 100%; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin-top: 8px;';
+        const progressBar = document.createElement('div');
+        progressBar.id = 'tour-progress-bar';
+        progressWrap.appendChild(progressBar);
+
+        tooltipCard.appendChild(topRow);
+        tooltipCard.appendChild(stepTitle);
+        tooltipCard.appendChild(stepDesc);
+        tooltipCard.appendChild(footerRow);
+        tooltipCard.appendChild(progressWrap);
+
+        document.body.appendChild(backdrop);
+        document.body.appendChild(tooltipCard);
+
+        function findVisibleTarget(selectorStr) {
+            const candidates = Array.from(document.querySelectorAll(selectorStr));
+            return candidates.find(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            }) || null;
+        }
+
+        function stopTour() {
+            isTourRunning = false;
+            if (tourTimer) clearTimeout(tourTimer);
+            if (activeHighlightedEl) {
+                activeHighlightedEl.classList.remove('tour-highlight-target');
+                activeHighlightedEl = null;
+            }
+            backdrop.style.display = 'none';
+            tooltipCard.style.display = 'none';
+        }
+
+        function showStep(index) {
+
+if (tourTimer) clearTimeout(tourTimer);
+if (activeHighlightedEl) {
+activeHighlightedEl.classList.remove('tour-highlight-target');
+activeHighlightedEl = null;
+}
+// البحث عن الخطوة التالية التي يملك زرها وجوداً ظاهراً على الشاشة
+let validIndex = index;
+let targetEl = null;
+while (validIndex < tourSteps.length) {
+targetEl = findVisibleTarget(tourSteps[validIndex].selector);
+if (targetEl) break;
+validIndex++;
+}
+if (validIndex >= tourSteps.length || !targetEl) {
+stopTour();
+return;
+}
+currentStepIndex = validIndex;
+const stepData = tourSteps[validIndex];
+const fr = isFrenchActive();
+// تمييز الزر الحالي بإطار متوهج
+activeHighlightedEl = targetEl;
+activeHighlightedEl.classList.add('tour-highlight-target');
+// تحديث نصوص البطاقة حسب اللغة
+tooltipCard.style.direction = fr ? 'ltr' : 'rtl';
+tooltipCard.style.textAlign = fr ? 'left' : 'right';
+stepCounter.textContent = (validIndex + 1) + ' / ' + tourSteps.length;
+cancelBtn.textContent = fr ? '✕ Annuler' : '✕ إلغاء';
+stepTitle.textContent = fr ? stepData.frTitle : stepData.arTitle;
+stepDesc.textContent = fr ? stepData.frDesc : stepData.arDesc;
+nextBtn.textContent = (validIndex === tourSteps.length - 1)
+? (fr ? 'Terminer ✓' : 'إنهاء ✓')
+: (fr ? 'Suivant ➔' : 'التالي ➔');
+backdrop.style.display = 'block';
+tooltipCard.style.display = 'block';
+// حساب موقع البطاقة بجانب الزر المضيء دون أن تخرج عن حدود الشاشة
+const rect = targetEl.getBoundingClientRect();
+const cardWidth = 320;
+const cardHeight = tooltipCard.offsetHeight || 170;
+let topPos = rect.bottom + 12;
+if (topPos + cardHeight > window.innerHeight - 10) {
+topPos = Math.max(10, rect.top - cardHeight - 12);
+}
+let leftPos = rect.left + (rect.width / 2) - (cardWidth / 2);
+leftPos = Math.max(12, Math.min(window.innerWidth - cardWidth - 12, leftPos));
+tooltipCard.style.top = topPos + 'px';
+tooltipCard.style.left = leftPos + 'px';
+// تحريك شريط العد التنازلي
+progressBar.style.transition = 'none';
+progressBar.style.transform = 'scaleX(1)';
+void progressBar.offsetWidth; // إجبار إعادة الرسم
+progressBar.style.transition = 'transform ' + (STEP_DURATION_MS / 1000) + 's linear';
+progressBar.style.transform = 'scaleX(0)';
+// الانتقال التلقائي للزر التالي بعد انقضاء المدة
+tourTimer = setTimeout(function() {
+if (isTourRunning) {
+showStep(currentStepIndex + 1);
+}
+}, STEP_DURATION_MS);
+}
+function updateHelpBtnTooltip() {
+const fr = isFrenchActive();
+helpBtn.title = fr ? "Comment ça marche (Visite guidée)" : "كيف يعمل (جولة تعريفية بالأزرار)";
+}
+updateHelpBtnTooltip();
+helpBtn.addEventListener('click', function() {
+isTourRunning = true;
+showStep(0);
+});
+cancelBtn.addEventListener('click', stopTour);
+backdrop.addEventListener('click', stopTour);
+nextBtn.addEventListener('click', function() {
+showStep(currentStepIndex + 1);
+});
+if (langBtn) {
+langBtn.addEventListener('click', function() {
+setTimeout(function() {
+updateHelpBtnTooltip();
+if (isTourRunning) showStep(currentStepIndex);
+}, 50);
+});
+}
+}, 500);
 })();
