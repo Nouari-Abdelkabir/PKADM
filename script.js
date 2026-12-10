@@ -599,14 +599,14 @@ function inspectRoutePoint(e, routeId) {
 // 1. جدول توجيه البلاغات حسب النقطة الكيلومترية على المحور الرئيسي A3
 const DISPATCH_ZONES = [
     {
-        zoneName: "المركز 1 (مقطع PK 34+000 إلى PK 242+200)",
+        zoneName: "المركز 1 (مقطع PK 34+000 إلى PK 199+000)",
         minPK: 34.000,
-        maxPK: 242.200,
+        maxPK: 199.000,
         phone: "212667822774" // الرقم الأول بصيغة دولية (2126...)
     },
     {
-        zoneName: "المركز 2 (مقطع PK 242+201 إلى PK 450+000)",
-        minPK: 242.201,
+        zoneName: "المركز 2 (مقطع PK 199+001 إلى PK 450+000)",
+        minPK: 199.001,
         maxPK: 450.000,
         phone: "212662053193" // الرقم الثاني بصيغة دولية (2126...)
     }
@@ -617,44 +617,55 @@ const DEFAULT_CENTER_PHONE = "212618160586";
 
 // دالة ذكية تحدد رقم الهاتف المناسب لموقع المستخدم (حتى لو كان داخل بدال أو Pénétrante)
 // دالة مضمونة لتحديد رقم الهاتف حسب موقع المستخدم على الطريق السيار أو البدالات
-function getDispatchPhoneForLocation(lat, lon, closestRouteId) {
-    let referencePK = null;
-    const selected = loadedLines[closestRouteId];
+function getDispatchPhoneForLocation(lat, lon, routeId) {
+    const PHONE_CENTER_1 = "212667822774"; // المركز 1: A3 (0 -> 199) + A301 + سطات، بن جرير، صخور الرحامنة، مشرع بن عبو
+    const PHONE_CENTER_2 = "212662053193"; // المركز 2: A3 (199 -> 450) + تامنصورت، تاركة، لوداية، شيشاوة، إمنتانوت، أركانة، أمسكرود
 
-    // 1. إذا كان المستخدم على المحور الرئيسي A3 مباشرة
-    if (selected && selected.info.name.indexOf('A3') !== -1) {
-        const snap = turf.nearestPointOnLine(selected.line, turf.point([lon, lat]), { units: 'kilometers' });
-        const dist = snap.properties.location;
-        const len = turf.length(selected.line, { units: 'kilometers' });
-        referencePK = selected.info.isReverse 
-            ? (selected.info.startPK + len - dist) 
-            : (selected.info.startPK + dist);
-    } else {
-        // 2. إذا كان داخل بدال (Echangeur) أو Pénétrante: نجد أقرب نقطة على الطريق السيار A3
-        const a3Sections = Object.values(loadedLines).filter(function(r) {
-            return r.info.name.indexOf('A3') !== -1 && !r.info.isReverse;
-        });
-        let minSnapDist = Infinity;
-        a3Sections.forEach(function(sec) {
-            const snap = turf.nearestPointOnLine(sec.line, turf.point([lon, lat]), { units: 'kilometers' });
-            if (snap.properties.dist < minSnapDist) {
-                minSnapDist = snap.properties.dist;
-                referencePK = sec.info.startPK + snap.properties.location;
-            }
-        });
-    }
+    // 1. التحقق المباشر من اسم المسار أو البدال أو الوصلة (أولوية قصوى لمنع أي تداخل)
+    if (routeId && loadedLines[routeId]) {
+        const rName = String(loadedLines[routeId].info.name || "").toUpperCase();
 
-    // 3. مطابقة الرقم الكيلومتري مع جدول المراكز
-    if (referencePK !== null && !isNaN(referencePK)) {
-        for (let i = 0; i < DISPATCH_ZONES.length; i++) {
-            const zone = DISPATCH_ZONES[i];
-            if (referencePK >= zone.minPK && referencePK <= zone.maxPK) {
-                return zone.phone;
-            }
+        // أ. كل ما ينتمي لوصلة تامنصورت أو بدالات الجنوب (تاركة، لوداية، شيشاوة...) -> المركز 2
+        const center2Keywords = [
+            "TAMNASOURTE", "TAMANSOURT",
+            "TARGA", "LOUDAYA", "CHICHAOUA",
+            "IMINTANOUTE", "ARGANA", "AMSKROUD", "AGADIR"
+        ];
+        if (center2Keywords.some(kw => rName.includes(kw))) {
+            return PHONE_CENTER_2;
+        }
+
+        // ب. وصلة A301 (باستثناء تامنصورت المحددة أعلاه) وبدالات الشمال -> المركز 1
+        const center1Keywords = [
+            "A301", "SETTAT", "BENGUERIR", "SKHOUR", "MACHRAA", "BEN ABOU", "BERCHID"
+        ];
+        if (center1Keywords.some(kw => rName.includes(kw))) {
+            return PHONE_CENTER_1;
         }
     }
 
-    return DEFAULT_CENTER_PHONE;
+    // 2. بالنسبة للمحور الرئيسي A3 أو أي ممر غير مسمى: القياس على محور A3 الرئيسي
+    const userPt = turf.point([lon, lat]);
+    let referencePK = null;
+    let minA3Dist = Infinity;
+
+    Object.values(loadedLines).forEach(function(rObj) {
+        const axe = String(rObj.info.name || "").split(' - ')[0].trim().toUpperCase();
+        if (axe === "A3" && !rObj.info.isReverse) {
+            const snap = turf.nearestPointOnLine(rObj.line, userPt, { units: 'kilometers' });
+            if (snap.properties.dist < minA3Dist) {
+                minA3Dist = snap.properties.dist;
+                referencePK = rObj.info.startPK + snap.properties.location;
+            }
+        }
+    });
+
+    // من PK 0 إلى 199.000 -> المركز 1 | من بعد 199.000 إلى 450 -> المركز 2
+    if (referencePK !== null) {
+        return (referencePK <= 199.000) ? PHONE_CENTER_1 : PHONE_CENTER_2;
+    }
+
+    return PHONE_CENTER_1;
 }
 
 
