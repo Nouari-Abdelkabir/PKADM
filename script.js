@@ -1943,3 +1943,182 @@ function downloadStationsFile() {
         }
     }, 400);
 })();
+
+
+// =========================================================
+// ميزة خاصة بالحاسوب فقط: إرسال رابط التطبيق للمستعمل عبر WhatsApp / SMS
+// =========================================================
+// =========================================================
+// ميزة خاصة بالحاسوب فقط: إرسال رابط التطبيق للمستعمل (عربي / فرنسي)
+// =========================================================
+(function initDesktopShareAppFeature() {
+    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+                           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isMobileDevice) return;
+
+    const APP_WEB_URL = ["https:", "", "nouari-abdelkabir.github.io", "PKADM", ""].join("/");
+    const APP_APK_URL = ["https:", "", "github.com", "Nouari-Abdelkabir", "PKADM", "releases", "download", "v1.0", "PK-ADM.apk"].join("/");
+
+    function isFrenchActive() {
+        return (document.documentElement.dir === 'ltr' ||
+                document.documentElement.lang === 'fr' ||
+                (typeof window.currentLang !== 'undefined' && window.currentLang === 'fr'));
+    }
+
+    function formatMoroccanPhone(rawPhone) {
+        let digits = String(rawPhone || "").replace(/\D/g, '');
+        if (digits.startsWith('00')) digits = digits.slice(2);
+        if (digits.startsWith('0') && digits.length === 10) {
+            digits = '212' + digits.slice(1);
+        } else if ((digits.startsWith('6') || digits.startsWith('7')) && digits.length === 9) {
+            digits = '212' + digits;
+        }
+        return digits;
+    }
+
+    const waitHeader = setInterval(function() {
+        const gpsBtn = document.getElementById('gps-btn');
+        if (!gpsBtn) return;
+
+        const langBtn = document.getElementById('lang-btn');
+        const targetBar = langBtn ? langBtn.parentElement : gpsBtn.parentElement;
+        if (!targetBar || document.getElementById('desktop-send-app-btn')) return;
+
+        clearInterval(waitHeader);
+
+        const shareBtn = document.createElement('button');
+        shareBtn.id = 'desktop-send-app-btn';
+        shareBtn.type = 'button';
+        shareBtn.style.cssText = 'background: #0284c7; color: #ffffff; border: none; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
+
+        targetBar.appendChild(shareBtn);
+
+        const modalOverlay = document.createElement('div');
+        modalOverlay.id = 'desktop-share-modal';
+        modalOverlay.style.cssText = 'display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; align-items: center; justify-content: center;';
+
+        const modalBox = document.createElement('div');
+        modalBox.style.cssText = 'background: #ffffff; width: 340px; max-width: 92%; border-radius: 12px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border-top: 4px solid #0284c7; font-family: Arial, sans-serif;';
+
+        const headerRow = document.createElement('div');
+        headerRow.style.cssText = 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;';
+
+        const title = document.createElement('b');
+        title.id = 'share-modal-title';
+        title.style.cssText = 'font-size: 14px; color: #1a365d;';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.style.cssText = 'background: #e53e3e; color: #fff; border: none; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-weight: bold;';
+        closeBtn.textContent = '✕';
+
+        headerRow.appendChild(title);
+        headerRow.appendChild(closeBtn);
+
+        const desc = document.createElement('p');
+        desc.id = 'share-modal-desc';
+        desc.style.cssText = 'font-size: 12px; color: #4a5568; margin: 0 0 10px 0; line-height: 1.5;';
+
+        const phoneInput = document.createElement('input');
+        phoneInput.type = 'tel';
+        phoneInput.id = 'target-user-phone';
+        phoneInput.dir = 'ltr';
+        phoneInput.style.cssText = 'width: 100%; padding: 9px 10px; border: 1.5px solid #cbd5e0; border-radius: 8px; font-size: 15px; font-weight: bold; text-align: center; margin-bottom: 12px; box-sizing: border-box;';
+
+        const btnsRow = document.createElement('div');
+        btnsRow.style.cssText = 'display: flex; gap: 8px;';
+
+        const waSendBtn = document.createElement('button');
+        waSendBtn.type = 'button';
+        waSendBtn.style.cssText = 'flex: 1; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; padding: 9px; font-weight: bold; font-size: 13px; cursor: pointer;';
+
+        const smsSendBtn = document.createElement('button');
+        smsSendBtn.type = 'button';
+        smsSendBtn.style.cssText = 'flex: 1; background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 9px; font-weight: bold; font-size: 13px; cursor: pointer;';
+
+        btnsRow.appendChild(waSendBtn);
+        btnsRow.appendChild(smsSendBtn);
+
+        modalBox.appendChild(headerRow);
+        modalBox.appendChild(desc);
+        modalBox.appendChild(phoneInput);
+        modalBox.appendChild(btnsRow);
+        modalOverlay.appendChild(modalBox);
+        document.body.appendChild(modalOverlay);
+
+        function applyShareLanguage() {
+            const fr = isFrenchActive();
+            shareBtn.textContent = fr ? '📲 Envoyer' : '📲 إرسال';
+            shareBtn.title = fr ? "Envoyer le lien de l'application à l'usager" : 'إرسال رابط التطبيق إلى هاتف مستعمل الطريق';
+            modalBox.style.direction = fr ? 'ltr' : 'rtl';
+            modalBox.style.textAlign = fr ? 'left' : 'right';
+            title.textContent = fr ? "📲 Envoyer l'application (Localisation)" : '📲 إرسال التطبيق لتحديد موقع المستعمل';
+            desc.textContent = fr
+                ? "Saisissez le numéro de téléphone de l'usager pour lui envoyer le lien de l'application (Android / iPhone) :"
+                : 'أدخل رقم هاتف المستعمل لإرسال رابط التطبيق (Android / iPhone) لكي يرسل لك موقعه الدقيق:';
+            phoneInput.placeholder = fr ? 'Ex : 0661234567' : 'مثلاً: 0661234567';
+            waSendBtn.textContent = fr ? '💬 WhatsApp' : '💬 إرسال WhatsApp';
+            smsSendBtn.textContent = fr ? '📩 SMS' : '📩 إرسال SMS';
+        }
+
+        applyShareLanguage();
+
+        if (langBtn) {
+            langBtn.addEventListener('click', function() {
+                setTimeout(applyShareLanguage, 50);
+            });
+        }
+
+        shareBtn.addEventListener('click', function() {
+            applyShareLanguage();
+            modalOverlay.style.display = 'flex';
+            phoneInput.focus();
+        });
+
+        closeBtn.addEventListener('click', function() {
+            modalOverlay.style.display = 'none';
+        });
+
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) modalOverlay.style.display = 'none';
+        });
+
+        function buildMessage() {
+            if (isFrenchActive()) {
+                return "🚨 Référentiel Kilométrique Autoroute (PK-ADM) :\n" +
+                       "Pour déterminer votre position exacte et nous l'envoyer, veuillez ouvrir le lien ou installer l'application :\n\n" +
+                       "🌐 Lien direct (iPhone / Android) :\n" + APP_WEB_URL + "\n\n" +
+                       "📲 Télécharger l'application Android (APK) :\n" + APP_APK_URL + "\n\n" +
+                       "Une fois ouvert, appuyez sur « 📍 Ma position » puis envoyez votre position par WhatsApp ou SMS.";
+            }
+            return "🚨 المرجع الكيلومتري للطريق السيار (PK-ADM) :\n" +
+                   "لتحديد موقعك بدقة وإرساله إلينا، يرجى فتح الرابط أو تثبيت التطبيق:\n\n" +
+                   "🌐 رابط التطبيق المباشر (iPhone / Android):\n" + APP_WEB_URL + "\n\n" +
+                   "📲 تحميل تطبيق Android (APK):\n" + APP_APK_URL + "\n\n" +
+                   "بعد الفتح، اضغط على زر «📍 موقعي» ثم أرسل موقعك عبر WhatsApp أو SMS.";
+        }
+
+        waSendBtn.addEventListener('click', function() {
+            const formattedPhone = formatMoroccanPhone(phoneInput.value);
+            if (formattedPhone.length < 11) {
+                alert(isFrenchActive() ? "Veuillez saisir un numéro valide (Ex : 0661234567)" : "يرجى إدخال رقم هاتف صحيح (مثلاً: 0661234567)");
+                return;
+            }
+            const baseWa = ["https:", "", "wa.me", formattedPhone].join("/");
+            const url = baseWa + "?text=" + encodeURIComponent(buildMessage());
+            window.open(url, '_blank');
+            modalOverlay.style.display = 'none';
+        });
+
+        smsSendBtn.addEventListener('click', function() {
+            const formattedPhone = formatMoroccanPhone(phoneInput.value);
+            if (formattedPhone.length < 11) {
+                alert(isFrenchActive() ? "Veuillez saisir un numéro valide (Ex : 0661234567)" : "يرجى إدخال رقم هاتف صحيح (مثلاً: 0661234567)");
+                return;
+            }
+            const url = "sms:+" + formattedPhone + "?body=" + encodeURIComponent(buildMessage());
+            window.location.href = url;
+            modalOverlay.style.display = 'none';
+        });
+    }, 400);
+})();
