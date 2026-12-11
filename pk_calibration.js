@@ -42,13 +42,21 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 198.000, realPK: 198.000 },
         { appPK: 199.060, realPK: 199.000 }
     ],
+    // 3. وصلة Bifurcation (Bretelle 1)
+    "Raccordement (Bretelle EC)": [
+        { appPK: 92.000, realPK: 92.000 },
+        { appPK: 93.213, realPK: 93.000 }
+    ],
 
     // 4. محور الطريق السيار A1 (الرباط - الدار البيضاء)
     "A1": [
         { appPK: 0.000, realPK: 0.000 },
         { appPK: 59.881, realPK: 59.890 },
         { appPK: 86.906, realPK: 86.710 },
-        { appPK: 92.100, realPK: 92.000 }
+        { appPK: 92.100, realPK: 92.000 },
+        { appPK: 93.010, realPK: 93.000 },
+        { appPK: 142.870, realPK: 142.870 },
+        { appPK: 178.222, realPK: 178.450 }
     ]
 };
 
