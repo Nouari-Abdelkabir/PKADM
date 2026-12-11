@@ -27,7 +27,8 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 281.740, realPK: 282.000 },
         { appPK: 289.946, realPK: 290.000 },
         { appPK: 309.960, realPK: 310.000 },
-        { appPK: 425.000, realPK: 425.260 }
+        { appPK: 418.650, realPK: 418.610 },
+        { appPK: 429.840, realPK: 429.800 }
     ],
 
     // 2. وصلة A301
@@ -56,7 +57,9 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 92.100, realPK: 92.000 },
         { appPK: 93.010, realPK: 93.000 },
         { appPK: 142.870, realPK: 142.870 },
-        { appPK: 178.222, realPK: 178.450 }
+        { appPK: 177.795, realPK: 178.000 },
+        { appPK: 189.150, realPK: 189.240 },
+        { appPK: 309.966, realPK: 310.000 }
     ]
 };
 

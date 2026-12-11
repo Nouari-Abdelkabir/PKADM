@@ -1726,8 +1726,8 @@ const defaultStations = [
     {
         "routeId": "main_a3",
         "routeName": "A3 - AM",
-        "numericPK": 424.252,
-        "formattedPK": "PK 424+252",
+        "numericPK": 423.965,
+        "formattedPK": "PK 423+965",
         "name": "Station de Service Total",
         "logo": "total.png",
         "offsetKm": 0.2,
@@ -1739,8 +1739,8 @@ const defaultStations = [
     {
         "routeId": "main_a3",
         "routeName": "A3 - AM",
-        "numericPK": 418.922,
-        "formattedPK": "PK 418+922",
+        "numericPK": 418.610,
+        "formattedPK": "PK 418+610",
         "name": "Gare de péage Amskroud",
         "logo": "gare.png",
         "offsetKm": 0.2,
