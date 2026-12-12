@@ -60,6 +60,18 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 177.795, realPK: 178.000 },
         { appPK: 189.150, realPK: 189.240 },
         { appPK: 309.966, realPK: 310.000 }
+    ],
+     // 5. محور الطريق السيار A4 (برشيد - خريبكة - بني ملال)
+    "A4": [
+        { appPK: 0.000,   realPK: 0.000 },
+        { appPK: 1.000,   realPK: 1.000 },
+        { appPK: 14.997,  realPK: 15.040 },
+        { appPK: 76.975,  realPK: 77.000 },
+        { appPK: 77.000,  realPK: 77.000 },
+        { appPK: 119.285, realPK: 119.300 },
+        { appPK: 151.125, realPK: 151.140 },
+        { appPK: 171.090, realPK: 171.060 },
+        { appPK: 172.475, realPK: 172.460 }
     ]
 };
 

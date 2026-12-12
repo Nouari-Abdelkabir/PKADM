@@ -198,8 +198,8 @@ const allRoutes = [
         name: "A301",
         forwardDir: "MC",       // رمز الاتجاه الأول (مثلاً: تامنصورت ➔ مراكش)
         reverseDir: "CM",       // رمز الاتجاه المعاكس (مثلاً: مراكش ➔ تامنصورت)
-        color: "#0284c7",       // أزرق سماوي مميز عن الطريق السيار الرئيسي
-        reverseColor: "#06d95e",// برتقالي غامق للاتجاه المعاكس للـ Pénétrante
+        color: "#2b6cb0",       // أزرق سماوي مميز عن الطريق السيار الرئيسي
+        reverseColor: "#dc2626",// برتقالي غامق للاتجاه المعاكس للـ Pénétrante
         hasReverse: true,       // يرسم مسارين متوازيين (ذهاب وإياب) تلقائياً
         offsetKm: 0.025,
         startPK: 0,             // يبدأ ترقيمه من PK 0
@@ -698,7 +698,7 @@ const allRoutes = [
     {
         id: "echangeur_31",
         name: "Bifurcation (Bretelle 1)",
-           color: "#1618a3",       // أخضر مميز للبدال
+           color: "#dc2626",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 198,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,  
@@ -716,7 +716,7 @@ const allRoutes = [
     {
         id: "echangeur_32",
         name: "Bifurcation (Bretelle 2)",
-        color: "#37a316",       // أخضر مميز للبدال
+        color: "#2b6cb0",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 0,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,        // نقطة كيلومترية كل 200 متر (0.2 كم) لدقة البدال
@@ -736,7 +736,7 @@ const allRoutes = [
     {
         id: "echangeur_33",
         name: "Bifurcation (Bretelle 3)",
-        color: "#a3168b",       // أخضر مميز للبدال
+        color: "#2b6cb0",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 0,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,        // نقطة كيلومترية كل 200 متر (0.2 كم) لدقة البدال
@@ -756,7 +756,7 @@ const allRoutes = [
     {
         id: "echangeur_34",
         name: "Bifurcation (Bretelle 4)",
-        color: "#ceba0c",       // أخضر مميز للبدال
+        color: "#dc2626",       // أخضر مميز للبدال
         hasReverse: false,      // مسار واحد (وصلة بدال)
         startPK: 0,             // يبدأ ترقيم البدال من PK 0
         pkInterval: 0.2,        // نقطة كيلومترية كل 200 متر (0.2 كم) لدقة البدال

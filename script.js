@@ -467,8 +467,10 @@ function renderAllRoutes(fitMap) {
                 // للبدالات القصيرة: تظهر فقط عند التقريب الشديد
                 targetLayer = minorPkLayer;
             }
+           
 
             L.circleMarker([lat, lon], {
+                
                 radius: isSuperMajor ? 2.5 : isMajor ? 2 : isMedium ? 1.5 : 1.2, // أحجام صغيرة جداً وثابتة بالبكسل
                 color: '#1a202c',
                 fillColor: isSuperMajor ? '#ef4444' : isMajor ? '#ecc94b' : isMedium ? '#38bdf8' : '#ffffff',
