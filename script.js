@@ -1030,7 +1030,9 @@ function translateStationOrRouteName(text) {
         // 3. ترجمة شركات الإستراحة
         [/Vivo-Energy/gi, "فيفو إنيرجي"],
         [/Afriquia/gi, "إفريقيا"],
+        [/Petromin/gi, "بترومين"],
         [/Petrom/gi, "بتروم"],
+        
         [/Winxo/gi, "وينكسو"],
         [/Total/gi, "طوطال"],
         [/Ola/gi, "أولا"]
