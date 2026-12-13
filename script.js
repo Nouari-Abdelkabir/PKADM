@@ -243,7 +243,7 @@ let isFirstGpsFix = true;
 let savedRoutesCoords = JSON.parse(localStorage.getItem('customAllRoutesCoords')) || {};
 
 function initApp() {
-    map = L.map('map').setView([31.83, -8.06], 11);
+    map = L.map('map').setView([32.8, -6.5], 6);
 
     
     // 1. الخريطة العادية (OpenStreetMap)
@@ -289,21 +289,9 @@ function initApp() {
 
 
      renderAllRoutes(false);
-       // فتح الخريطة على نطاق ~100 كم حول موقع المستخدم لسرعة التحميل
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(pos) {
-                map.setView([pos.coords.latitude, pos.coords.longitude], 10);
-            },
-            function() {
-                // في حال عدم توفر GPS، يفتح على مقطع مراكش بنطاق ~100 كم
-                map.setView([31.75, -8.10], 10);
-            },
-            { timeout: 3000, maximumAge: 60000 }
-        );
-    } else {
-        map.setView([31.75, -8.10], 10);
-    }
+     // فتح الخريطة على النظرة العامة للشبكة الوطنية عند البداية
+    map.setView([32.35, -7.45], 7);
+
 
     const localSt = JSON.parse(localStorage.getItem('myHighwayStations')) || [];
     savedStations = (typeof defaultStations !== 'undefined' && localSt.length === 0) ? [...defaultStations] : localSt;
