@@ -150,7 +150,19 @@
 
     // 2. محطات الأداء والبدالات الخاصة بمحور A31
     const a31Stations = [
-        // مثال: محطة أداء الدروة أو تيط مليل
+         {
+        "routeId": "a31_TitMellil_Berrechid_main",
+        "routeName": "A31 - BT",
+        "numericPK": 21.2,
+        "formattedPK": "PK 21+200",
+        "name": "gare de péage Deroua oulad ziane",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 33.378600426123526,
+        "lon": -7.504970464550653,
+        "logoLat": 33.379210371470954,
+        "logoLon": -7.502379024461045
+    }
     ];
 
     // 3. علامات التشوير الطرقي الخاصة بمحور A31
@@ -183,7 +195,7 @@
 
                 const a31Cities = [
                     [/Tit Mellil|TitMellil/gi, "تيط مليل"],
-                    [/Deroua/gi, "الدروة"],
+                    [/Deroua oulad ziane/gi, "الدروةأولاد زيان"],
                     [/Nouaceur/gi, "النواصر"],
                     [/Médiouna|Mediouna/gi, "مديونة"],
                     [/Berrechid|Berchid/gi, "برشيد"]

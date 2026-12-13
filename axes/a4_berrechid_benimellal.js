@@ -437,17 +437,175 @@
 
     // 2. محطات الأداء وباحات الاستراحة الخاصة بمحور A4
     const a4Stations = [
-        {
-            routeId: "a4_Berrechid_BeniMellal_main",
-            routeName: "A4",
-            numericPK: 77.000,
-            formattedPK: "PK 77+000",
-            name: "Gare de péage Khouribga",
-            logo: "peage.png",
-            offsetKm: 0.20,
-            lat: 32.885000,
-            lon: -6.906000
-        }
+         {
+        "routeId": "a4_Berrechid_Khourebga_main_rev",
+        "routeName": "A4 - BKh",
+        "numericPK": 75.908,
+        "formattedPK": "PK 75+908",
+        "name": "gare de péage Khourebga",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.941324283585814,
+        "lon": -6.899709363439577,
+        "logoLat": 32.93908470537434,
+        "logoLon": -6.899945118261612
+    },
+    {
+        "routeId": "a4_Berrechid_Khourebga_main_rev",
+        "routeName": "A4 - BKh",
+        "numericPK": 36.847,
+        "formattedPK": "PK 36+847",
+        "name": "gare de péage Ben Ahmed",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 33.132998623645406,
+        "lon": -7.224713659087992,
+        "logoLat": 33.13096457532597,
+        "logoLon": -7.225857495685545
+    },
+    {
+        "routeId": "a4_Berrechid_Khourebga_main",
+        "routeName": "A4 - KhB",
+        "numericPK": 15.1,
+        "formattedPK": "PK 15+100",
+        "name": "Station de Service Petromin",
+        "logo": "Petromin.png",
+        "offsetKm": 0.25,
+        "lat": 33.219006862089,
+        "lon": -7.423104214904132,
+        "logoLat": 33.22110328602034,
+        "logoLon": -7.422133205411148
+    },
+    {
+        "routeId": "a4_Berrechid_Khourebga_main_rev",
+        "routeName": "A4 - BKh",
+        "numericPK": 15,
+        "formattedPK": "PK 15+000",
+        "name": "Station de Service Ola",
+        "logo": "ola.png",
+        "offsetKm": 0.25,
+        "lat": 33.21919224039896,
+        "lon": -7.4241135728558545,
+        "logoLat": 33.21709580879426,
+        "logoLon": -7.42508453746831
+    },
+    {
+        "routeId": "a4_Berrechid_Khourebga_main_rev",
+        "routeName": "A4 - BKh",
+        "numericPK": 70.54,
+        "formattedPK": "PK 70+540",
+        "name": "Station de Service Petromin",
+        "logo": "petromin.png",
+        "offsetKm": 0.25,
+        "lat": 32.95247855338969,
+        "lon": -6.955304268411979,
+        "logoLat": 32.95025471424558,
+        "logoLon": -6.955698427024668
+    },
+    {
+        "routeId": "a4_Berrechid_Khourebga_main",
+        "routeName": "A4 - KhB",
+        "numericPK": 70.6,
+        "formattedPK": "PK 70+600",
+        "name": "Station de Service Petrom",
+        "logo": "petrom.png",
+        "offsetKm": 0.25,
+        "lat": 32.952535733352775,
+        "lon": -6.954660321418575,
+        "logoLat": 32.95476054751577,
+        "logoLon": -6.95427404597491
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main_rev",
+        "routeName": "A4 - BnKh",
+        "numericPK": 115.79,
+        "formattedPK": "PK 115+790",
+        "name": "gare de péage Oued Zem Est",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.856735699221126,
+        "lon": -6.5195651658322396,
+        "logoLat": 32.85652132052831,
+        "logoLon": -6.52222942163355
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main_rev",
+        "routeName": "A4 - BnKh",
+        "numericPK": 106.82,
+        "formattedPK": "PK 106+820",
+        "name": "gare de péage Oued Zem Nord",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.90291102624385,
+        "lon": -6.591564398500159,
+        "logoLat": 32.90071251377012,
+        "logoLon": -6.592124820108127
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main",
+        "routeName": "A4 - KhBn",
+        "numericPK": 119.36,
+        "formattedPK": "PK 119+360",
+        "name": "Station de Service Ola",
+        "logo": "ola.png",
+        "offsetKm": 0.25,
+        "lat": 32.82506751011643,
+        "lon": -6.520034324354469,
+        "logoLat": 32.82442422626361,
+        "logoLon": -6.517470686965247
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main_rev",
+        "routeName": "A4 - BnKh",
+        "numericPK": 119.26,
+        "formattedPK": "PK 119+260",
+        "name": "Station de Service Petrom",
+        "logo": "petrom.png",
+        "offsetKm": 0.25,
+        "lat": 32.82578176332748,
+        "lon": -6.519923692238933,
+        "logoLat": 32.82642499327054,
+        "logoLon": -6.522487387966773
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main_rev",
+        "routeName": "A4 - BnKh",
+        "numericPK": 135.26,
+        "formattedPK": "PK 135+260",
+        "name": "gare de péage Bejaad",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.700537387379136,
+        "lon": -6.465594360803662,
+        "logoLat": 32.69963790804975,
+        "logoLon": -6.468042974062928
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main_rev",
+        "routeName": "A4 - BnKh",
+        "numericPK": 151.68,
+        "formattedPK": "PK 151+680",
+        "name": "gare de péage Kasba Tadla",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.57462273500885,
+        "lon": -6.388171913095895,
+        "logoLat": 32.573907208410475,
+        "logoLon": -6.390701184936744
+    },
+    {
+        "routeId": "a4_Khourebga_BeniMellal_main",
+        "routeName": "A4 - KhBn",
+        "numericPK": 171.06,
+        "formattedPK": "PK 171+060",
+        "name": "gare de péage Beni Mellal",
+        "logo": "gare.png",
+        "offsetKm": 0.25,
+        "lat": 32.41107579391535,
+        "lon": -6.340531600174034,
+        "logoLat": 32.41123138168912,
+        "logoLon": -6.337874826634882
+    }
     ];
 
     // 3. علامات التشوير الطرقي الخاصة بمحور A4
@@ -481,6 +639,8 @@
                 const a4Cities = [
                     [/Beni Mellal|Béni Mellal|Beni-Mellal/gi, "بني ملال"],
                     [/Kasba Tadla|Kasbah Tadla/gi, "قصبة تادلة"],
+                    [/Oued Zem Est/gi, "شرق وادي زم"],
+                     [/Oued Zem Nord/gi, "شمال وادي زم"],
                     [/Oued Zem/gi, "وادي زم"],
                     [/Bejaad|Boujad/gi, "أبي الجعد"],
                     [/Khouribga|Khourebga/gi, "خريبكة"],
