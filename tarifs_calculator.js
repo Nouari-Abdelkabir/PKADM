@@ -4,13 +4,16 @@
 // =========================================================
 (function initTarifsCalculatorModule() {
         // تنسيق لتطويل نافذة الإعدادات وتثبيت شريط عنوانها العلوي
-    // تطويل وتوسيع نافذة user-settings-drawer بالكامل وتثبيت شريط عنوانها العلوي
+        // تنسيق متجاوب: طويل وعريض على الحاسوب، ومناسب لشاشة الهاتف دون تغطية الخريطة بالكامل
     const settingsLayoutStyle = document.createElement('style');
     settingsLayoutStyle.textContent = [
         "#user-settings-drawer { max-height: 82vh !important; height: auto !important; width: 320px !important; max-width: 92vw !important; overflow-y: auto !important; padding-top: 0 !important; }",
-        "#user-settings-drawer > div:first-child { position: sticky !important; top: 0 !important; z-index: 99 !important; background: #ffffff !important; padding-top: 10px !important; padding-bottom: 8px !important; border-bottom: 1px solid #e2e8f0 !important; }"
+        "#user-settings-drawer > div:first-child { position: sticky !important; top: 0 !important; z-index: 99 !important; background: #ffffff !important; padding-top: 10px !important; padding-bottom: 8px !important; border-bottom: 1px solid #e2e8f0 !important; }",
+        // ضبط خاص للهواتف الصغيرة (أقل من 600 بكسل) ليبقى مريحاً دون حجب الخريطة بالكامل
+        "@media (max-width: 600px) { #user-settings-drawer { max-height: 68vh !important; width: 290px !important; } }"
     ].join("\n");
     document.head.appendChild(settingsLayoutStyle);
+
 
     // 1. قاعدة بيانات التسعيرة [محطة 1, محطة 2, Classe 1, Classe 2, Classe 3]
     const RAW_TARIFS_DATA = [
@@ -545,46 +548,53 @@
 ["CASABLANCA EST", "TIT MELLIL", 11, 16, 21],
 
 ];
-// 2. وصلات الربط الصحيحة عبر الطريق الوطنية بين المحاور المنفصلة (0 درهم)
-const NATIONAL_ROAD_LINKS = [
-    ["KENITRA", "KENITRA NORD"],
-    ["PORT TANGER MED", "TETOUAN"],
-    ["RABAT", "SALA AL JADIDA"],
-    ["SALA AL JADIDA", "SIDI ALLAL EL BAHRAOUI"],
-    ["RABAT", "SIDI ALLAL EL BAHRAOUI"],
-    ["AIN ATTIG", "TAMESNA"],
-    ["CASABLANCA", "NOUACEUR"],
-    ["CASABLANCA", "CASABLANCA OUEST"],
-    ["CASABLANCA", "CASABLANCA CENTRE"],
-    ["CASABLANCA", "CASABLANCA PORT"],
-    ["CASABLANCA", "CASABLANCA EST"],
-    ["TIT MELLIL", "BERRECHID NORD"],
-    ["AMSKROUD", "ECHANGEUR AMSKROUD"]
-];
-// 3. بناء شبكة المحطات والمسارات (Graph)
-const graph = {};
-const stationsSet = new Set();
-function addEdge(from, to, prices, isNational) {
-if (!graph[from]) graph[from] = [];
-graph[from].push({ to: to, prices: prices, isNational: isNational });
-stationsSet.add(from);
-stationsSet.add(to);
-}
-RAW_TARIFS_DATA.forEach(function(row) {
-const s1 = String(row[0]).trim();
-const s2 = String(row[1]).trim();
-const prices = { 1: row[2], 2: row[3], 3: row[4] };
-addEdge(s1, s2, prices, false);
-addEdge(s2, s1, prices, false);
-});
-NATIONAL_ROAD_LINKS.forEach(function(pair) {
-const s1 = String(pair[0]).trim();
-const s2 = String(pair[1]).trim();
-const zeroPrices = { 1: 0, 2: 0, 3: 0 };
-addEdge(s1, s2, zeroPrices, true);
-addEdge(s2, s1, zeroPrices, true);
-});
-const ALL_STATIONS = Array.from(stationsSet).sort();
+    // 2. وصلات الربط بين محطات الأداء المنفصلة (0 درهم)
+    // type: 'national' (طريق وطنية) | 'autoroute' (استمرار طريق سيار مداري / مفتوح)
+    const INTER_STATION_LINKS = [
+        { from: "KENITRA", to: "KENITRA NORD", type: "national" },
+        { from: "PORT TANGER MED", to: "TETOUAN", type: "national" },
+        { from: "RABAT", to: "SALA AL JADIDA", type: "national" },
+        { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" },
+        { from: "RABAT", to: "SIDI ALLAL EL BAHRAOUI", type: "national" },
+        { from: "AIN ATTIG", to: "TAMESNA", type: "autoroute" },
+        { from: "CASABLANCA", to: "NOUACEUR", type: "autoroute" },      // الطريق المداري للدار البيضاء
+        { from: "CASABLANCA", to: "CASABLANCA OUEST", type: "autoroute" },
+        { from: "CASABLANCA", to: "CASABLANCA CENTRE", type: "autoroute" },
+        { from: "CASABLANCA", to: "CASABLANCA PORT", type: "autoroute" },
+        { from: "CASABLANCA", to: "CASABLANCA EST", type: "autoroute" },
+        { from: "TIT MELLIL", to: "BERRECHID NORD", type: "autoroute" },
+        { from: "AMSKROUD", to: "AGADIR", type: "autoroute" }            // استمرار مباشر لأكادير بعد الأداء
+    ];
+
+    // 3. بناء شبكة المحطات والمسارات (Graph)
+    const graph = {};
+    const stationsSet = new Set();
+
+    function addEdge(from, to, prices, linkType) {
+        if (!graph[from]) graph[from] = [];
+        graph[from].push({ to: to, prices: prices, linkType: linkType });
+        stationsSet.add(from);
+        stationsSet.add(to);
+    }
+
+    RAW_TARIFS_DATA.forEach(function(row) {
+        const s1 = String(row[0]).trim();
+        const s2 = String(row[1]).trim();
+        const prices = { 1: row[2], 2: row[3], 3: row[4] };
+        addEdge(s1, s2, prices, "paid");
+        addEdge(s2, s1, prices, "paid");
+    });
+
+    INTER_STATION_LINKS.forEach(function(link) {
+        const s1 = String(link.from).trim();
+        const s2 = String(link.to).trim();
+        const zeroPrices = { 1: 0, 2: 0, 3: 0 };
+        addEdge(s1, s2, zeroPrices, link.type);
+        addEdge(s2, s1, zeroPrices, link.type);
+    });
+
+    const ALL_STATIONS = Array.from(stationsSet).sort();
+
 // 👇 ضع القاموس ودالة الترجمة هنا بالضبط (بين ALL_STATIONS والقسم رقم 4)
     const STATION_AR_NAMES = {
         "AEROPORT MOHAMMED V": "مطار محمد الخامس",
@@ -723,7 +733,9 @@ const ALL_STATIONS = Array.from(stationsSet).sort();
             neighbors.forEach(function(edge) {
                 if (visited.has(edge.to)) return;
                 // نضيف 15 درهم افتراضية للوزن فقط لمنع تقسيم الطريق السيار المتصل إلى محطات وسطى غير ضرورية
-                const routingWeight = edge.prices[vehicleClass] + (edge.isNational ? 5 : 15);
+                const isZeroCost = (edge.linkType !== "paid");
+                const routingWeight = edge.prices[vehicleClass] + (isZeroCost ? 5 : 15);
+
                 const alt = dist[u] + routingWeight;
                 if (alt < dist[edge.to]) {
                     dist[edge.to] = alt;
@@ -739,11 +751,12 @@ const ALL_STATIONS = Array.from(stationsSet).sort();
         while (prev[curr]) {
             const info = prev[curr];
             rawSteps.unshift({
-                from: info.from,
-                to: curr,
-                cost: info.edge.prices[vehicleClass],
-                isNational: info.edge.isNational
-            });
+            from: info.from,
+            to: curr,
+            cost: info.edge.prices[vehicleClass],
+            linkType: info.edge.linkType
+        });
+
             curr = info.from;
         }
 
@@ -751,7 +764,7 @@ const ALL_STATIONS = Array.from(stationsSet).sort();
         const mergedSteps = [];
         rawSteps.forEach(function(step) {
             const last = mergedSteps[mergedSteps.length - 1];
-            if (last && !last.isNational && !step.isNational) {
+            if (last && last.linkType === "paid" && step.linkType === "paid") {
                 last.to = step.to;
                 last.cost += step.cost;
             } else {
@@ -759,21 +772,22 @@ const ALL_STATIONS = Array.from(stationsSet).sort();
                     from: step.from,
                     to: step.to,
                     cost: step.cost,
-                    isNational: step.isNational
+                    linkType: step.linkType
                 });
             }
         });
 
         const total = mergedSteps.reduce(function(sum, s) { return sum + s.cost; }, 0);
-        const hasNationalLink = mergedSteps.some(s => s.isNational);
+        const hasInterLinks = mergedSteps.some(s => s.linkType !== "paid");
 
-        return { total: total, steps: mergedSteps, isDirect: !hasNationalLink };
+        return { total: total, steps: mergedSteps, isDirect: !hasInterLinks };
+
     }
 
 // 5. الترجمة والنصوص (عربي / فرنسي)
 const labels = {
 ar: {
-secTitle: "💰 حاسبة تسعيرة الأداء",
+secTitle: "💰 حساب تسعيرة الأداء",
 fromLbl: "محطة الانطلاق:",
 toLbl: "محطة الوصول:",
 classLbl: "صنف العربة:",
@@ -783,7 +797,8 @@ c3: "🚛 صنف 3 ",
 calcBtn: "احسب التسعيرة",
 totalTxt: "الواجب أداؤه:",
 dh: "درهم",
-natRoad: "طريق وطنية (ربط بين المحورين - مجاني)",
+natRoad: "طريق وطنية (مجاني)",
+autoCont: "🛣️ استمرار الطريق السيار / المداري (بدون أداء إضافي)",
 hwyRoad: "🛣️ طريق سيار:",
 sameMsg: "محطة الانطلاق والوصول متطابقتان (0 درهم).",
 noPath: "لا يوجد مسار مسجل بين هاتين المحطتين حالياً."
@@ -799,7 +814,9 @@ c3: "🚛 Classe 3 ",
 calcBtn: "Calculer le tarif",
 totalTxt: "Total à payer :",
 dh: "DH",
-natRoad: "Liaison Route Nationale (Inter-axes - Gratuit)",
+natRoad: "Liaison Route Nationale (Gratuit)",
+autoCont: "🛣️ Continuation Autoroute / Contournement (Gratuit)",
+
 hwyRoad: "🛣️ Autoroute :",
 sameMsg: "Départ et arrivée identiques (0 DH).",
 noPath: "Aucun itinéraire disponible entre ces deux gares."
@@ -966,20 +983,28 @@ mapStyleBox.parentNode.insertBefore(wrapper, mapStyleBox);
             totalDiv.style.paddingBottom = '6px';
             totalDiv.style.marginBottom = '8px';
 
-            routeRes.steps.forEach(function(step) {
+                        routeRes.steps.forEach(function(step) {
                 const stepRow = document.createElement('div');
-                stepRow.style.cssText = 'padding:5px 6px; margin-bottom:4px; border-radius:5px; line-height:1.4; ' +
-                    (step.isNational
-                        ? 'background:#fef3c7; color:#92400e; border-right:3px solid #f59e0b;'
-                        : 'background:#ffffff; color:#1e293b; border-right:3px solid #0284c7;');
+                const isNat = (step.linkType === "national");
+                const isAutoCont = (step.linkType === "autoroute");
 
-                if (step.isNational) {
+                stepRow.style.cssText = 'padding:5px 6px; margin-bottom:4px; border-radius:5px; line-height:1.4; ' +
+                    (isNat
+                        ? 'background:#fef3c7; color:#92400e; border-right:3px solid #f59e0b;'
+                        : (isAutoCont
+                            ? 'background:#e0f2fe; color:#0369a1; border-right:3px solid #0284c7;'
+                            : 'background:#ffffff; color:#1e293b; border-right:3px solid #0f766e;'));
+
+                if (isNat) {
                     stepRow.textContent = T.natRoad + ' (' + getStationLabel(step.from) + ' ➔ ' + getStationLabel(step.to) + ')';
+                } else if (isAutoCont) {
+                    stepRow.textContent = T.autoCont + ' (' + getStationLabel(step.from) + ' ➔ ' + getStationLabel(step.to) + ')';
                 } else {
                     stepRow.textContent = T.hwyRoad + ' ' + getStationLabel(step.from) + ' ➔ ' + getStationLabel(step.to) + ' : ' + step.cost + ' ' + T.dh;
                 }
                 resultBox.appendChild(stepRow);
             });
+
         }
 
 calcBtn.addEventListener('click', renderCalculation);
