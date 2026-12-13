@@ -1116,7 +1116,10 @@ function refreshAllStations() {
              .on('click', function() {
                  // تقريب الخريطة ليشمل مجال 5 كيلومترات (5000 متر) مع جعل المحطة وسط الشاشة
                  const stationCenter = L.latLng(st.lat, st.lon);
-                 map.fitBounds(stationCenter.toBounds(1000));
+                 setTimeout(function() {
+    if (map.getZoom() < 16) map.setView([st.lat, st.lon], 16, { animate: false });
+}, 120);
+
              });
 
         } else {

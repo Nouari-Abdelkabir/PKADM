@@ -1,81 +1,72 @@
 // =========================================================
-// وحدة توسيع نطاق اللمس والنقر على المسارات في الزوم البعيد (touch_helper.js)
-// تمرر النقر مباشرة إلى المسار الأصلي لإظهار علامة الالتقاط و PK فوراً
+// وحدة توسيع نطاق اللمس السريعة والخفيفة (touch_helper.js)
+// بدون طبقات إضافية ثقيلة وبدون أي تعارض مع النقر على المحطات
 // =========================================================
-(function initWideTouchHelper() {
-    const TOUCH_RADIUS_PX = 30; // عرض منطقة اللمس غير المرئية بالبكسل
+(function initFastTouchHelper() {
+    const TOUCH_RADIUS_PX = 32; // نطاق اللمس بالبكسل حول أي مسار
 
     const waitReady = setInterval(function() {
-        if (typeof map === 'undefined' || !map || typeof loadedLines === 'undefined') return;
-        if (Object.keys(loadedLines).length === 0) return;
+        if (typeof map === 'undefined' || !map) return;
         clearInterval(waitReady);
 
-        const hitAreaLayer = L.layerGroup().addTo(map);
+        // مستمع خفيف لنقر الخريطة يبحث عن أقرب مسار ضمن 32 بكسل فقط إذا لم يتم النقر على محطة
+        map.on('click', function(e) {
+            // 1. تجاهل إذا كان المستخدم في وضع التعديل أو قياس الدورية
+            if ((typeof isEditMode !== 'undefined' && isEditMode) ||
+                (typeof isPatrolMode !== 'undefined' && isPatrolMode)) {
+                return;
+            }
 
-        function buildInvisibleTouchZones() {
-            hitAreaLayer.clearLayers();
+            // 2. تجاهل فوري إذا كانت النقرة على محطة أو زر أو نافذة منبثقة (منع أي تجمد)
+            const origTarget = e.originalEvent ? e.originalEvent.target : null;
+            if (origTarget && (
+                origTarget.closest('.leaflet-marker-icon') ||
+                origTarget.closest('.leaflet-popup') ||
+                origTarget.closest('button') ||
+                origTarget.closest('select') ||
+                origTarget.closest('input')
+            )) {
+                return;
+            }
 
-            // جمع طبقات الخطوط الأصلية المرسومة على الخريطة لربطها بالخط العريض
-            const originalPolylines = [];
+            // 3. إيجاد أقرب خط مسار مرسوم ضمن نطاق 32 بكسل من مكان اللمس
+            const clickPt = map.latLngToContainerPoint(e.latlng);
+            let closestLine = null;
+            let minPixelDist = TOUCH_RADIUS_PX;
+
             map.eachLayer(function(layer) {
                 if (layer instanceof L.Polyline && !(layer instanceof L.Polygon) && layer.options.opacity !== 0) {
-                    if (layer.listens && layer.listens('click')) {
-                        originalPolylines.push(layer);
+                    if (!layer.listens || !layer.listens('click')) return;
+
+                    const latLngs = layer.getLatLngs();
+                    if (!latLngs || latLngs.length < 2) return;
+
+                    for (let i = 0; i < latLngs.length - 1; i++) {
+                        const p1 = map.latLngToContainerPoint(latLngs[i]);
+                        const p2 = map.latLngToContainerPoint(latLngs[i + 1]);
+                        const dist = L.LineUtil.pointToSegmentDistance(clickPt, p1, p2);
+                        if (dist < minPixelDist) {
+                            minPixelDist = dist;
+                            closestLine = layer;
+                        }
                     }
                 }
             });
 
-            originalPolylines.forEach(function(origLine) {
-                const latLngs = origLine.getLatLngs();
-                if (!latLngs || latLngs.length < 2) return;
-
-                // رسم خط شفاف عريض فوق المسار الأصلي لالتقاط اللمس بسهولة
-                const ghostLine = L.polyline(latLngs, {
-                    color: '#000000',
-                    weight: TOUCH_RADIUS_PX,
-                    opacity: 0,           // غير مرئي تماماً
-                    interactive: true,
-                    bubblingMouseEvents: false
+            // 4. إذا لمس المستخدم بجانب مسار (وليس فوقه مباشرة)، نمرر له النقر ونقرب الزوم بسلاسة
+            if (closestLine && minPixelDist > 3) {
+                closestLine.fire('click', {
+                    latlng: e.latlng,
+                    layerPoint: e.layerPoint,
+                    containerPoint: e.containerPoint,
+                    originalEvent: e.originalEvent,
+                    target: closestLine
                 });
 
-                ghostLine.on('click', function(e) {
-                    // 1. في وضع التعديل أو قياس الدورية، نمرر الحدث للخريطة
-                    if ((typeof isEditMode !== 'undefined' && isEditMode) ||
-                        (typeof isPatrolMode !== 'undefined' && isPatrolMode)) {
-                        map.fire('click', e);
-                        return;
-                    }
-
-                    // 2. تمرير حدث النقر مباشرة إلى المسار الأصلي لإظهار علامة الالتقاط و PK
-                    origLine.fire('click', {
-                        latlng: e.latlng,
-                        layerPoint: e.layerPoint,
-                        containerPoint: e.containerPoint,
-                        originalEvent: e.originalEvent,
-                        target: origLine
-                    });
-
-                    // 3. إذا كان الزوم بعيداً (أقل من 14)، نقرّب الخريطة بسلاسة إلى مكان الالتقاط
-                    if (map.getZoom() < 14) {
-                        setTimeout(function() {
-                            map.flyTo(e.latlng, 14, { duration: 0.6 });
-                        }, 80);
-                    }
-                });
-
-                ghostLine.addTo(hitAreaLayer);
-            });
-        }
-
-        // الانتظار لحظة حتى تكتمل رسم جميع المسارات ثم بناء مناطق اللمس
-        setTimeout(buildInvisibleTouchZones, 250);
-
-        if (typeof window.renderAllRoutes === 'function') {
-            const origRender = window.renderAllRoutes;
-            window.renderAllRoutes = function() {
-                origRender.apply(this, arguments);
-                setTimeout(buildInvisibleTouchZones, 250);
-            };
-        }
+                if (map.getZoom() < 14) {
+                    map.setView(e.latlng, 14, { animate: false }); // انتقال فوري بدون أنيميشن ثقيل
+                }
+            }
+        });
     }, 400);
 })();
