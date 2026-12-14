@@ -305,34 +305,41 @@ function initApp() {
     });
 
     map.on('zoomend', updatePkVisibility);
-        map.on('click', function(e) {
-        // إذا كانت الخريطة بعيدة (Zoom أقل من 11)
-        if (map.getZoom() < 11) {
-            let closestPoint = null;
-            let minDistKm = Infinity;
-            const clickedPt = turf.point([e.latlng.lng, e.latlng.lat]);
+            map.on('click', function(e) {
+        const clickedPt = turf.point([e.latlng.lng, e.latlng.lat]);
+        let closestRouteId = null;
+        let closestPoint = null;
+        let minDistKm = Infinity;
 
-            // البحث عن أقرب مسار لنقطة ضغط المستخدم
-            Object.values(loadedLines).forEach(function(item) {
-                const snap = turf.nearestPointOnLine(item.line, clickedPt, { units: 'kilometers' });
-                if (snap.properties.dist < minDistKm) {
-                    minDistKm = snap.properties.dist;
-                    closestPoint = snap.geometry.coordinates;
-                }
-            });
-
-            // إذا ضغط المستخدم بالقرب من الطريق السيار (ضمن هامش 25 كم من إصبعه)
-            if (closestPoint && minDistKm <= 25) {
-                const targetLatLng = L.latLng(closestPoint.at(1), closestPoint.at(0));
-                // تقريب الخريطة لمجال رؤية يساوي 50 كيلومتراً (50,000 متر) حول النقطة
-                map.fitBounds(targetLatLng.toBounds(3000));
-                return; // التوقف هنا لترك المستخدم يختار ما يريد بعد التقريب
+        // البحث عن أقرب مسار لنقطة ضغط المستخدم
+        Object.keys(loadedLines).forEach(function(id) {
+            const item = loadedLines[id];
+            const snap = turf.nearestPointOnLine(item.line, clickedPt, { units: 'kilometers' });
+            if (snap.properties.dist < minDistKm) {
+                minDistKm = snap.properties.dist;
+                closestPoint = snap.geometry.coordinates;
+                closestRouteId = id;
             }
+        });
+
+        // 1. إذا كانت الخريطة بعيدة (Zoom أقل من 11) وضغط ضمن 25 كم: نقرّب إليه أولاً
+        if (map.getZoom() < 11 && closestPoint && minDistKm <= 25) {
+            const targetLatLng = L.latLng(closestPoint.at(1), closestPoint.at(0));
+            map.fitBounds(targetLatLng.toBounds(3000));
+            return;
         }
 
-        // في حال كانت الخريطة مقربة مسبقاً وضغط بعيداً عن المسارات، نخفي الأشرطة كالمعتاد
+        // 2. إذا ضغط المستخدم ضمن 1 كيلومتر (يمين أو يسار أي مسار): نظهر النقطة في المستطيل فوراً
+        if (closestRouteId && closestPoint && minDistKm <= 1.0) {
+            const snapLatLng = L.latLng(closestPoint.at(1), closestPoint.at(0));
+            inspectRoutePoint({ latlng: snapLatLng }, closestRouteId);
+            return;
+        }
+
+        // 3. إذا ضغط بعيداً بأكثر من 1 كم عن أي مسار: نخفي الأشرطة كالمعتاد
         hideInspectionBanners();
     });
+
 
     updatePkVisibility();
 }
@@ -506,33 +513,25 @@ function updatePkVisibility() {
     }
 
     // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
-    if (currentZoom >= 15) {
+        // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
+    if (currentZoom >= 17) {
         if (!map.hasLayer(minorPkLayer)) map.addLayer(minorPkLayer);
     } else {
         if (map.hasLayer(minorPkLayer)) map.removeLayer(minorPkLayer);
     }
 
-    // تحديث حجم شعارات المحطات مع تغيير الزوم
-    if (savedStations && savedStations.length > 0) {
-        refreshAllStations();
+    // تغيير حجم الشعارات والخطوط بـ CSS فقط بدون مسح وإعادة رسم المحطات
+    const container = map.getContainer();
+    if (container) {
+        container.classList.remove('zoom-lvl-small', 'zoom-lvl-mid', 'zoom-lvl-large');
+        if (currentZoom < 12) {
+            container.classList.add('zoom-lvl-small');
+        } else if (currentZoom <= 14) {
+            container.classList.add('zoom-lvl-mid');
+        } else {
+            container.classList.add('zoom-lvl-large');
+        }
     }
-
-    // ضبط حجم الخط حسب الزوم
-    setTimeout(function() {
-        const labels = document.querySelectorAll('.pk-label');
-        labels.forEach(function(lbl) {
-            if (currentZoom <= 8) {
-                lbl.style.fontSize = '8px';
-                lbl.style.padding = '0px 3px';
-            } else if (currentZoom <= 12) {
-                lbl.style.fontSize = '10px';
-                lbl.style.padding = '1px 4px';
-            } else {
-                lbl.style.fontSize = '12px';
-                lbl.style.padding = '2px 5px';
-            }
-        });
-    }, 10);
 }
 
 
@@ -1112,14 +1111,12 @@ function refreshAllStations() {
 
             L.marker([targetLat, targetLon], { icon: logoIcon })
              .addTo(stationsLayer)
-             .bindPopup(cleanPopupHtml)
-             .on('click', function() {
-                 // تقريب الخريطة ليشمل مجال 5 كيلومترات (5000 متر) مع جعل المحطة وسط الشاشة
-                 const stationCenter = L.latLng(st.lat, st.lon);
-                 setTimeout(function() {
-    if (map.getZoom() < 16) map.setView([st.lat, st.lon], 16, { animate: false });
-}, 120);
-
+             .bindPopup(cleanPopupHtml, { autoPan: false })
+             .on('click', function(e) {
+                 L.DomEvent.stopPropagation(e);
+                 if (map.getZoom() < 16) {
+                     map.setView([targetLat, targetLon], 16, { animate: false });
+                 }
              });
 
         } else {
@@ -1861,18 +1858,11 @@ function downloadStationsFile() {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    const waitSettings = setInterval(function() {
-        const allElements = Array.from(document.querySelectorAll('button, div, span, h3, label'));
-        const targetEl = allElements.find(el =>
-            el.children.length <= 2 &&
-            (el.textContent.includes('شكل الخريطة') || el.textContent.includes('Style de carte'))
-        );
-
-        if (!targetEl) return;
+        const waitSettings = setInterval(function() {
+        const futureSlot = document.getElementById('future-settings-sections');
+        if (!futureSlot || document.getElementById('apk-download-section')) return;
         clearInterval(waitSettings);
 
-        const mapStyleBox = targetEl.closest('.accordion-item') || targetEl.closest('div[style*="border"]') || targetEl.parentElement;
-        if (!mapStyleBox || document.getElementById('apk-download-section')) return;
 
         const isFr = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
 
@@ -1883,7 +1873,7 @@ function downloadStationsFile() {
         const link = document.createElement('a');
         link.href = isIOS ? '#install-ios' : apkUrl;
         if (!isIOS) link.setAttribute('download', 'PK-ADM.apk');
-        link.style.cssText = 'display: flex; align-items: center; justify-content: space-between; background: #16a34a; color: #ffffff; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35); cursor: pointer;';
+        link.style.cssText = 'display: flex; align-items: center; justify-content: space-between; width: 100%; background: linear-gradient(135deg, #004b87 0%, #0066b2 100%); color: #ffffff; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 2px 5px rgba(0, 75, 135, 0.25); cursor: pointer; box-sizing: border-box;';
 
         const leftSpan = document.createElement('span');
         leftSpan.style.cssText = 'display: flex; align-items: center; gap: 8px;';
@@ -1938,7 +1928,7 @@ function downloadStationsFile() {
             }
         });
 
-        mapStyleBox.parentNode.insertBefore(wrapper, mapStyleBox);
+        futureSlot.prepend(wrapper);
 
         const langBtn = document.getElementById('lang-btn');
         if (langBtn) {

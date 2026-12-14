@@ -597,3 +597,53 @@ svg path:focus,
 .leaflet-container path:focus {
     outline: none !important;
 }
+
+/* تحكم سريع في حجم شعارات المحطات حسب الزوم بدون إعادة رسم */
+.zoom-lvl-small .station-logo-wrapper {
+    width: 18px !important;
+    height: 18px !important;
+    transition: width 0.15s, height 0.15s;
+}
+.zoom-lvl-mid .station-logo-wrapper {
+    width: 30px !important;
+    height: 30px !important;
+    transition: width 0.15s, height 0.15s;
+}
+.zoom-lvl-large .station-logo-wrapper {
+    width: 44px !important;
+    height: 44px !important;
+    transition: width 0.15s, height 0.15s;
+}
+
+/* توحيد لون زر الترجمة وزر موقعي بالأزرق الرسمي للطرق السيارة */
+/* توحيد لون زر الترجمة وزر الإعدادات وزر موقعي بالأزرق الرسمي للطرق السيارة */
+#lang-btn,
+#user-settings-btn,
+#gps-btn {
+    background: linear-gradient(135deg, #004b87 0%, #0066b2 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 3px 10px rgba(0, 75, 135, 0.3) !important;
+}
+
+#lang-btn:hover,
+#user-settings-btn:hover,
+#gps-btn:hover {
+    background: linear-gradient(135deg, #003865 0%, #005596 100%) !important;
+}
+
+/* تمييز زر الإعدادات عند فتح القائمة */
+#user-settings-btn.active {
+    background: linear-gradient(135deg, #002b4d 0%, #004b87 100%) !important;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* إبقاء التمييز البصري الواضح عند تفعيل GPS أو انتظار الإشارة */
+#gps-btn.waiting-conditions {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+}
+
+#gps-btn.active {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
+}
+

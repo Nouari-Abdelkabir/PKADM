@@ -73,21 +73,27 @@
 
         #user-settings-drawer.collapsed { display: none; }
 
-        .settings-accordion-btn {
+                .settings-accordion-btn {
             width: 100%;
-            background: #edf2f7;
-            color: #1a365d;
-            border: 1px solid #cbd5e0;
-            padding: 5px 8px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            margin-bottom: 4px;
+            background: linear-gradient(135deg, #004b87 0%, #0066b2 100%) !important;
+            color: #ffffff !important;
+            border: none !important;
+            padding: 10px 12px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: bold !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            cursor: pointer !important;
+            margin-bottom: 6px !important;
+            box-shadow: 0 2px 5px rgba(0, 75, 135, 0.25) !important;
+            box-sizing: border-box !important;
         }
+        .settings-accordion-btn:hover {
+            background: linear-gradient(135deg, #003865 0%, #005596 100%) !important;
+        }
+
 
         .settings-accordion-content {
             padding: 3px 2px 6px 2px;
@@ -128,8 +134,11 @@
         compass: false // <-- أضف هذا السطر
     };
 
-    window.addEventListener('load', function() {
+        function buildSettingsUI() {
+        if (document.getElementById('user-settings-btn')) return;
         const gpsBtn = document.getElementById('gps-btn');
+        if (!gpsBtn) return setTimeout(buildSettingsUI, 200);
+
         if (gpsBtn && gpsBtn.parentNode) {
             const settingsBtn = document.createElement('button');
             settingsBtn.id = 'user-settings-btn';
@@ -187,7 +196,13 @@
             };
         }
         updateSettingsLanguage();
-    });
+        }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', buildSettingsUI);
+    } else {
+        buildSettingsUI();
+    }
+
 
     window.toggleUserSettingsDrawer = function() {
         const drawer = document.getElementById('user-settings-drawer');

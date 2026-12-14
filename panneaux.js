@@ -7,7 +7,7 @@
     const HIDE_AFTER_KM  = 0.300;        // يختفي بعد تجاوز العلامة بـ 100 متر
     const OFFSET_FROM_ROAD_KM = 0.020;   // مسافة الابتعاد عن المسار: 20 متراً
     const SIGN_DIAMETER_METERS = 20;     // قطر الدائرة على الخريطة: 20 متراً
-    const MIN_ZOOM_TO_SHOW_ON_MAP = 15;  // مستوى الزوم لظهور العلامات على الخريطة
+    const MIN_ZOOM_TO_SHOW_ON_MAP = 17;  // مستوى الزوم لظهور العلامات على الخريطة
 
     // 1. حقن تنسيق الدائرة العائمة (HUD) ودوائر الخريطة
     const style = document.createElement('style');
