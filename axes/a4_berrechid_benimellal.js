@@ -469,7 +469,7 @@
         "numericPK": 15.1,
         "formattedPK": "PK 15+100",
         "name": "Station de Service Petromin",
-        "logo": "Petromin.png",
+        "logo": "petromin.png",
         "offsetKm": 0.25,
         "lat": 33.219006862089,
         "lon": -7.423104214904132,
