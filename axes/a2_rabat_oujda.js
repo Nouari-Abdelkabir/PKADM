@@ -142,35 +142,12 @@
         },
 
         // مثال لمسار أحادي (بدال مكناس - يمكنك نسخه وتكراره لباقي البدالات)
-        {
-            id: "a2_ech_meknes_ouest_b1",
-            name: "A2 - Echangeur Meknès Ouest (Bretelle 1)",
-            forwardDir: "RO",
-            reverseDir: "",
-            color: "#059669",            // أخضر لتمييز البدالات
-            hasReverse: false,           // مسار أحادي الاتجاه
-            startPK: 0,
-            pkInterval: 0.2,
-            coords: [
-                [-5.590000, 33.868000],
-                [-5.586000, 33.865000]
-            ]
-        }
+       
     ];
 
     // 2. محطات الأداء وباحات الاستراحة الخاصة بمحور A2
     const a2Stations = [
-        {
-            routeId: "a2_Rabat_Oujda_main",
-            routeName: "A2",
-            numericPK: 175.000,
-            formattedPK: "PK 175+000",
-            name: "Gare de péage Fès",
-            logo: "peage.png",
-            offsetKm: 0.20,
-            lat: 34.005000,
-            lon: -5.025000
-        }
+       
     ];
 
     // 3. علامات التشوير الطرقي الخاصة بمحور A2
