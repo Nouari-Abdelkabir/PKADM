@@ -312,3 +312,81 @@
 
 })();
 
+// =========================================================
+// ميزة تحريك نافذة الإعدادات بالماوس أو الإصبع من شريطها العلوي
+// =========================================================
+(function makeSettingsDrawerDraggable() {
+    const waitDrawer = setInterval(function() {
+        const drawer = document.getElementById('user-settings-drawer');
+        if (!drawer) return;
+        const header = drawer.firstElementChild;
+        if (!header) return;
+        clearInterval(waitDrawer);
+
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let origLeft = 0, origTop = 0;
+
+        // استعادة آخر موضع اختاره المستخدم لنافذة الإعدادات
+        const savedPos = JSON.parse(localStorage.getItem('settingsDrawerPos') || 'null');
+        if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+            drawer.style.right = 'auto';
+            drawer.style.bottom = 'auto';
+            drawer.style.left = Math.min(window.innerWidth - 150, Math.max(5, savedPos.left)) + 'px';
+            drawer.style.top = Math.min(window.innerHeight - 100, Math.max(5, savedPos.top)) + 'px';
+        }
+
+        header.style.cursor = 'move';
+        header.style.touchAction = 'none'; // منع تمرير الصفحة أثناء سحب النافذة بالإصبع
+        header.style.userSelect = 'none';
+
+        header.addEventListener('pointerdown', function(e) {
+            // عدم بدء السحب إذا ضغط المستخدم على زر الإغلاق الأحمر ✖
+            if (e.target.closest('button')) return;
+            if (e.button && e.button !== 0) return;
+
+            isDragging = true;
+            const rect = drawer.getBoundingClientRect();
+            startX = e.clientX;
+            startY = e.clientY;
+            origLeft = rect.left;
+            origTop = rect.top;
+
+            drawer.style.right = 'auto';
+            drawer.style.bottom = 'auto';
+            drawer.style.left = origLeft + 'px';
+            drawer.style.top = origTop + 'px';
+
+            if (header.setPointerCapture) header.setPointerCapture(e.pointerId);
+        });
+
+        header.addEventListener('pointermove', function(e) {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+
+            const maxLeft = window.innerWidth - drawer.offsetWidth - 5;
+            const maxTop = window.innerHeight - 60; // إبقاء الشريط العلوي ظاهراً دائماً
+
+            const newLeft = Math.max(5, Math.min(maxLeft, origLeft + dx));
+            const newTop = Math.max(5, Math.min(maxTop, origTop + dy));
+
+            drawer.style.left = newLeft + 'px';
+            drawer.style.top = newTop + 'px';
+        });
+
+        function stopDrag(e) {
+            if (!isDragging) return;
+            isDragging = false;
+            if (header.releasePointerCapture) header.releasePointerCapture(e.pointerId);
+
+            localStorage.setItem('settingsDrawerPos', JSON.stringify({
+                left: parseInt(drawer.style.left, 10),
+                top: parseInt(drawer.style.top, 10)
+            }));
+        }
+
+        header.addEventListener('pointerup', stopDrag);
+        header.addEventListener('pointercancel', stopDrag);
+    }, 300);
+})();
