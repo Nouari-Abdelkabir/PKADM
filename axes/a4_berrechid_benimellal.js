@@ -14,6 +14,7 @@
             color: "#1d4ed8",            // أزرق للذهاب
             reverseColor: "#dc2626",     // أحمر للإياب
             hasReverse: true,            // يرسم المسارين المتوازيين تلقائياً
+             offsetKm: 0.030,
             startPK: 0,                  // بداية الترقيم من برشيد (PK 0)
             pkInterval: 1,
             coords: [
