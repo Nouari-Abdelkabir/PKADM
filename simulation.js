@@ -109,9 +109,9 @@
         "SAFI": [32.2885, -9.2215]
     };
 
-    const labels = {
+        const labels = {
         ar: {
-            simBtn: "🚗 Simulation",
+            simBtn: "🚗 محاكاة المسار",
             stopBtn: "⏹️ إيقاف",
             sameMsg: "⚠️ محطة الانطلاق والوصول متطابقتان.",
             building: "⏳ جاري ربط المسارات والبدالات...",
@@ -129,6 +129,7 @@
             arrived: "✅ Arrivé à destination !"
         }
     };
+
 
     function getLang() {
         if (document.documentElement.dir === 'ltr' || document.documentElement.lang === 'fr') return 'fr';
@@ -413,6 +414,7 @@ const simStatus = document.createElement('div');
 simStatus.id = 'tarif-sim-status';
 simStatus.style.cssText = 'display:none; margin-top:6px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:5px; font-size:11px; color:#0369a1; text-align:center; font-weight:bold;';
 btnRow.parentNode.insertBefore(simStatus, btnRow.nextSibling);
+let currentStatusKey = null; // <-- ضعه هنا مباشرة
 function stopSimulation(keepMsg) {
 isSimRunning = false;
 if (simTimer) {
@@ -430,7 +432,7 @@ simRouteLine = null;
 const T = labels[getLang()];
 simBtn.textContent = T.simBtn;
 simBtn.style.background = 'linear-gradient(135deg, #004b87 0%, #0066b2 100%)';
-if (!keepMsg) simStatus.style.display = 'none';
+   if (!keepMsg) { simStatus.style.display = 'none'; currentStatusKey = null; }
 }
 function startSimulation() {
 stopSimulation(false);
@@ -439,13 +441,16 @@ const fromSt = fromSelect.value;
 const toSt = toSelect.value;
 simStatus.style.display = 'block';
 if (fromSt === toSt) {
+    currentStatusKey = 'sameMsg';
 simStatus.textContent = T.sameMsg;
 return;
 }
+currentStatusKey = 'building';
 simStatus.textContent = T.building;
 setTimeout(function() {
 const steps = findPathOnTracksOnly(fromSt, toSt);
 if (!steps || steps.length < 2) {
+    currentStatusKey = 'noPath';
 simStatus.textContent = T.noPath;
 return;
 }
@@ -465,6 +470,7 @@ let idx = 0;
 const stepDelayMs = Math.max(55, Math.floor(12000 / steps.length));
 simTimer = setInterval(function() {
 if (idx >= steps.length) {
+    currentStatusKey = 'arrived';
 simStatus.textContent = T.arrived;
 stopSimulation(true);
 return;
@@ -477,6 +483,7 @@ simCarMarker.setLatLng(curr.latlng);
 }
 map.panTo(curr.latlng, { animate: false });
 simStatus.textContent = T.runningHwy;
+currentStatusKey = 'runningHwy';
 if (curr.routeId && typeof inspectRoutePoint === 'function') {
 inspectRoutePoint({ latlng: curr.latlng }, curr.routeId);
 }
@@ -488,14 +495,24 @@ simBtn.addEventListener('click', function() {
 if (isSimRunning) stopSimulation(false);
 else startSimulation();
 });
-const langBtn = document.getElementById('lang-btn');
-if (langBtn) {
-langBtn.addEventListener('click', function() {
-setTimeout(function() {
-const T = labels[getLang()];
-simBtn.textContent = isSimRunning ? T.stopBtn : T.simBtn;
-}, 50);
-});
-}
-}, 400);
+        function refreshSimLanguage() {
+            const T = labels[getLang()];
+            simBtn.textContent = isSimRunning ? T.stopBtn : T.simBtn;
+            if (simStatus.style.display !== 'none' && currentStatusKey && T[currentStatusKey]) {
+                simStatus.textContent = T[currentStatusKey];
+            }
+        }
+
+        const langBtn = document.getElementById('lang-btn');
+        if (langBtn) {
+            langBtn.addEventListener('click', function() {
+                setTimeout(refreshSimLanguage, 60);
+            });
+        }
+
+        new MutationObserver(refreshSimLanguage).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['dir', 'lang']
+        });
+    }, 400);
 })();
