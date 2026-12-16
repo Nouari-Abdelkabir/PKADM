@@ -458,15 +458,18 @@ isSimRunning = true;
 simBtn.textContent = T.stopBtn;
 simBtn.style.background = '#dc2626';
 const allLatLngs = steps.map(s => s.latlng);
-simRouteLine = window.L.polyline(allLatLngs, { color: '#0284c7', weight: 5, opacity: 0.9 }).addTo(map);
-map.fitBounds(simRouteLine.getBounds(), { padding: Array.of(35, 35), animate: false });
-const carIcon = window.L.divIcon({
-className: 'sim-vehicle-marker',
-html: '🚗',
-iconSize: Array.of(32, 32),
-iconAnchor: Array.of(16, 16)
-});
-let idx = 0;
+simRouteLine = window.L.polyline(allLatLngs, { color: '#dd8f36', weight: 5, opacity: 0.9, dashArray: '10, 8' }).addTo(map);
+                map.fitBounds(simRouteLine.getBounds(), { padding: Array.of(35, 35), animate: false });
+
+                const carIcon = window.L.divIcon({
+                    className: 'sim-vehicle-marker',
+                    html: '<div style="width:44px; height:44px; background:#dd8f36; border:3px solid #ffffff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 4px 10px rgba(0,0,0,0.5);">🚗</div>',
+                    iconSize: Array.of(44, 44),
+                    iconAnchor: Array.of(22, 22)
+                });
+
+                let idx = 0;
+
 const stepDelayMs = Math.max(55, Math.floor(12000 / steps.length));
 simTimer = setInterval(function() {
 if (idx >= steps.length) {

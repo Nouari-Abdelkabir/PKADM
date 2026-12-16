@@ -32,6 +32,7 @@
 ["RABAT", "SIDI BOUKNADEL", 7, 10, 13],
 ["RABAT", "KENITRA", 13, 22, 27],
 //KENITRA -- TANGER MED
+
 ["KENITRA NORD", "SIDI ALLAL TAZI", 13, 21, 25],
 ["KENITRA NORD", "MOULAY BOUSSELHAM", 28, 44, 53],
 ["KENITRA NORD", "LARACHE", 39, 59, 71],
@@ -617,8 +618,9 @@
     // 2. وصلات الربط بين محطات الأداء المنفصلة (0 درهم)
     // type: 'national' (طريق وطنية) | 'autoroute' (استمرار طريق سيار مداري / مفتوح)
     const INTER_STATION_LINKS = [
-        { from: "KENITRA", to: "KENITRA NORD", type: "national" },
-        { from: "PORT TANGER MED", to: "TETOUAN", type: "national" },
+         { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },
+        { from: "PORT TANGER MED", to: "FNIDEQ", type: "national" },
+        { from: "TANGER EST", to: "TETOUAN", type: "national" },
         { from: "RABAT", to: "SALA AL JADIDA", type: "national" },
         { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" },
         { from: "RABAT", to: "SIDI ALLAL EL BAHRAOUI", type: "national" },
