@@ -615,24 +615,29 @@
 ["CASABLANCA EST ", "TIT MELLIL", 10, 15, 20],
 
 ];
-    // 2. وصلات الربط بين محطات الأداء المنفصلة (0 درهم)
-    // type: 'national' (طريق وطنية) | 'autoroute' (استمرار طريق سيار مداري / مفتوح)
+       // 2. وصلات الربط بين محطات الأداء المنفصلة (0 درهم)
+    // type: 'national' (مقتصر فقط على الوصلتين الحقيقيتين في المغرب)
+    // type: 'autoroute' (استمرار طريق سيار مداري / نظام أداء مفتوح)
     const INTER_STATION_LINKS = [
-         { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },
-        { from: "PORT TANGER MED", to: "FNIDEQ", type: "national" },
-        { from: "TANGER EST", to: "TETOUAN", type: "national" },
-        { from: "RABAT", to: "SALA AL JADIDA", type: "national" },
-        { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" },
-        { from: "RABAT", to: "SIDI ALLAL EL BAHRAOUI", type: "national" },
-        { from: "AIN ATTIG", to: "TAMESNA", type: "autoroute" },
-        { from: "CASABLANCA", to: "NOUACEUR", type: "autoroute" },      // الطريق المداري للدار البيضاء
+        // 1. الوصلتان الوطنيتان الحقيقيتان في الشبكة:
+        { from: "RABAT", to: "SIDI ALLAL EL BAHRAOUI", type: "national" },       // الربط بين محور الرباط-طنجة ومحور فاس-وجدة
+        { from: "PORT TANGER MED", to: "FNIDEQ", type: "national" }, 
+        { from: "TANGER EST", to: "TETOUAN", type: "national" },             // الربط بين القصر الصغير/طنجة المتوسط ومحور الفنيدق-تطوان
+
+        // 2. استمرار الطريق السيار / المداري / محطات الأداء المفتوحة (بدون طريق وطنية):
+        { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },              // محطة أداء القنيطرة (نظام مفتوح 13 درهم)
+        { from: "RABAT", to: "SALA AL JADIDA", type: "autoroute" },              // مدخل الطريق المداري للرباط
+        { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" }, // التقاء الطريق المداري للرباط بمحور فاس-وجدة
+        { from: "AIN ATTIG", to: "TAMESNA", type: "autoroute" },                 // التقاء الطريق المداري للرباط بمحور الدار البيضاء
+        { from: "CASABLANCA", to: "NOUACEUR", type: "autoroute" },               // استمرار الدار البيضاء نحو مراكش/أكادير
         { from: "CASABLANCA", to: "CASABLANCA OUEST", type: "autoroute" },
         { from: "CASABLANCA", to: "CASABLANCA CENTRE", type: "autoroute" },
         { from: "CASABLANCA", to: "CASABLANCA PORT", type: "autoroute" },
         { from: "CASABLANCA", to: "CASABLANCA EST", type: "autoroute" },
         { from: "TIT MELLIL", to: "BERRECHID NORD", type: "autoroute" },
-        { from: "AMSKROUD", to: "AGADIR", type: "autoroute" }            // استمرار مباشر لأكادير بعد الأداء
+        { from: "AMSKROUD", to: "AGADIR", type: "autoroute" }                    // استمرار مباشر نحو أكادير
     ];
+
 
     // 3. بناء شبكة المحطات والمسارات (Graph)
     const graph = {};
