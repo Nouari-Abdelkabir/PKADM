@@ -613,6 +613,29 @@
 ["CASABLANCA PORT ", "CASABLANCA EST", 7, 11, 14],
 ["CASABLANCA PORT", " TIT MELLIL", 10, 15, 20],
 ["CASABLANCA EST ", "TIT MELLIL", 10, 15, 20],
+//DERROUA (A3)
+["DERROUA", "BERRECHID SUD", 14, 20, 24],
+["DERROUA", "SETTAT NORD", 19, 28, 36],
+["DERROUA", "SETTAT CENTRE", 23, 33, 42],
+["DERROUA", "MACHRAA BEN ABBOU", 45, 66, 80],
+["DERROUA", "SKHOUR REHAMNA", 51, 76, 92],
+["DERROUA", "BEN GUERIR", 63, 95, 116],
+["DERROUA", "MARRAKECH PALMERAIE", 83, 124, 150],
+["DERROUA", "MARRAKECH TAMENSOURTE", 84, 125, 152],
+["DERROUA", "MARRAKECH TARGA", 89, 133, 161],
+["DERROUA", "LOUDAYA", 97, 145, 174],
+["DERROUA", "CHICHAOUA", 109, 183, 221],
+["DERROUA", "IMINTANOUT", 121, 202, 244],
+["DERROUA", "ARGANA", 144, 240, 290],
+["DERROUA", "AMSKROUD", 167, 281, 337],
+["DERROUA", "BEN AHMED", 26, 38, 46],
+["DERROUA", "KHOURIBGA", 41, 60, 74],
+["DERROUA", "OUED ZEM OUEST", 51, 76, 93],
+["DERROUA", "OUED ZEM EST", 54, 81, 100],
+["DERROUA", "BEJAAD", 61, 93, 112],
+["DERROUA", "KASBA TADLA", 66, 101, 123],
+["DERROUA", "BENI MELLAL", 76, 116, 140],
+
 
 ];
        // 2. وصلات الربط بين محطات الأداء المنفصلة (0 درهم)
@@ -621,21 +644,22 @@
     const INTER_STATION_LINKS = [
         // 1. الوصلتان الوطنيتان الحقيقيتان في الشبكة:
         { from: "RABAT", to: "SIDI ALLAL EL BAHRAOUI", type: "national" },       // الربط بين محور الرباط-طنجة ومحور فاس-وجدة
-        { from: "PORT TANGER MED", to: "FNIDEQ", type: "national" }, 
         { from: "TANGER EST", to: "TETOUAN", type: "national" },             // الربط بين القصر الصغير/طنجة المتوسط ومحور الفنيدق-تطوان
+        { from: "KSAR SGHIR", to: "FNIDEQ", type: "national" },  
 
-        // 2. استمرار الطريق السيار / المداري / محطات الأداء المفتوحة (بدون طريق وطنية):
-        { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },              // محطة أداء القنيطرة (نظام مفتوح 13 درهم)
-        { from: "RABAT", to: "SALA AL JADIDA", type: "autoroute" },              // مدخل الطريق المداري للرباط
-        { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" }, // التقاء الطريق المداري للرباط بمحور فاس-وجدة
-        { from: "AIN ATTIG", to: "TAMESNA", type: "autoroute" },                 // التقاء الطريق المداري للرباط بمحور الدار البيضاء
-        { from: "CASABLANCA", to: "NOUACEUR", type: "autoroute" },               // استمرار الدار البيضاء نحو مراكش/أكادير
+        // 2. استمرار الطريق السيار / المداري / محطات الأداء المفتوحة:
+        { from: "PORT TANGER MED", to: "KSAR SGHIR", type: "autoroute" },
+        { from: "TIT MELLIL", to: "DERROUA", type: "autoroute" },                 // مخرج تيط مليل يتجه مباشرة إلى الدروة
+        { from: "MOHAMMADIA OUEST", to: "MOHAMMADIA CENTRE", type: "autoroute" }, // القادم من الرباط/المحمدية يدخل المدار عبر تيط مليل
+        { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },
+        { from: "RABAT", to: "SALA AL JADIDA", type: "autoroute" },
+        { from: "SALA AL JADIDA", to: "SIDI ALLAL EL BAHRAOUI", type: "autoroute" },
+        { from: "AIN ATTIG", to: "TAMESNA", type: "autoroute" },
+        { from: "CASABLANCA", to: "NOUACEUR", type: "autoroute" },               // القادم من وسط الدار البيضاء يتجه عبر النواصر
         { from: "CASABLANCA", to: "CASABLANCA OUEST", type: "autoroute" },
-        { from: "CASABLANCA", to: "CASABLANCA CENTRE", type: "autoroute" },
-        { from: "CASABLANCA", to: "CASABLANCA PORT", type: "autoroute" },
-        { from: "CASABLANCA", to: "CASABLANCA EST", type: "autoroute" },
-        { from: "TIT MELLIL", to: "BERRECHID NORD", type: "autoroute" },
-        { from: "AMSKROUD", to: "AGADIR", type: "autoroute" }                    // استمرار مباشر نحو أكادير
+        { from: "AMSKROUD", to: "AGADIR", type: "autoroute" }                 // استمرار مباشر نحو أكادير
+
+
     ];
 
 
@@ -682,21 +706,21 @@
         "BEN AHMED": "بن أحمد",
         "BEN GUERIR": "بن جرير",
         "BENI MELLAL": "بني ملال",
-        "BERRECHID NORD": "برشيد الشمال",
-        "BERRECHID SUD": "برشيد الجنوب",
+        "BERRECHID NORD": "شمال برشيد ",
+        "BERRECHID SUD": "جنوب برشيد ",
         "BOUZNIKA": "بوزنيقة",
         "CASABLANCA": "الدار البيضاء",
         "CASABLANCA CENTRE": "الدار البيضاء المركز",
-        "CASABLANCA EST": "الدار البيضاء الشرق",
-        "CASABLANCA OUEST": "الدار البيضاء الغرب",
-        "CASABLANCA PORT": "الدار البيضاء الميناء",
+        "CASABLANCA EST": "شرق الدار البيضاء ",
+        "CASABLANCA OUEST": "غرب الدار البيضاء ",
+        "CASABLANCA PORT": "ميناء الدار البيضاء",
         "CHICHAOUA": "شيشاوة",
         "ECHANGEUR AMSKROUD": "بدّال أمسكرود",
         "EL AIOUN SIDI MELLOUK": "العيون سيدي ملوك",
         "EL MENZEH": "المنزه",
         "FES": "فاس",
         "FES CENTRE": "فاس المركز",
-        "FES EST": "فاس الشرق",
+        "FES EST": "شرق فاس ",
         "FNIDEQ": "الفنيدق",
         "GUERCIF": "جرسيف",
         "IMINTANOUT": "إمنتانوت",
@@ -709,22 +733,23 @@
         "LIXUS": "ليكسوس",
         "LOUDAYA": "لوداية",
         "M'DIQ": "المضيق",
+        "KSAR SGHIR": "القصر الصغير",
         "MACHRAA BEN ABBOU": "مشرع بن عبو",
         "MALLOUSSA": "ملوسة",
         "MARRAKECH PALMERAIE": "مراكش النخيل",
         "MARRAKECH TAMENSOURTE": "مراكش تامنصورت",
         "MARRAKECH TARGA": "مراكش تاركة",
-        "MEKNES EST": "مكناس الشرق",
-        "MEKNES OUEST": "مكناس الغرب",
+        "MEKNES EST": "شرق مكناس ",
+        "MEKNES OUEST": "غرب مكناس ",
         "MOHAMMADIA CENTRE": "المحمدية المركز",
-        "MOHAMMADIA EST": "المحمدية الشرق",
-        "MOHAMMADIA OUEST": "المحمدية الغرب",
+        "MOHAMMADIA EST": "شرق المحمدية ",
+        "MOHAMMADIA OUEST": "غرب المحمدية ",
         "MOULAY BOUSSELHAM": "مولاي بوسلهام",
         "MSOUN": "مسون",
         "NOUACEUR": "النواصر",
         "OUED AMLIL": "واد أمليل",
-        "OUED ZEM EST": "وادي زم الشرق",
-        "OUED ZEM OUEST": "وادي زم الغرب",
+        "OUED ZEM EST": "شرق وادي زم ",
+        "OUED ZEM OUEST": "غرب وادي زم ",
         "OUJDA": "وجدة",
         "OUMAZZA": "أم عزة",
         "PORT TANGER MED": "ميناء طنجة المتوسط",
@@ -732,7 +757,7 @@
         "RAS TABOUDA": "رأس تبودة",
         "SALA AL JADIDA": "سلا الجديدة",
         "SETTAT CENTRE": "سطات المركز",
-        "SETTAT NORD": "سطات الشمال",
+        "SETTAT NORD": "شمال سطات ",
         "SIDI ALLAL EL BAHRAOUI": "سيدي علال البحراوي",
         "SIDI ALLAL TAZI": "سيدي علال التازي",
         "SIDI BOUKNADEL": "سيدي بوقنادل",
@@ -742,12 +767,12 @@
         "SMIR": "سمير",
         "TAHLA": "تاهلة",
         "TAMESNA": "تامسنا",
-        "TANGER EST": "طنجة الشرق",
-        "TANGER OUEST": "طنجة الغرب",
-        "TAOURIRT EST": "تاوريرت الشرق",
-        "TAOURIRT OUEST": "تاوريرت الغرب",
-        "TAZA EST": "تازة الشرق",
-        "TAZA OUEST": "تازة الغرب",
+        "TANGER EST": "شرق طنجة ",
+        "TANGER OUEST": "غرب طنجة ",
+        "TAOURIRT EST": "شرق تاوريرت ",
+        "TAOURIRT OUEST": "غرب تاوريرت ",
+        "TAZA EST": "شرق تازة ",
+        "TAZA OUEST": "غرب تازة ",
         "TETOUAN": "تطوان",
         "TIFLET": "تيفلت",
         "TIT MELLIL": "تيط مليل",
@@ -760,15 +785,16 @@
         "ECHANGEUR AMSKROUD": "بدّال أمسكرود",
         "AZEMMOUR": "أزمور",
         "CHTOUKA": "شتوكة",
-        "EL JADIDA EST": "الجديدة الشرق",
-        "EL JADIDA SUD": "الجديدة الجنوب",
+        "EL JADIDA EST": "شرق الجديدة ",
+        "EL JADIDA SUD": "جنوب الجديدة ",
         "HAD SOUALEM": "حد السوالم",
         "JORF LASFAR": "الجرف الأصفر",
         "LBIR JDID": "البير الجديد",
         "LOUALIDIA": "الواليدية",
         "SAFI": "أسفي",
-        "SAFI NORD": "أسفي الشمال",
-        "SIDI SMAIL": "سيدي إسماعيل"
+        "SAFI NORD": "شمال أسفي ",
+        "SIDI SMAIL": "سيدي إسماعيل",
+        "DERROUA": "الدروة",
     };
 
      function getStationLabel(stKey) {
@@ -825,9 +851,17 @@
             neighbors.forEach(function(edge) {
                 if (visited.has(edge.to)) return;
                 const isZeroCost = (edge.linkType !== "paid");
-                const routingWeight = edge.prices[vehicleClass] + (isZeroCost ? 5 : 15);
+                
+                // إذا كانت الوجهة ليست الدار البيضاء/الجديدة، نفضّل العبور عبر الدروة (A31) ليتطابق مع المحاكي
+                const isGoingToCasaWest = (endStation === "CASABLANCA" || endStation === "NOUACEUR" || endStation === "CASABLANCA OUEST" || endStation === "AEROPORT MOHAMMED V");
+                const derrouaPriority = (!isGoingToCasaWest && (u === "DERROUA" || edge.to === "DERROUA")) ? -25 : 0;
 
+                const routingWeight = edge.prices[1] + (isZeroCost ? 0.1 : 1) + derrouaPriority;
                 const alt = dist[u] + routingWeight;
+
+
+
+
                 if (alt < dist[edge.to]) {
                     dist[edge.to] = alt;
                     prev[edge.to] = { from: u, edge: edge };

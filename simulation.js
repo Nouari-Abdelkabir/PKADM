@@ -84,9 +84,10 @@
         "LOUDAYA": [31.604571, -8.392958],
         "CHICHAOUA": [31.5485, -8.7615],
         "IMINTANOUT": [31.1785, -8.8415],
-        
+         "NOUACEUR": [33.3715, -7.5725],
+        "DERROUA": [33.3842, -7.5325],
         "ARGANA": [30.7885, -9.1215],
-        "AMSKROUD": [30.4982,-9.3359],
+        "AMSKROUD": [30.498258, -9.335973],
         "ECHANGEUR AMSKROUD": [30.5185, -9.3415],
         "AGADIR": [30.4173, -9.3989],
         "BEN AHMED": [33.0685, -7.2415],
@@ -138,6 +139,7 @@
     }
 
     // قراءة إحداثيات المحطة من علامات الخريطة الحقيقية أو القائمة الاحتياطية
+       // قراءة إحداثيات المحطة من علامات الخريطة الحقيقية (مع التمييز بين محطة الأداء والبدّال)
     function scanMapMarkersForStations() {
         const liveCoords = {};
         if (typeof map === 'undefined' || !map || typeof map.eachLayer !== 'function') return liveCoords;
@@ -166,14 +168,30 @@
                 const cleanText = infoText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
                 if (!cleanText) return;
 
+                // التحقق هل العلامة على الخريطة هي "بدّال" أم "محطة أداء"
+                const isMarkerInterchange = cleanText.includes('بدّال') || cleanText.includes('بدال') || cleanText.includes('ECHANGEUR') || cleanText.includes('BIFURCATION');
+                const isMarkerTollPlaza = cleanText.includes('محطة الأداء') || cleanText.includes('محطة الاداء') || cleanText.includes('GARE') || cleanText.includes('PEAGE') || cleanText.includes('PÉAGE');
+
                 optionList.forEach(function(opt) {
-                    if (opt.val && cleanText.includes(opt.val)) liveCoords[opt.val] = ll;
-                    else if (opt.txt && opt.txt.length > 2 && cleanText.includes(opt.txt)) liveCoords[opt.val] = ll;
+                    const isOptInterchange = opt.val.includes('ECHANGEUR') || opt.txt.includes('بدّال') || opt.txt.includes('بدال');
+
+                    // منع خلط محطة الأداء مع البدّال الذي يحمل نفس الاسم (مثل أمسكرود vs بدّال أمسكرود)
+                    if (isMarkerInterchange && !isOptInterchange) return;
+                    if (!isMarkerInterchange && isOptInterchange) return;
+
+                    const matched = (opt.val && cleanText.includes(opt.val)) || (opt.txt && opt.txt.length > 2 && cleanText.includes(opt.txt));
+                    if (matched) {
+                        // الأولوية دائماً لعلامة محطة الأداء الصريحة
+                        if (!liveCoords[opt.val] || isMarkerTollPlaza) {
+                            liveCoords[opt.val] = ll;
+                        }
+                    }
                 });
             }
         });
         return liveCoords;
     }
+
 
     function getStationLatLng(rawKey, liveMapCoords) {
         const clean = String(rawKey || '').trim().toUpperCase();
