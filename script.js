@@ -514,7 +514,7 @@ function updatePkVisibility() {
 
     // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
         // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
-    if (currentZoom >= 17) {
+    if (currentZoom >= 20) {
         if (!map.hasLayer(minorPkLayer)) map.addLayer(minorPkLayer);
     } else {
         if (map.hasLayer(minorPkLayer)) map.removeLayer(minorPkLayer);
@@ -983,7 +983,7 @@ function translateStationOrRouteName(text) {
         [/Gare de péage2/gi, "محطة الأداء 2"],
         [/Gare de péage/gi, "محطة الأداء"],
         [/Station de Service/gi, "محطة الإستراحة"],
-        [/Echangeur de|Echangeur d'|Echangeur/gi, "بدّال"],
+        [/Echangeur de|Echangeur d'|Echangeur/gi, " بدّال"],
         [/Bifurcation de|Bifurcation/gi, "مفترق الطرق السيار"],
         [/Pénétrante/gi, "وصلة"],
         [/Tunel-Tube2|Tunel Tube2/gi, "نفق - أنبوب 2"],
@@ -991,30 +991,37 @@ function translateStationOrRouteName(text) {
         [/Tunel/gi, "نفق"],
         [/Bretelle/gi, "ممر"],
 
-        // 2. ترجمة أسماء المدن والمناطق
+        // 2. ترجمة أسماء المدن والمناطق  Nouaceur Aéroport Mohammed V
         [/Targa/gi, "تاركة"],
         [/Tamnasourte|Tamansourt/gi, "تامنصورت"],
         [/Loudaya/gi, "الأوداية"],
         [/Chichaoua/gi, "شيشاوة"],
         [/Amskroud/gi, "أمسكرود"],
         [/Imintanoute/gi, "إمنتانوت"],
-        [/Argana/gi, "أركانة"],
+        
+        [/Argana/gi, "أركانة "],
         [/Benguerir/gi, "ابن جرير"],
         [/Skhour Rhamna/gi, "صخور الرحامنة"],
         [/Machraa Ben Abou/gi, "مشرع بن عبو"],
         [/Settat Centre/gi, "وسط سطات "],
         [/Settat Nord/gi, "شمال سطات "],
         [/Berchid Est/gi, "شرق برشيد "],
+        [/Berchid Nord Entrée/gi, "شمال برشيد "],
         [/Berchid Nord/gi, "شمال برشيد "],
+        [/Nouaceur Aéroport Mohammed V/gi, "النواصر مطار محمد الخامس "],
+        [/ Aéroport Mohammed V/gi, " مطار محمد الخامس "],
         [/Khourebga/gi, "خريبكة"],
         [/Sidi Maarouf/gi, "سيدي معروف"],
         [/Bouskoura Nord/gi, "شمال بوسكورة "],
         [/Bouskoura Sud/gi, "جنوب بوسكورة "],
+        [/Bouskoura/gi, "بوسكورة "],
         [/Nouaceur/gi, "النواصر"],
         [/Palmeraie/gi, "النخيل"],
         [/Jbilat/gi, "الجبيلات"],
+        [/vers Agadir/gi, "نحو أكادير"],
+        [/vers Taroudant/gi, "نحو تارودانت"],
 
-        // 3. ترجمة شركات الإستراحة
+        // 3. ترجمة شركات الإستراحة   
         [/Vivo-Energy/gi, "فيفو إنيرجي"],
         [/Afriquia/gi, "إفريقيا"],
         [/Petromin/gi, "بترومين"],
