@@ -2782,3 +2782,65 @@ setTimeout(refreshTexts, 60);
 }
 }, 500);
 })();
+
+
+
+// =========================================================
+// زر إعادة ضبط العرض الأول (الزوم والموقع الافتتاحي للخريطة)
+// =========================================================
+(function initResetInitialZoomControl() {
+    const waitMap = setInterval(function() {
+        if (typeof map === 'undefined' || !map || typeof L === 'undefined') return;
+        clearInterval(waitMap);
+
+        // التقاط الموقع ومستوى الزوم الأول لحظة فتح التطبيق
+        const initialCenter = map.getCenter();
+        const initialZoom = map.getZoom();
+
+        // تحديد نفس زاوية أزرار (+ / -) وتبديل الخريطة
+        const zoomCorner = document.querySelector('.leaflet-control-zoom')?.parentElement;
+        let position = 'topleft';
+        if (zoomCorner) {
+            if (zoomCorner.classList.contains('leaflet-top') && zoomCorner.classList.contains('leaflet-right')) {
+                position = 'topright';
+            } else if (zoomCorner.classList.contains('leaflet-bottom') && zoomCorner.classList.contains('leaflet-left')) {
+                position = 'bottomleft';
+            } else if (zoomCorner.classList.contains('leaflet-bottom') && zoomCorner.classList.contains('leaflet-right')) {
+                position = 'bottomright';
+            }
+        }
+
+        const ResetZoomControl = L.Control.extend({
+            options: { position: position },
+            onAdd: function() {
+                // استخدام نفس كلاسات Leaflet القياسية لتطابق حجم وألوان (+ / -) 100%
+                const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                const btn = L.DomUtil.create('a', '', container);
+                btn.href = '#';
+                btn.role = 'button';
+                btn.id = 'btn-reset-initial-zoom';
+
+                const isFr = (document.documentElement.dir === 'ltr' ||
+                              document.documentElement.lang === 'fr' ||
+                              (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+                const label = isFr ? 'Réinitialiser le zoom initial' : 'إرجاع الزوم الأول';
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+
+                // أيقونة متناسقة بنفس مقاس (+ / -)
+                btn.style.cssText = 'display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; font-size: 16px; font-weight: bold; color: #000000; background-color: #ffffff; text-decoration: none; cursor: pointer;';
+                btn.innerHTML = '⌂';
+
+                L.DomEvent.disableClickPropagation(container);
+                L.DomEvent.on(btn, 'click', function(e) {
+                    L.DomEvent.preventDefault(e);
+                    map.setView(initialCenter, initialZoom, { animate: true });
+                });
+
+                return container;
+            }
+        });
+
+        map.addControl(new ResetZoomControl());
+    }, 300);
+})();
