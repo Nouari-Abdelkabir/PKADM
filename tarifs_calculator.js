@@ -649,6 +649,7 @@
 
         // 2. استمرار الطريق السيار / المداري / محطات الأداء المفتوحة:
         { from: "PORT TANGER MED", to: "KSAR SGHIR", type: "autoroute" },
+        { from: "TANGER MED", to: "PORT TANGER MED", type: "autoroute" },        // توحيد اسم محطة طنجة المتوسط
         { from: "TIT MELLIL", to: "DERROUA", type: "autoroute" },                 // مخرج تيط مليل يتجه مباشرة إلى الدروة
         { from: "MOHAMMADIA OUEST", to: "MOHAMMADIA CENTRE", type: "autoroute" }, // القادم من الرباط/المحمدية يدخل المدار عبر تيط مليل
         { from: "KENITRA", to: "KENITRA NORD", type: "autoroute" },
@@ -851,12 +852,13 @@
             neighbors.forEach(function(edge) {
                 if (visited.has(edge.to)) return;
                 const isZeroCost = (edge.linkType !== "paid");
-                
-                // إذا كانت الوجهة ليست الدار البيضاء/الجديدة، نفضّل العبور عبر الدروة (A31) ليتطابق مع المحاكي
+                const isNat = (edge.linkType === "national");
                 const isGoingToCasaWest = (endStation === "CASABLANCA" || endStation === "NOUACEUR" || endStation === "CASABLANCA OUEST" || endStation === "AEROPORT MOHAMMED V");
                 const derrouaPriority = (!isGoingToCasaWest && (u === "DERROUA" || edge.to === "DERROUA")) ? -25 : 0;
 
-                const routingWeight = edge.prices[1] + (isZeroCost ? 0.1 : 1) + derrouaPriority;
+                const natPenalty = isNat ? 15 : 0.1;
+                const routingWeight = edge.prices[1] + (isZeroCost ? natPenalty : 1) + derrouaPriority;
+
                 const alt = dist[u] + routingWeight;
 
 

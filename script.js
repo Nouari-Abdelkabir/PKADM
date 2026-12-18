@@ -2409,3 +2409,376 @@ if (isTourRunning) showStep(currentStepIndex);
 }
 }, 500);
 })();
+
+
+// =========================================================
+// قسم قابل للطي: البحث وتصدير تقرير Word (فصل المحور عن الاتجاه)
+// =========================================================
+(function initWordExportAccordion() {
+    function isFr() {
+        return (document.documentElement.dir === 'ltr' ||
+                document.documentElement.lang === 'fr' ||
+                (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+    }
+
+    // دالة مساعدة لفصل اسم المسار إلى "محور" و "اتجاه"
+    function splitAxeAndDirection(rawRouteName) {
+        const translated = (typeof translateStationOrRouteName === 'function')
+            ? translateStationOrRouteName(rawRouteName || '')
+            : (rawRouteName || '');
+        const parts = String(translated).split(' - ');
+        if (parts.length >= 2) {
+            return {
+                axe: parts[0].trim(),
+                dir: parts.slice(1).join(' - ').trim()
+            };
+        }
+        return {
+            axe: translated.trim(),
+            dir: '-'
+        };
+    }
+
+    const waitDrawer = setInterval(function() {
+        const drawer = document.getElementById('control-drawer');
+        if (!drawer || document.getElementById('word-export-accordion-wrapper')) return;
+        clearInterval(waitDrawer);
+
+        const wrapper = document.createElement('div');
+        wrapper.id = 'word-export-accordion-wrapper';
+        wrapper.style.cssText = 'margin-top: 8px; border-top: 1px solid #e2e8f0; padding-top: 8px;';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.id = 'word-accordion-btn';
+        toggleBtn.style.cssText = 'width: 100%; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #ffffff; border: none; border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.12);';
+
+        const titleSpan = document.createElement('span');
+        const arrowSpan = document.createElement('span');
+        arrowSpan.textContent = '▼';
+        arrowSpan.style.fontSize = '11px';
+
+        toggleBtn.appendChild(titleSpan);
+        toggleBtn.appendChild(arrowSpan);
+
+        const panel = document.createElement('div');
+        panel.id = 'word-accordion-panel';
+        panel.style.cssText = 'display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 6px; font-size: 12px;';
+
+        // 1. صف المحور + الاتجاه (منفصلان للفلترة الدقيقة)
+        const axeDirRow = document.createElement('div');
+        axeDirRow.style.cssText = 'display:flex; gap:6px; margin-bottom:8px;';
+
+        const axeBox = document.createElement('div');
+        axeBox.style.flex = '1.3';
+        const axeLabel = document.createElement('label');
+        axeLabel.style.cssText = 'display:block; font-weight:bold; color:#1e293b; margin-bottom:3px;';
+        const axeSelect = document.createElement('select');
+        axeSelect.style.cssText = 'width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;';
+        axeBox.appendChild(axeLabel);
+        axeBox.appendChild(axeSelect);
+
+        const dirBox = document.createElement('div');
+        dirBox.style.flex = '1';
+        const dirLabel = document.createElement('label');
+        dirLabel.style.cssText = 'display:block; font-weight:bold; color:#1e293b; margin-bottom:3px;';
+        const dirSelect = document.createElement('select');
+        dirSelect.style.cssText = 'width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#fff;';
+        dirBox.appendChild(dirLabel);
+        dirBox.appendChild(dirSelect);
+
+        axeDirRow.appendChild(axeBox);
+        axeDirRow.appendChild(dirBox);
+
+        // 2. حقل البحث بالاسم
+        const searchLabel = document.createElement('label');
+        searchLabel.style.cssText = 'display:block; font-weight:bold; color:#1e293b; margin-bottom:3px;';
+        const queryInput = document.createElement('input');
+        queryInput.type = 'text';
+        queryInput.style.cssText = 'width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; box-sizing:border-box; margin-bottom:8px;';
+
+        // 3. النطاق الكيلومتري (من - إلى)
+        const rangeRow = document.createElement('div');
+        rangeRow.style.cssText = 'display:flex; gap:6px; margin-bottom:8px;';
+
+        const fromBox = document.createElement('div');
+        fromBox.style.flex = '1';
+        const fromLabel = document.createElement('label');
+        fromLabel.style.cssText = 'display:block; font-weight:bold; color:#1e293b; margin-bottom:3px;';
+        const fromInput = document.createElement('input');
+        fromInput.type = 'text';
+        fromInput.dir = 'ltr';
+        fromInput.placeholder = '0+000';
+        fromInput.style.cssText = 'width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; text-align:center; box-sizing:border-box;';
+        fromBox.appendChild(fromLabel);
+        fromBox.appendChild(fromInput);
+
+        const toBox = document.createElement('div');
+        toBox.style.flex = '1';
+        const toLabel = document.createElement('label');
+        toLabel.style.cssText = 'display:block; font-weight:bold; color:#1e293b; margin-bottom:3px;';
+        const toInput = document.createElement('input');
+        toInput.type = 'text';
+        toInput.dir = 'ltr';
+        toInput.placeholder = '450+000';
+        toInput.style.cssText = 'width:100%; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; text-align:center; box-sizing:border-box;';
+        toBox.appendChild(toLabel);
+        toBox.appendChild(toInput);
+
+        rangeRow.appendChild(fromBox);
+        rangeRow.appendChild(toBox);
+
+        const counterEl = document.createElement('div');
+        counterEl.style.cssText = 'background:#e0f2fe; color:#0369a1; padding:5px 8px; border-radius:6px; text-align:center; font-weight:bold; margin-bottom:8px;';
+
+        const btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex; gap:6px;';
+        const exportBtn = document.createElement('button');
+        exportBtn.type = 'button';
+        exportBtn.style.cssText = 'flex:3; background:#15803d; color:#fff; border:none; border-radius:6px; padding:8px; font-weight:bold; font-size:12.5px; cursor:pointer;';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.style.cssText = 'flex:1; background:#64748b; color:#fff; border:none; border-radius:6px; padding:8px; font-weight:bold; font-size:12px; cursor:pointer;';
+        btnRow.appendChild(exportBtn);
+        btnRow.appendChild(resetBtn);
+
+        panel.appendChild(axeDirRow);
+        panel.appendChild(searchLabel);
+        panel.appendChild(queryInput);
+        panel.appendChild(rangeRow);
+        panel.appendChild(counterEl);
+        panel.appendChild(btnRow);
+
+        wrapper.appendChild(toggleBtn);
+        wrapper.appendChild(panel);
+        drawer.appendChild(wrapper);
+
+        // تعبئة قائمة المحاور الفريدة (بدون تكرار الاتجاه)
+        function populateAxesAndDirections() {
+            const fr = isFr();
+            const prevAxe = axeSelect.value;
+            const prevDir = dirSelect.value;
+
+            const uniqueAxes = new Set();
+            const uniqueDirs = new Set();
+
+            if (typeof loadedLines !== 'undefined') {
+                Object.keys(loadedLines).forEach(function(id) {
+                    const info = loadedLines[id].info;
+                    if (info && info.name) {
+                        const split = splitAxeAndDirection(info.name);
+                        if (split.axe) uniqueAxes.add(split.axe);
+                        if (!prevAxe || prevAxe === 'ALL' || split.axe === prevAxe) {
+                            if (split.dir && split.dir !== '-') uniqueDirs.add(split.dir);
+                        }
+                    }
+                });
+            }
+
+            axeSelect.innerHTML = '';
+            const allAxeOpt = document.createElement('option');
+            allAxeOpt.value = 'ALL';
+            allAxeOpt.textContent = fr ? '-- Tous les axes --' : '-- كل المحاور --';
+            axeSelect.appendChild(allAxeOpt);
+
+            uniqueAxes.forEach(function(ax) {
+                const opt = document.createElement('option');
+                opt.value = ax;
+                opt.textContent = ax;
+                axeSelect.appendChild(opt);
+            });
+            if (prevAxe && uniqueAxes.has(prevAxe)) axeSelect.value = prevAxe;
+
+            dirSelect.innerHTML = '';
+            const allDirOpt = document.createElement('option');
+            allDirOpt.value = 'ALL';
+            allDirOpt.textContent = fr ? '-- Tous les sens --' : '-- كل الاتجاهات --';
+            dirSelect.appendChild(allDirOpt);
+
+            uniqueDirs.forEach(function(d) {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                dirSelect.appendChild(opt);
+            });
+            if (prevDir && uniqueDirs.has(prevDir)) dirSelect.value = prevDir;
+        }
+
+        function getFilteredStations() {
+            if (typeof savedStations === 'undefined' || !Array.isArray(savedStations)) return [];
+
+            const selectedAxe = axeSelect.value;
+            const selectedDir = dirSelect.value;
+            const q = queryInput.value.trim().toLowerCase();
+            const fromVal = fromInput.value.trim() ? parsePkInput(fromInput.value) : NaN;
+            const toVal = toInput.value.trim() ? parsePkInput(toInput.value) : NaN;
+
+            const minPK = (!isNaN(fromVal) && !isNaN(toVal)) ? Math.min(fromVal, toVal) : fromVal;
+
+const maxPK = (!isNaN(fromVal) && !isNaN(toVal)) ? Math.max(fromVal, toVal) : toVal;
+return savedStations.filter(function(st) {
+const split = splitAxeAndDirection(st.routeName || '');
+// 1. فلترة حسب المحور
+if (selectedAxe && selectedAxe !== 'ALL' && split.axe !== selectedAxe) return false;
+// 2. فلترة حسب الاتجاه
+if (selectedDir && selectedDir !== 'ALL' && split.dir !== selectedDir) return false;
+// 3. فلترة حسب النطاق الكيلومتري
+const stPK = (typeof st.numericPK === 'number') ? st.numericPK : parseFloat(st.km);
+if (!isNaN(minPK) && (isNaN(stPK) || stPK < minPK)) return false;
+if (!isNaN(maxPK) && (isNaN(stPK) || stPK > maxPK)) return false;
+// 4. فلترة حسب الاسم
+if (q) {
+const rawName = String(st.name || '').toLowerCase();
+const arName = (typeof translateStationOrRouteName === 'function')
+? String(translateStationOrRouteName(st.name) || '').toLowerCase()
+: rawName;
+if (!rawName.includes(q) && !arName.includes(q)) return false;
+}
+return true;
+}).sort(function(a, b) {
+const pkA = (typeof a.numericPK === 'number') ? a.numericPK : 0;
+const pkB = (typeof b.numericPK === 'number') ? b.numericPK : 0;
+return pkA - pkB;
+});
+}
+function updateCounter() {
+const list = getFilteredStations();
+const fr = isFr();
+counterEl.textContent = fr
+? ('Résultats trouvés : ' + list.length + ' ouvrage(s)')
+: ('عدد النتائج المطابقة: ' + list.length + ' محطة / منشأة');
+}
+function refreshTexts() {
+const fr = isFr();
+titleSpan.textContent = fr ? '📄 Rapport Word (Stations & Ouvrages)' : '📄 استخراج تقرير Word للمحطات والبدالات';
+axeLabel.textContent = fr ? 'Axe :' : 'المحور:';
+dirLabel.textContent = fr ? 'Direction / Sens :' : 'الاتجاه:';
+searchLabel.textContent = fr ? 'Recherche (Nom, Échangeur, Péage...) :' : 'بحث بالاسم أو النوع (بدّال، محطة أداء، استراحة...):';
+queryInput.placeholder = fr ? 'Ex: Échangeur, Péage, Settat...' : 'مثلاً: بدال، محطة الأداء، سطات...';
+fromLabel.textContent = fr ? 'De (PK) :' : 'من (PK):';
+toLabel.textContent = fr ? 'À (PK) :' : 'إلى (PK):';
+exportBtn.textContent = fr ? '📥 Télécharger Word (.doc)' : '📥 تحميل ملف Word منظم';
+resetBtn.textContent = fr ? '↺ Reset' : '↺ مسح';
+populateAxesAndDirections();
+updateCounter();
+}
+toggleBtn.addEventListener('click', function() {
+const isHidden = (panel.style.display === 'none');
+panel.style.display = isHidden ? 'block' : 'none';
+arrowSpan.textContent = isHidden ? '▲' : '▼';
+if (isHidden) refreshTexts();
+});
+axeSelect.addEventListener('change', function() {
+populateAxesAndDirections();
+updateCounter();
+});
+[dirSelect, queryInput, fromInput, toInput].forEach(function(el) {
+el.addEventListener('input', updateCounter);
+el.addEventListener('change', updateCounter);
+});
+resetBtn.addEventListener('click', function() {
+axeSelect.value = 'ALL';
+populateAxesAndDirections();
+dirSelect.value = 'ALL';
+queryInput.value = '';
+fromInput.value = '';
+toInput.value = '';
+updateCounter();
+});
+exportBtn.addEventListener('click', function() {
+const fr = isFr();
+const results = getFilteredStations();
+if (results.length === 0) {
+alert(fr ? '⚠️ Aucun élément ne correspond à votre recherche.' : '⚠️ لا توجد أي محطة أو منشأة مطابقة لخيارات البحث الحالية.');
+return;
+}
+const dirAttr = fr ? 'ltr' : 'rtl';
+const alignText = fr ? 'left' : 'right';
+const selectedAxeLabel = axeSelect.options[axeSelect.selectedIndex].textContent;
+const selectedDirLabel = dirSelect.options[dirSelect.selectedIndex].textContent;
+const rangeText = (fromInput.value || toInput.value)
+? ('PK ' + (fromInput.value || '0+000') + ' ➔ PK ' + (toInput.value || 'Fin'))
+: (fr ? 'Tout le tracé' : 'كامل المسار');
+const todayStr = new Date().toLocaleDateString(fr ? 'fr-FR' : 'ar-MA');
+const docTitle = fr
+? 'Référentiel des Stations et Ouvrages Autoroutiers (PK-ADM)'
+: 'تقرير المحطات والمنشآت على الطريق السيار (PK-ADM)';
+const docContainer = document.createElement('div');
+docContainer.setAttribute('dir', dirAttr);
+docContainer.style.fontFamily = 'Tahoma, Arial, sans-serif';
+const headerBox = document.createElement('div');
+headerBox.style.cssText = 'border: 2px solid #004b87; background-color: #f0f7ff; padding: 14px; margin-bottom: 16px; text-align: ' + alignText + ';';
+const h2 = document.createElement('h2');
+h2.style.cssText = 'margin: 0 0 8px 0; color: #004b87; font-size: 18px;';
+h2.textContent = docTitle;
+headerBox.appendChild(h2);
+const metaLines = [
+(fr ? 'Axe : ' : 'المحور: ') + selectedAxeLabel + '   |   ' + (fr ? 'Direction : ' : 'الاتجاه: ') + selectedDirLabel,
+(fr ? 'Section (PK) : ' : 'النطاق الكيلومتري: ') + rangeText,
+(fr ? 'Date : ' : 'تاريخ الاستخراج: ') + todayStr + '   |   ' + (fr ? 'Total : ' : 'العدد الإجمالي: ') + results.length
+];
+metaLines.forEach(function(lineText) {
+const p = document.createElement('p');
+p.style.cssText = 'margin: 3px 0; font-size: 13px; color: #1e293b; font-weight: bold;';
+p.textContent = lineText;
+headerBox.appendChild(p);
+});
+docContainer.appendChild(headerBox);
+// بناء الجدول بـ 5 أعمدة (فصل المحور عن الاتجاه)
+const table = document.createElement('table');
+table.setAttribute('border', '1');
+table.setAttribute('cellspacing', '0');
+table.setAttribute('cellpadding', '8');
+table.style.cssText = 'width: 100%; border-collapse: collapse; font-size: 13px; direction: ' + dirAttr + ';';
+const thead = table.createTHead();
+const headRow = thead.insertRow();
+const headers = fr
+? ['#', 'Nom de la station / ouvrage', 'Axe', 'Direction', 'Point Kilométrique']
+: ['#', 'اسم المحطة / المنشأة', 'المحور', 'الاتجاه', 'النقطة الكيلومترية'];
+const widths = ['7%', '40%', '17%', '16%', '20%'];
+headers.forEach(function(hText, i) {
+const th = document.createElement('th');
+th.style.cssText = 'background-color: #004b87; color: #ffffff; border: 1px solid #003366; padding: 10px; font-weight: bold; text-align: center; width: ' + widths[i] + ';';
+th.textContent = hText;
+headRow.appendChild(th);
+});
+const tbody = table.createTBody();
+results.forEach(function(st, idx) {
+const row = tbody.insertRow();
+const bg = (idx % 2 === 0) ? '#ffffff' : '#f1f5f9';
+const stName = (typeof translateStationOrRouteName === 'function')
+? translateStationOrRouteName(st.name)
+: st.name;
+const split = splitAxeAndDirection(st.routeName || '');
+const pkText = st.formattedPK || ('PK ' + st.km);
+const cellsData = [
+{ text: String(idx + 1), align: 'center', bold: true, dir: 'ltr' },
+{ text: stName, align: alignText, bold: true, dir: dirAttr },
+{ text: split.axe, align: 'center', bold: true, dir: dirAttr },
+{ text: split.dir, align: 'center', bold: false, dir: dirAttr },
+{ text: pkText, align: 'center', bold: true, dir: 'ltr' }
+];
+cellsData.forEach(function(c) {
+const td = row.insertCell();
+td.setAttribute('dir', c.dir);
+td.style.cssText = 'background-color: ' + bg + '; border: 1px solid #64748b; padding: 8px; text-align: ' + c.align + ';' + (c.bold ? ' font-weight: bold;' : '');
+td.textContent = c.text;
+});
+});
+docContainer.appendChild(table);
+const fullHtml = '' + docTitle + '' + docContainer.innerHTML + '';
+const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8' });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = (fr ? 'Rapport_PK_ADM_' : 'تقرير_المحطات_PK_ADM_') + new Date().toISOString().slice(0, 10) + '.doc';
+link.click();
+});
+refreshTexts();
+const langBtn = document.getElementById('lang-btn');
+if (langBtn) {
+langBtn.addEventListener('click', function() {
+setTimeout(refreshTexts, 60);
+});
+}
+}, 500);
+})();

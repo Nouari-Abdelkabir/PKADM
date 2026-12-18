@@ -82,7 +82,12 @@ const PK_CALIBRATION_TABLE = {
      // 7. محور الطريق السيار A5 (الرباط - القنيطرة - طنجة المتوسط)
     "A5": [
         { appPK: 0.000,   realPK: 0.000 },   // الرباط
-        
+        { appPK: 16.520,   realPK: 16.560 },
+        { appPK: 38.660,   realPK: 38.610 },
+        { appPK: 52.240,   realPK: 52.160 },
+        { appPK: 78.090,   realPK: 78.000 },
+        { appPK: 116.176, realPK: 116.000 },
+
         { appPK: 116.000, realPK: 116.000 },
         { appPK: 118.770, realPK: 118.770 },
         { appPK: 151.330, realPK: 151.300 },
@@ -90,7 +95,8 @@ const PK_CALIBRATION_TABLE = {
         { appPK: 222.750, realPK: 222.580 },
         { appPK: 256.790, realPK: 256.260 },
         { appPK: 265.260, realPK: 265.000 },
-         { appPK: 275.900, realPK: 275.910 },
+        { appPK: 275.900, realPK: 275.910 },
+        { appPK: 289.450, realPK: 289.000 },
         { appPK: 306.430, realPK: 305.400 },
         
         
