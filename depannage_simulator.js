@@ -472,36 +472,28 @@
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // استخراج مسارات الطريق السيار من أي مصدر متاح في التطبيق أو الخريطة
+    // استخراج جميع مسارات الطريق السيار من أي مصدر متاح في التطبيق أو الخريطة
+        // استخراج مصفوفة allRoutes مباشرة من ملف routes.js
     function getAvailableRoutes() {
-        if (typeof routesData !== 'undefined' && Array.isArray(routesData) && routesData.length > 0) {
-            return routesData;
+        if (typeof allRoutes !== 'undefined' && Array.isArray(allRoutes)) {
+            return allRoutes;
         }
-        if (Array.isArray(window.routesData) && window.routesData.length > 0) {
-            return window.routesData;
+        if (Array.isArray(window.allRoutes)) {
+            return window.allRoutes;
         }
-        // استخراج الخطوط من خريطة Leaflet إن وُجدت في window.map
-        const extracted = [];
-        if (window.map && typeof window.map.eachLayer === 'function') {
-            window.map.eachLayer(function (layer) {
-                if (layer && typeof layer.getLatLngs === 'function' && layer.options && layer.options.routeData) {
-                    extracted.push(layer.options.routeData);
-                }
-            });
-        }
-        return extracted;
+        return [];
     }
 
-    // الإسقاط المتعامد الدقيق لموقع GPS على مسارات الطريق السيار
-    function projectGpsToHighway(lat, lon) {
-        const allRoutes = getAvailableRoutes();
-        if (allRoutes.length === 0) return null;
+    // فحص تقاطع دائرة نصف قطرها 2 كم حول موقعك مع جميع مسارات allRoutes
+    function findNearestPointIn2KmCircle(lat, lon) {
+        const routesList = getAvailableRoutes();
+        if (routesList.length === 0) return null;
 
-        let bestResult = null;
-        let minPerpKm = Infinity;
+        let closestMatch = null;
+        let minDistanceKm = Infinity;
         const cosLat = Math.cos(lat * Math.PI / 180);
 
-        allRoutes.forEach(function (route) {
+        routesList.forEach(function (route) {
             if (!Array.isArray(route.coords) || route.coords.length < 2) return;
 
             let accPk = Number(route.startPK) || 0;
@@ -512,8 +504,6 @@
                 const lon2 = Number(c2[0]), lat2 = Number(c2[1]);
 
                 const segLenKm = haversineKm(lat1, lon1, lat2, lon2);
-
-                // تصحيح مقياس خط الطول بـ cos(lat) للحصول على إسقاط متعامد هندسي دقيق
                 const dx = (lon2 - lon1) * cosLat;
                 const dy = (lat2 - lat1);
                 const lenSq = dx * dx + dy * dy;
@@ -521,25 +511,28 @@
                 let t = lenSq > 0 ? (((lon - lon1) * cosLat) * dx + (lat - lat1) * dy) / lenSq : 0;
                 t = Math.max(0, Math.min(1, t));
 
-                const projLat = lat1 + t * (lat2 - lat1);
-                const projLon = lon1 + t * (lon2 - lon1);
-                const perpKm = haversineKm(lat, lon, projLat, projLon);
+                const nearLat = lat1 + t * (lat2 - lat1);
+                const nearLon = lon1 + t * (lon2 - lon1);
+                const distFromCenterKm = haversineKm(lat, lon, nearLat, nearLon);
 
-                if (perpKm < minPerpKm) {
-                    minPerpKm = perpKm;
-                    bestResult = {
+                if (distFromCenterKm < minDistanceKm) {
+                    minDistanceKm = distFromCenterKm;
+                    closestMatch = {
                         routeId: route.id || '',
-                        routeName: route.name || 'A3',
+                        routeName: route.name || '',
                         pk: Number((accPk + t * segLenKm).toFixed(3)),
-                        perpKm: perpKm
+                        distanceKm: distFromCenterKm,
+                        isInside2KmCircle: (distFromCenterKm <= 2.0)
                     };
                 }
                 accPk += segLenKm;
             }
         });
 
-        return bestResult;
+        return closestMatch;
     }
+
+
 
     function detectLivePK() {
         const pkEl = document.getElementById('pk-display-text');
@@ -913,7 +906,7 @@
 
 
 
-                        accContent.querySelector('#dsim-gps-btn').onclick = function () {
+                          accContent.querySelector('#dsim-gps-btn').onclick = function () {
                 const isAr = (lang === 'ar');
                 const btn = this;
 
@@ -933,54 +926,50 @@
 
                         const lat = pos.coords.latitude;
                         const lon = pos.coords.longitude;
-                        const proj = projectGpsToHighway(lat, lon);
+                        const match = findNearestPointIn2KmCircle(lat, lon);
 
-                        if (proj) {
-                            const isA301 = (proj.routeId === 'penetrante_2' || proj.routeName === 'A301');
-                            const nearestLabel = (isA301 ? 'A301 - PK ' : 'A3 - PK ') + proj.pk.toFixed(3);
-
-                            // التحقق الصارم من شرط الـ 2 كيلومتر (2.0 كم)
-                            if (proj.perpKm > 2.0) {
-                                alert(isAr
-                                    ? '⚠️ أنت خارج نطاق الطريق السيار!\n• المسافة العمودية عن المسار: ' + proj.perpKm.toFixed(2) + ' كلم (تتجاوز الحد الأقصى 2 كلم).\n• أقرب نقطة عمودية على المسار هي: ' + nearestLabel
-                                    : '⚠️ Vous êtes hors de l\'autoroute !\n• Distance perpendiculaire : ' + proj.perpKm.toFixed(2) + ' km (limite max : 2 km).\n• Point PK projeté le plus proche : ' + nearestLabel
-                                );
-                                return; // لا يغيّر المقطع ولا يحولك إلى بني ملال
-                            }
-
-                            // إذا كان ضمن 2 كم: يضبط المقطع والنقطة الكيلومترية المتعامدة بدقة
-                            if (isA301) {
-                                state.sectionId = 'penetrante_marrakech_a301';
-                                state.pk = Math.min(13.5, Math.max(0.0, proj.pk));
-                            } else {
-                                if (proj.pk < 32.0 || proj.pk > 425.0) {
-                                    alert(isAr
-                                        ? '⚠️ أقرب نقطة متعامدة هي PK ' + proj.pk.toFixed(3) + ' وهي خارج مقاطع A3 المبرمجة حالياً (32 - 425).'
-                                        : '⚠️ Point PK projeté (' + proj.pk.toFixed(3) + ') hors des tronçons A3 configurés (32 - 425).'
-                                    );
-                                    return;
-                                }
-                                state.sectionId = findSectionByPK(proj.pk, 'A3').id;
-                                state.pk = proj.pk;
-                            }
-
-                            updateNearestExitOnly();
-                            renderContent();
-                        } else {
-                            // إذا لم تُقرأ مصفوفة routesData، نحاول قراءة شريط التطبيق فقط إذا كان صالحاً
-                            const livePk = detectLivePK();
-                            if (livePk !== null && livePk >= 32.0 && livePk <= 425.0) {
-                                state.pk = livePk;
-                                state.sectionId = findSectionByPK(state.pk, 'A3').id;
-                                updateNearestExitOnly();
-                                renderContent();
-                            } else {
-                                alert(isAr
-                                    ? '⚠️ تعذر ربط موقعك بمسار الطريق السيار (تأكد من تحميل ملف routes.js قبل depannage_simulator.js أو أنك ضمن 2 كلم من المسار).'
-                                    : '⚠️ Impossible de projeter votre position sur l\'autoroute (vérifiez le chargement de routes.js ou la distance max de 2 km).'
-                                );
-                            }
+                        if (!match) {
+                            alert(isAr
+                                ? '⚠️ مصفوفة المسارات (allRoutes) غير محملة في الصفحة.'
+                                : '⚠️ Tableau des tracés (allRoutes) introuvable.'
+                            );
+                            return;
                         }
+
+                        // التحقق من شرط دائرة الـ 2 كيلومتر (2.0 كم)
+                        if (!match.isInside2KmCircle) {
+                            alert(isAr
+                                ? '⭕ دائرة الـ 2 كلم حول موقعك خارج مسارات الطريق السيار.\n• أقرب مسار (' + match.routeName + ') يبعد بـ: ' + match.distanceKm.toFixed(2) + ' كلم\n• أقرب نقطة هي: PK ' + match.pk.toFixed(3)
+                                : '⭕ Le cercle de 2 km autour de vous est hors du tracé.\n• Tracé le plus proche (' + match.routeName + ') à : ' + match.distanceKm.toFixed(2) + ' km\n• Point PK le plus proche : ' + match.pk.toFixed(3)
+                            );
+                            return;
+                        }
+
+                        // 1. إذا كان داخل مدخل مراكش النخيل (penetrante_2 / A301)
+                        if (match.routeId === 'penetrante_2' || match.routeName === 'A301') {
+                            state.sectionId = 'penetrante_marrakech_a301';
+                            state.pk = Math.min(13.5, Math.max(0.0, match.pk));
+                        }
+                        // 2. إذا كان في ممر الدخول (Voie accès Palmeraie - Route1) المتصل بنهاية A301 (PK 13.5)
+                        else if (match.routeId === 'Route1' || match.routeName.indexOf('Palmeraie') !== -1) {
+                            state.sectionId = 'penetrante_marrakech_a301';
+                            state.pk = 13.5;
+                        }
+                        // 3. إذا كان على المحور الرئيسي A3 أو أي بريتيل (echangeur_31) يحمل ترقيم A3 (من 32 إلى 425)
+                        else {
+                            if (match.pk < 32.0 || match.pk > 425.0) {
+                                alert(isAr
+                                    ? '⚠️ أقرب نقطة داخل الدائرة هي PK ' + match.pk.toFixed(3) + ' (' + match.routeName + ') وهي خارج مقاطع A3 المبرمجة (32 - 425).'
+                                    : '⚠️ Point PK (' + match.pk.toFixed(3) + ') hors des tronçons A3 configurés (32 - 425).'
+                                );
+                                return;
+                            }
+                            state.sectionId = findSectionByPK(match.pk, 'A3').id;
+                            state.pk = match.pk;
+                        }
+
+                        updateNearestExitOnly();
+                        renderContent();
                     },
                     function () {
                         btn.innerHTML = oldText;
@@ -993,6 +982,7 @@
                     { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
                 );
             };
+
 
 
 
