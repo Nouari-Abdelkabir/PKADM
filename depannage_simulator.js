@@ -7,10 +7,136 @@
 
     // 1. قاعدة بيانات المقاطع والشركات المعتمدة والتعريفات المرجعية ADM
     const DEPANNAGE_SECTIONS = [
+        
+        
+        {
+            id: 'settat_centre_bifurcation_beni_mellal',
+            nameAr: 'وسط سطات - مفرق بني ملال',
+            nameFr: 'Settat Centre - Bifurcation Béni Mellal',
+            company: 'DEP TRANS ALMAHATA',
+            phones: [
+                '05 23 40 35 35',
+                '05 23 40 50 51',
+                '05 23 40 11 12',
+                '06 61 84 93 92',
+                '06 61 62 08 22',
+                '06 61 23 49 79',
+                '06 61 23 21 39'
+            ],
+            exits: [
+
+                { pk: 21.0, nameAr: ' 21 محطة الأداء النواصر  ', nameFr: 'Gare de péage Nouaceur 21  ' },
+                { pk: 32.7, nameAr: ' محطة الأداء شمال برشيد  ', nameFr: 'Gare de péage Berchid Est ' },
+                { pk: 52.7, nameAr: 'محطة الأداء شمال سطات', nameFr: 'Gare de péage Settat Nord' },
+                { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
+                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
+                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
+                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+            ],
+            tariffs: {
+                surPlace: { base: 153 },
+                remorquage: {
+                    lt3_5: { fixed: 189, perKm: 8 },
+                    t3_5_8: { fixed: 180, perKm: 9 },
+                    t8_24: { fixed: 216, perKm: 9 },
+                    t24_40: { fixed: 261, perKm: 10 },
+                    gt40: { fixed: 261, perKm: 10 }
+                },
+                accident: {
+                    lt3_5: { fixed: 495, hourly: false },
+                    t3_5_8: { fixed: 801, hourly: false },
+                    t8_18: { fixed: 945, hourly: true },
+                    t18_24: { fixed: 1224, hourly: true },
+                    t24_40: { fixed: 1507, hourly: true },
+                    gt40: { fixed: 2637, hourly: true }
+                },
+                taxi: { fixed: 184, perKm: 3 },
+                depot: { halfDay: 18 }
+            }
+        },
+        {
+            id: 'skhour_rhamna_settat_centre',
+            nameAr: 'صخور الرحامنة - وسط سطات',
+            nameFr: 'Skhour Rhamna - Settat Centre',
+            company: 'DEP TRANS ALMAHATA',
+            phones: [
+                '05 23 40 35 35',
+                '05 23 40 50 51',
+                '06 61 84 93 92',
+                '06 61 62 08 22',
+                '06 61 23 49 79',
+                '06 61 23 21 39'
+            ],
+            exits: [
+                { pk: 52.7, nameAr: 'محطة الأداء شمال سطات', nameFr: 'Gare de péage Settat Nord' },
+                { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
+                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
+                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
+                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+                { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
+                { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
+                
+            ],
+            tariffs: {
+                surPlace: { base: 153 },
+                remorquage: {
+                    lt3_5: { fixed: 189, perKm: 8 },
+                    t3_5_8: { fixed: 180, perKm: 9 },
+                    t8_24: { fixed: 216, perKm: 9 },
+                    t24_40: { fixed: 261, perKm: 10 },
+                    gt40: { fixed: 261, perKm: 10 }
+                },
+                accident: {
+                    lt3_5: { fixed: 495, hourly: false },
+                    t3_5_8: { fixed: 801, hourly: false },
+                    t8_18: { fixed: 945, hourly: true },
+                    t18_24: { fixed: 1224, hourly: true },
+                    t24_40: { fixed: 1507, hourly: true },
+                    gt40: { fixed: 2637, hourly: true }
+                },
+                taxi: { fixed: 184, perKm: 3 },
+                depot: { halfDay: 18 }
+            }
+        },
+        {
+            id: 'benguerir_skhour_rhamna',
+            nameAr: 'بنجرير - صخور الرحامنة',
+            nameFr: 'Benguerir - Skhour Rhamna',
+            company: 'ZIRAOUI INTER ASSISTANCE',
+            phones: ['05 23 72 44 48', '06 67 65 43 48', '06 72 86 82 28', '06 61 73 96 75'],
+            exits: [
+                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
+                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
+                { pk: 160.0, nameAr: 'محطة الأداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+                { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
+
+                { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
+            ],
+            tariffs: {
+                surPlace: { base: 153 },
+                remorquage: {
+                    lt3_5: { fixed: 189, perKm: 8 },
+                    t3_5_8: { fixed: 180, perKm: 9 },
+                    t8_24: { fixed: 216, perKm: 9 },
+                    t24_40: { fixed: 261, perKm: 10 },
+                    gt40: { fixed: 261, perKm: 10 }
+                },
+                accident: {
+                    lt3_5: { fixed: 495, hourly: false },
+                    t3_5_8: { fixed: 801, hourly: false },
+                    t8_18: { fixed: 945, hourly: true },
+                    t18_24: { fixed: 1224, hourly: true },
+                    t24_40: { fixed: 1507, hourly: true },
+                    gt40: { fixed: 2637, hourly: true }
+                },
+                taxi: { fixed: 184, perKm: 3 },
+                depot: { halfDay: 18 }
+            }
+        },
         {
             id: 'loudaya_benguerir',
-            nameAr: 'لوداية - بنجرير (+ مدخل مراكش النخيل)',
-            nameFr: 'Loudaya - Benguerir (+ Pénétrante Marrakech Palmeraie)',
+            nameAr: 'لوداية - بنجرير ',
+            nameFr: 'Loudaya - Benguerir',
             company: 'INT ASSISTANCE',
             phones: ['05 22 09 30 88', '05 22 09 30 89', '05 28 23 79 02'],
             exits: [
@@ -18,8 +144,43 @@
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
                 { pk: 232.0, nameAr: 'محطة الأداء تاركة', nameFr: 'Gare de péage Targa' },
                 { pk: 282.2, nameAr: 'محطة أداء شيشاوة', nameFr: 'Gare de péage chichaoua ' },
-                { pk: 12.0, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
+                { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
+
                 { pk: 160.0, nameAr: 'محطة الأداء بنجرير', nameFr: 'Gare de péage Benguerir' }
+            ],
+            tariffs: {
+                surPlace: { base: 153 },
+                remorquage: {
+                    lt3_5: { fixed: 189, perKm: 8 },
+                    t3_5_8: { fixed: 180, perKm: 9 },
+                    t8_24: { fixed: 216, perKm: 9 },
+                    t24_40: { fixed: 261, perKm: 10 },
+                    gt40: { fixed: 261, perKm: 10 }
+                },
+                accident: {
+                    lt3_5: { fixed: 495, hourly: false },
+                    t3_5_8: { fixed: 801, hourly: false },
+                    t8_18: { fixed: 945, hourly: true },
+                    t18_24: { fixed: 1224, hourly: true },
+                    t24_40: { fixed: 1507, hourly: true },
+                    gt40: { fixed: 2637, hourly: true }
+                },
+                taxi: { fixed: 184, perKm: 3 },
+                depot: { halfDay: 18 }
+            }
+        },
+        // أضفه داخل DEPANNAGE_SECTIONS:
+        {
+            id: 'penetrante_marrakech_a301',
+            axe: 'A301',
+            nameAr: 'مدخل مراكش النخيل (A301) [PK 0 ➔ 13.5]',
+            nameFr: 'Pénétrante Marrakech Palmeraie (A301) [PK 0 ➔ 13.5]',
+            company: 'INT ASSISTANCE',
+            phones: ['05 22 09 30 88', '05 22 09 30 89', '05 28 23 79 02'],
+            exits: [
+                { pk: 0.0, nameAr: 'مفترق الطريق السيار أكادير  ', nameFr: 'Bifurcation Agadir' },
+                { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
+                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
             ],
             tariffs: {
                 surPlace: { base: 153 },
@@ -114,129 +275,8 @@
                 depot: { halfDay: 18 }
             }
         },
-        {
-            id: 'benguerir_skhour_rhamna',
-            nameAr: 'بنجرير - صخور الرحامنة',
-            nameFr: 'Benguerir - Skhour Rhamna',
-            company: 'ZIRAOUI INTER ASSISTANCE',
-            phones: ['05 23 72 44 48', '06 67 65 43 48', '06 72 86 82 28', '06 61 73 96 75'],
-            exits: [
-                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
-                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة الأداء بنجرير', nameFr: 'Gare de péage Benguerir' },
-                { pk: 12.0, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
-                { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
-            ],
-            tariffs: {
-                surPlace: { base: 153 },
-                remorquage: {
-                    lt3_5: { fixed: 189, perKm: 8 },
-                    t3_5_8: { fixed: 180, perKm: 9 },
-                    t8_24: { fixed: 216, perKm: 9 },
-                    t24_40: { fixed: 261, perKm: 10 },
-                    gt40: { fixed: 261, perKm: 10 }
-                },
-                accident: {
-                    lt3_5: { fixed: 495, hourly: false },
-                    t3_5_8: { fixed: 801, hourly: false },
-                    t8_18: { fixed: 945, hourly: true },
-                    t18_24: { fixed: 1224, hourly: true },
-                    t24_40: { fixed: 1507, hourly: true },
-                    gt40: { fixed: 2637, hourly: true }
-                },
-                taxi: { fixed: 184, perKm: 3 },
-                depot: { halfDay: 18 }
-            }
-        },
-        {
-            id: 'skhour_rhamna_settat_centre',
-            nameAr: 'صخور الرحامنة - وسط سطات',
-            nameFr: 'Skhour Rhamna - Settat Centre',
-            company: 'DEP TRANS ALMAHATA',
-            phones: [
-                '05 23 40 35 35',
-                '05 23 40 50 51',
-                '06 61 84 93 92',
-                '06 61 62 08 22',
-                '06 61 23 49 79',
-                '06 61 23 21 39'
-            ],
-            exits: [
-                { pk: 52.7, nameAr: 'محطة الأداء شمال سطات', nameFr: 'Gare de péage Settat Nord' },
-                { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
-                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
-                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
-                { pk: 12.0, nameAr: 'محطةالأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
-                { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
-                
-            ],
-            tariffs: {
-                surPlace: { base: 153 },
-                remorquage: {
-                    lt3_5: { fixed: 189, perKm: 8 },
-                    t3_5_8: { fixed: 180, perKm: 9 },
-                    t8_24: { fixed: 216, perKm: 9 },
-                    t24_40: { fixed: 261, perKm: 10 },
-                    gt40: { fixed: 261, perKm: 10 }
-                },
-                accident: {
-                    lt3_5: { fixed: 495, hourly: false },
-                    t3_5_8: { fixed: 801, hourly: false },
-                    t8_18: { fixed: 945, hourly: true },
-                    t18_24: { fixed: 1224, hourly: true },
-                    t24_40: { fixed: 1507, hourly: true },
-                    gt40: { fixed: 2637, hourly: true }
-                },
-                taxi: { fixed: 184, perKm: 3 },
-                depot: { halfDay: 18 }
-            }
-        },
-        {
-            id: 'settat_centre_bifurcation_beni_mellal',
-            nameAr: 'وسط سطات - مفرق بني ملال',
-            nameFr: 'Settat Centre - Bifurcation Béni Mellal',
-            company: 'DEP TRANS ALMAHATA',
-            phones: [
-                '05 23 40 35 35',
-                '05 23 40 50 51',
-                '05 23 40 11 12',
-                '06 61 84 93 92',
-                '06 61 62 08 22',
-                '06 61 23 49 79',
-                '06 61 23 21 39'
-            ],
-            exits: [
-
-                { pk: 21.0, nameAr: ' 21 محطة الأداء النواصر  ', nameFr: 'Gare de péage Nouaceur 21  ' },
-                { pk: 32.7, nameAr: ' محطة الأداء شمال برشيد  ', nameFr: 'Gare de péage Berchid Est ' },
-                { pk: 52.7, nameAr: 'محطة الأداء شمال سطات', nameFr: 'Gare de péage Settat Nord' },
-                { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
-                { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
-                { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
-            ],
-            tariffs: {
-                surPlace: { base: 153 },
-                remorquage: {
-                    lt3_5: { fixed: 189, perKm: 8 },
-                    t3_5_8: { fixed: 180, perKm: 9 },
-                    t8_24: { fixed: 216, perKm: 9 },
-                    t24_40: { fixed: 261, perKm: 10 },
-                    gt40: { fixed: 261, perKm: 10 }
-                },
-                accident: {
-                    lt3_5: { fixed: 495, hourly: false },
-                    t3_5_8: { fixed: 801, hourly: false },
-                    t8_18: { fixed: 945, hourly: true },
-                    t18_24: { fixed: 1224, hourly: true },
-                    t24_40: { fixed: 1507, hourly: true },
-                    gt40: { fixed: 2637, hourly: true }
-                },
-                taxi: { fixed: 184, perKm: 3 },
-                depot: { halfDay: 18 }
-            }
-        }
+        
+        
     ];
 
     // 1. حدود النقاط الكيلومترية لكل شركة جر على محور A3
@@ -246,7 +286,8 @@
         benguerir_skhour_rhamna: { min: 127.0, max: 160.0 },
         loudaya_benguerir: { min: 160.0, max: 248.0 },
         imintanout_loudaya: { min: 248.0, max: 310.0 },
-        agadir_imintanout: { min: 310.0, max: 425.0 }
+        agadir_imintanout: { min: 310.0, max: 425.0 },
+        penetrante_marrakech_a301: { min: 0.0, max: 13.5 }
     };
 
     // تجميع جميع محطات الأداء الفريدة على محور A3 تلقائياً من مصفوفتك
@@ -270,13 +311,13 @@
             directionLabel: 'اتجاه السير:',
             dirCA: 'CA (تصاعدي)',
             dirAC: 'AC (تنازلي)',
-            exitModeNearest: '📍 أقرب محطة أداء / مخرج (حسب الاتجاه)',
-            exitModeCustom: '🛣️ اختيار أي محطة أداء على محور A3',
-            extraKmLabel: 'مسافة بعد المخرج (أقصاها 25 كلم):',
+            exitModeNearest: '📍أقرب محطة أداء',
+            exitModeCustom: ' 📍اختيار أي محطة أداء على محور A3',
+            extraKmLabel: 'مسافة بعد المخرج (< 25 Km):',
             serviceTypeLabel: 'العمليات المطلوبة (اختيار متعدد):',
-            srvRemorquage: 'قطر العربة (Remorquage)',
+            srvRemorquage: 'قطر العربة ',
             srvSurPlace: 'إغاثة بعين المكان (153 DH / 30 د)',
-            srvAccident: 'عمليات خاصة في حالة حادثة (Accident)',
+            srvAccident: 'عمليات خاصة في حالة حادثة ',
             vehicleClassLabel: 'الوزن الإجمالي (PTC):',
             clsLt3_5: 'أقل من 3.5 طن (< 3.5 T)',
             cls3_5_8: 'من 3.5 إلى 8 طن',
@@ -302,8 +343,8 @@
             rowTotal: 'المجموع التقديري:',
             currency: 'درهم',
             km: 'كلم',
-            legalNote: '* تطبق التعريفة ضمن 25 كلم من المخرج دون رسوم الأداء. مركز النداء: 5050',
-            copyBtn: 'تحميل / طباعة الفاتورة (PDF)'
+            legalNote: '* تطبق التعريفة ضمن 25 كلم من المخرج دون رسوم الأداء. للمزيد من المعلومات اتصلوا بمركز النداء: 5050',
+            copyBtn: 'معاينة الفاتورة'
         },
         fr: {
             accordionBtn: '🚛 Simulateur Dépannage (A3)',
@@ -313,9 +354,9 @@
             directionLabel: 'Sens :',
             dirCA: 'CA (PK croissant)',
             dirAC: 'AC (PK décroissant)',
-            exitModeNearest: '📍 Sortie / Péage le plus proche (selon sens)',
-            exitModeCustom: '🛣️ Choisir une gare de péage sur l\'axe A3',
-            extraKmLabel: 'Distance hors autoroute (max 25 km) :',
+            exitModeNearest: '📍Péage le plus proche',
+            exitModeCustom: '📍Choisir une gare de péage sur l\'axe A3',
+            extraKmLabel: 'Distance hors autoroute (< 25 km) :',
             serviceTypeLabel: 'Opérations (Choix multiple) :',
             srvRemorquage: 'Remorquage jusqu\'à sortie',
             srvSurPlace: 'Dépannage sur place (153 DH / 30 min)',
@@ -345,14 +386,14 @@
             rowTotal: 'Total Estimé :',
             currency: 'DH',
             km: 'km',
-            legalNote: '* Rayon de 25 km à partir de la sortie, hors péage. Centre d\'appel : 5050',
-            copyBtn: 'Télécharger / Imprimer Facture (PDF)'
+            legalNote: '* Rayon de 25 km à partir de la sortie, hors péage. Veuillez Appler Centre d\'appel : 5050',
+            copyBtn: 'Visualiser la Facture'
         }
     };
 
 
     // 3. التنسيقات المستقلة
-    function injectStyles() {
+        function injectStyles() {
         if (document.getElementById('depannage-sim-styles')) return;
         const style = document.createElement('style');
         style.id = 'depannage-sim-styles';
@@ -360,8 +401,8 @@
             #user-settings-drawer.dsim-expanded { width: 320px !important; max-width: 90vw !important; max-height: 78vh !important; }
             #sec-depannage-sim { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 6px; color: #1e293b; }
             .dsim-grid { display: flex; flex-direction: column; gap: 7px; }
-            .dsim-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-            .dsim-field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 2px; color: #334155; }
+            .dsim-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
+            .dsim-field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 3px; color: #334155; }
             .dsim-input, .dsim-select { width: 100%; padding: 5px 6px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 11.5px; background: #fff; box-sizing: border-box; }
             .dsim-pk-box { display: flex; gap: 4px; }
             .dsim-gps-btn { background: #0f766e; color: #fff; border: none; border-radius: 5px; padding: 0 7px; font-size: 10.5px; cursor: pointer; font-weight: bold; white-space: nowrap; }
@@ -369,9 +410,40 @@
             .dsim-phones { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
             .dsim-phones a { background: #0369a1; color: #fff; text-decoration: none; padding: 2px 6px; border-radius: 4px; font-size: 10.5px; direction: ltr; }
             .dsim-exit-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
-            .dsim-radio-lbl { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #0f172a; cursor: pointer; }
-            .dsim-checks { display: flex; flex-direction: column; gap: 4px; background: #fff; padding: 6px; border-radius: 5px; border: 1px solid #e2e8f0; }
-            .dsim-check-item { display: flex; align-items: center; gap: 5px; font-size: 11px; cursor: pointer; }
+            .dsim-checks { display: flex; flex-direction: column; gap: 5px; background: #fff; padding: 6px 8px; border-radius: 5px; border: 1px solid #e2e8f0; }
+
+            /* إجبار مربعات ودوائر الاختيار على الظهور في نفس السطر قبل النص */
+            #sec-depannage-sim .dsim-radio-lbl,
+            #sec-depannage-sim .dsim-check-item {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                gap: 6px !important;
+                margin: 0 !important;
+                padding: 2px 0 !important;
+                font-size: 11px !important;
+                text-align: start !important;
+                cursor: pointer;
+                line-height: 1.3;
+            }
+            #sec-depannage-sim .dsim-radio-lbl { font-weight: 700 !important; color: #0f172a; }
+            #sec-depannage-sim .dsim-check-item { font-weight: 500 !important; color: #1e293b; }
+
+            #sec-depannage-sim input[type="checkbox"],
+            #sec-depannage-sim input[type="radio"] {
+                display: inline-block !important;
+                width: 15px !important;
+                height: 15px !important;
+                min-width: 15px !important;
+                max-width: 15px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                flex-shrink: 0 !important;
+                accent-color: #0284c7;
+                cursor: pointer;
+            }
+
             .dsim-invoice { background: #fff; border: 1px dashed #64748b; border-radius: 6px; padding: 8px; margin-top: 2px; }
             .dsim-invoice-head { font-weight: 700; font-size: 11.5px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 5px; text-align: center; }
             .dsim-inv-line { display: flex; justify-content: space-between; font-size: 11px; padding: 2px 0; }
@@ -382,26 +454,93 @@
         document.head.appendChild(style);
     }
 
+
     function detectAppLang() {
         if (typeof window.currentLang !== 'undefined') return window.currentLang === 'fr' ? 'fr' : 'ar';
         return (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'ar';
     }
 
-    function detectLivePK() {
+        // دالة حساب المسافة بالمتر بين نقطتين GPS (Haversine)
+    function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371.0;
+        const toRad = function (d) { return d * Math.PI / 180; };
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+     // الإسقاط المتعامد لموقع GPS على مسارات routesData (بصيغة [lon, lat])
+    function projectGpsToHighway(lat, lon) {
+        const allRoutes = (typeof routesData !== 'undefined' && Array.isArray(routesData))
+            ? routesData
+            : (Array.isArray(window.routesData) ? window.routesData : []);
+
+        if (allRoutes.length === 0) return null;
+
+        let bestResult = null;
+        let minPerpKm = Infinity;
+
+        allRoutes.forEach(function (route) {
+            if (!Array.isArray(route.coords) || route.coords.length < 2) return;
+
+            let accPk = Number(route.startPK) || 0;
+            for (let i = 0; i < route.coords.length - 1; i++) {
+                const c1 = route.coords[i];     // [lon, lat]
+                const c2 = route.coords[i + 1]; // [lon, lat]
+                const lon1 = c1[0], lat1 = c1[1];
+                const lon2 = c2[0], lat2 = c2[1];
+
+                const segLenKm = haversineKm(lat1, lon1, lat2, lon2);
+                const dx = lon2 - lon1;
+                const dy = lat2 - lat1;
+                const lenSq = dx * dx + dy * dy;
+
+                let t = lenSq > 0 ? ((lon - lon1) * dx + (lat - lat1) * dy) / lenSq : 0;
+                t = Math.max(0, Math.min(1, t));
+
+                const projLat = lat1 + t * dy;
+                const projLon = lon1 + t * dx;
+                const perpKm = haversineKm(lat, lon, projLat, projLon);
+
+                if (perpKm < minPerpKm) {
+                    minPerpKm = perpKm;
+                    bestResult = {
+                        routeId: route.id || '',
+                        routeName: route.name || 'A3',
+                        pk: Number((accPk + t * segLenKm).toFixed(3)),
+                        perpKm: perpKm
+                    };
+                }
+                accPk += segLenKm;
+            }
+        });
+
+        return bestResult;
+    }
+
+     function detectLivePK() {
         const pkEl = document.getElementById('pk-display-text');
         if (pkEl && pkEl.innerText) {
             const m = pkEl.innerText.match(/(\d+)\s*\+\s*(\d+)/);
             if (m) {
                 const val = parseFloat(m[1]) + parseFloat(m[2]) / 1000;
-                return Math.min(425.0, Math.max(32.0, val));
+                return Number(val.toFixed(3));
             }
         }
         return 215.0;
     }
 
-    function findSectionByPK(pkVal) {
+
+     function findSectionByPK(pkVal, routeHint) {
+        if (routeHint === 'penetrante_2' || routeHint === 'A301') {
+            return DEPANNAGE_SECTIONS.find(function (s) { return s.id === 'penetrante_marrakech_a301'; }) || DEPANNAGE_SECTIONS[0];
+        }
         const clamped = Math.min(425.0, Math.max(32.0, pkVal));
         return DEPANNAGE_SECTIONS.find(function (s) {
+            if (s.id === 'penetrante_marrakech_a301') return false;
             const b = SECTION_PK_BOUNDS[s.id];
             return b && clamped >= b.min && clamped <= b.max;
         }) || DEPANNAGE_SECTIONS[0];
@@ -417,15 +556,53 @@
         }
     }
 
-     function calculateBill(sec, state) {
-        const activeExitPk = (state.exitMode === 'nearest') ? state.nearestExitPk : state.customExitPk;
-        const highwayDist = Math.abs(Number(activeExitPk) - Number(state.pk));
+        function calculateBill(sec, state) {
+        const JUNCTION_A3_PK = 198.0; // نقطة تفرع مدخل مراكش النخيل (A301) على محور A3
+        const activeExitPk = Number((state.exitMode === 'nearest') ? state.nearestExitPk : state.customExitPk);
+        const currentPk = Number(state.pk);
+
+        // التحقق هل نقطة الانطلاق في وصلة A301؟
+        const originIsA301 = (state.sectionId === 'penetrante_marrakech_a301');
+
+        // التحقق هل محطة الوصول المختارة هي محطة الأداء مراكش النخيل (PK 13.5 في A301)؟
+        const destIsPalmeraie = (activeExitPk === 13.5);
+        // التحقق هل محطة الوصول هي تقاطع A3 (PK 0 في A301)؟
+        const destIsJunctionZero = (activeExitPk === 0.0);
+
+        let highwayDist = 0;
+        let routeDisplayText = 'PK ' + currentPk + ' ➔ PK ' + activeExitPk;
+
+        if (originIsA301 && (destIsPalmeraie || destIsJunctionZero)) {
+            // 1. الانطلاق والوصول كلاهما داخل وصلة A301
+            highwayDist = Math.abs(activeExitPk - currentPk);
+            routeDisplayText = 'A301 (PK ' + currentPk + ' ➔ PK ' + activeExitPk + ')';
+        } 
+        else if (!originIsA301 && destIsPalmeraie) {
+            // 2. الانطلاق من محور A3 (مثلاً PK 127) والوصول إلى محطة الأداء مراكش النخيل (13.5 كم بعد PK 198)
+            const distOnA3 = Math.abs(JUNCTION_A3_PK - currentPk);
+            highwayDist = distOnA3 + 13.5;
+            routeDisplayText = 'PK ' + currentPk + ' ➔ [198] ➔ A301 (13.5)';
+        } 
+        else if (originIsA301 && !destIsPalmeraie && !destIsJunctionZero) {
+            // 3. الانطلاق من داخل وصلة A301 (مثلاً PK 5) والوصول إلى أي محطة على محور A3
+            const distOnA301 = currentPk; // المسافة للعودة إلى مفترق 198
+            const distOnA3 = Math.abs(activeExitPk - JUNCTION_A3_PK);
+            highwayDist = distOnA301 + distOnA3;
+            routeDisplayText = 'A301 (' + currentPk + ') ➔ [198] ➔ PK ' + activeExitPk;
+        } 
+        else {
+            // 4. الانطلاق والوصول كلاهما على المحور الرئيسي A3
+            highwayDist = Math.abs(activeExitPk - currentPk);
+        }
+
         const extraDist = Math.min(25, Math.max(0, Number(state.extraKm) || 0));
         const totalDist = Number((highwayDist + extraDist).toFixed(2));
 
+        // 1. إغاثة بعين المكان (153 DH لكل 30 دقيقة)
         const spUnits = Math.max(1, Number(state.surPlaceUnits) || 1);
         const surPlaceCost = state.srvSurPlace ? (sec.tariffs.surPlace.base * spUnits) : 0;
 
+        // 2. قطر العربة (ثابت + كيلومتراج)
         let remorqueBaseCost = 0;
         let kmCost = 0;
         if (state.srvRemorquage) {
@@ -435,6 +612,7 @@
             kmCost = totalDist * rule.perKm;
         }
 
+        // 3. عمليات خاصة في حالة حادثة
         let accidentCost = 0;
         const accHours = Math.max(1, Number(state.accidentHours) || 1);
         if (state.srvAccident) {
@@ -443,6 +621,7 @@
             accidentCost = rule.hourly ? (rule.fixed * accHours) : rule.fixed;
         }
 
+        // 4. الخدمات الإضافية
         let optionsCost = 0;
         if (state.taxi) optionsCost += sec.tariffs.taxi.fixed + (totalDist * sec.tariffs.taxi.perKm);
         if (state.depot) optionsCost += sec.tariffs.depot.halfDay;
@@ -453,6 +632,7 @@
 
         return {
             activeExitPk,
+            routeDisplayText,
             totalDist,
             surPlaceCost,
             remorqueBaseCost,
@@ -463,6 +643,7 @@
             grandTotal
         };
     }
+
 
 // 4. بناء الواجهة وربط الأحداث
        function mountDepannageAccordion() {
@@ -583,7 +764,8 @@
                         <div class="dsim-field">
                             <label>${t.currentPkLabel} [${bounds.min} - ${bounds.max}]</label>
                             <div class="dsim-pk-box">
-                                <input type="number" step="0.1" min="${bounds.min}" max="${bounds.max}" class="dsim-input" id="dsim-pk" value="${state.pk}">
+                                <input type="number" step="0.1" min="0" max="425" class="dsim-input" id="dsim-pk" value="${state.pk}">
+
                                 <button type="button" class="dsim-gps-btn" id="dsim-gps-btn">📍 ${t.syncGpsBtn}</button>
                             </div>
                         </div>
@@ -665,7 +847,8 @@
 
                     <div class="dsim-invoice">
                         <div class="dsim-invoice-head">🧾 ${t.invoiceTitle}</div>
-                        <div class="dsim-inv-line"><span>${t.rowRoute}</span><strong dir="ltr">PK ${state.pk} ➔ PK ${bill.activeExitPk}</strong></div>
+                        <div class="dsim-inv-line"><span>${t.rowRoute}</span><strong dir="ltr">${bill.routeDisplayText}</strong></div>
+
                         <div class="dsim-inv-line"><span>${t.rowDistance}</span><strong>${bill.totalDist} ${t.km}</strong></div>
                         ${state.srvSurPlace ? `<div class="dsim-inv-line"><span>${t.rowSurPlace}</span><span>${bill.surPlaceCost.toFixed(2)} ${t.currency}</span></div>` : ''}
                         ${state.srvRemorquage ? `<div class="dsim-inv-line"><span>${t.rowRemorquageBase}</span><span>${bill.remorqueBaseCost.toFixed(2)} ${t.currency}</span></div>` : ''}
@@ -687,22 +870,85 @@
                 renderContent();
             };
 
-            accContent.querySelector('#dsim-pk').onchange = function (e) {
+                         accContent.querySelector('#dsim-pk').onchange = function (e) {
                 let val = parseFloat(e.target.value);
-                if (isNaN(val)) val = 32.0;
-                val = Math.min(425.0, Math.max(32.0, val));
-                state.pk = val;
-                state.sectionId = findSectionByPK(val).id;
+                if (isNaN(val)) val = 0.0;
+
+                // 1. أي رقم بين 0 و 13.5 ينتمي تلقائياً لمدخل مراكش النخيل (A301)
+                if (val >= 0.0 && val <= 13.5) {
+                    state.pk = val;
+                    state.sectionId = 'penetrante_marrakech_a301';
+                } 
+                // 2. أي رقم من 32 إلى 425 ينتمي للمحور الرئيسي (A3)
+                else {
+                    val = Math.min(425.0, Math.max(32.0, val));
+                    state.pk = val;
+                    state.sectionId = findSectionByPK(val, 'A3').id;
+                }
+
                 updateNearestExitOnly();
                 renderContent();
             };
 
+
+
             accContent.querySelector('#dsim-gps-btn').onclick = function () {
-                state.pk = detectLivePK();
-                state.sectionId = findSectionByPK(state.pk).id;
-                updateNearestExitOnly();
-                renderContent();
+                const isAr = (lang === 'ar');
+                const btn = this;
+
+                if (!navigator.geolocation) {
+                    alert(isAr ? 'متصفحك لا يدعم تحديد الموقع GPS.' : 'Géolocalisation non supportée.');
+                    return;
+                }
+
+                const oldText = btn.innerHTML;
+                btn.innerHTML = '⏳...';
+                btn.disabled = true;
+
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        btn.innerHTML = oldText;
+                        btn.disabled = false;
+
+                        const proj = projectGpsToHighway(pos.coords.latitude, pos.coords.longitude);
+                        if (!proj) {
+                            // احتياطي: قراءة شريط التطبيق المباشر
+                            state.pk = detectLivePK();
+                            state.sectionId = findSectionByPK(state.pk, 'A3').id;
+                            updateNearestExitOnly();
+                            renderContent();
+                            return;
+                        }
+
+                        // التحقق من حد الـ 2 كيلومتر عن مسار الطريق السيار أو الوصلة A301
+                        if (proj.perpKm > 2.0) {
+                            alert(isAr
+                                ? '⚠️ موقعك يبعد بـ ' + proj.perpKm.toFixed(2) + ' كلم عن الطريق السيار والوصلات (الحد الأقصى المسموح به 2 كلم).'
+                                : '⚠️ Votre position est à ' + proj.perpKm.toFixed(2) + ' km de l\'autoroute (limite max : 2 km).'
+                            );
+                            return;
+                        }
+
+                        const isA301 = (proj.routeId === 'penetrante_2' || proj.routeName === 'A301');
+                        state.sectionId = findSectionByPK(proj.pk, isA301 ? 'A301' : 'A3').id;
+                        const b = SECTION_PK_BOUNDS[state.sectionId];
+                        state.pk = b ? Math.min(b.max, Math.max(b.min, proj.pk)) : proj.pk;
+                        updateNearestExitOnly();
+                        renderContent();
+                    },
+                    function () {
+                        btn.innerHTML = oldText;
+                        btn.disabled = false;
+                        alert(isAr
+                            ? 'تعذر التقاط إشارة GPS. تأكد من تفعيل خدمة الموقع.'
+                            : 'Signal GPS indisponible. Vérifiez la localisation.'
+                        );
+                    },
+                    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+                );
             };
+
+
 
             accContent.querySelector('#dsim-dir').onchange = function (e) { state.direction = e.target.value; updateNearestExitOnly(); renderContent(); };
             accContent.querySelectorAll('input[name="dsim_exit_mode"]').forEach(function (r) {
@@ -735,7 +981,7 @@
                 const align = isAr ? 'right' : 'left';
                 const now = new Date();
                 const dateStr = now.toLocaleDateString(isAr ? 'ar-MA' : 'fr-FR') + ' - ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const refNum = 'ADM-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+                const refNum = 'Dép:' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
 
                 const exitSelectEl = accContent.querySelector(state.exitMode === 'nearest' ? '#dsim-nearest-exit' : '#dsim-custom-exit');
                 const targetExitName = exitSelectEl ? exitSelectEl.options[exitSelectEl.selectedIndex].text : ('PK ' + bill.activeExitPk);
@@ -755,7 +1001,7 @@
                 const extrasSummary = activeExtras.join(' + ') || (isAr ? 'بدون' : 'Aucune');
 
                 let rowsHtml = `
-                    <tr><td><strong>${t.rowRoute}</strong></td><td style="text-align:center;" dir="ltr"><strong>PK ${state.pk} ➔ PK ${bill.activeExitPk}</strong></td><td style="text-align:center;">-</td></tr>
+                    <tr><td><strong>${t.rowRoute}</strong></td><td style="text-align:center;" dir="ltr"><strong>${bill.routeDisplayText}</strong></td><td style="text-align:center;">-</td></tr>
                     <tr><td><strong>${t.rowDistance}</strong></td><td style="text-align:center;" dir="ltr"><strong>${bill.totalDist} ${t.km}</strong></td><td style="text-align:center;">-</td></tr>
                 `;
                 if (state.srvSurPlace) {
@@ -804,11 +1050,11 @@
                     '@media print{body{background:#fff;padding:0}.page{border:none;width:100%}.actions{display:none}}',
                     '@media screen and (max-width:600px){.top-bar,.info-grid{grid-template-columns:1fr;flex-direction:column}.inv-meta{text-align:' + align + '}}',
                     '</style></head><body>',
-                    '<div class="actions"><button class="btn-print" onclick="window.print()">🖨️ ' + (isAr ? 'حفظ كملف PDF / طباعة' : 'Enregistrer en PDF / Imprimer') + '</button></div>',
+                    '<div class="actions"><button class="btn-print" onclick="window.print()">🖨️ ' + (isAr ? 'حفظ بصيغة PDF ' : 'Enregistrer en PDF') + '</button></div>',
                     '<div class="page">',
                     '<div class="top-bar">',
                     '<div class="company-box"><h2>🏢 ' + sec.company + '</h2>',
-                    '<p>' + (isAr ? 'شركة إغاثة معتمدة - الطرق السيارة بالمغرب (ADM)' : 'Dépanneur Agréé - Autoroutes du Maroc (ADM)') + '</p>',
+                    '<p>' + (isAr ? 'شركة الإغاثة المعتمدة في الطرق السيارة بالمغرب' : 'Dépanneur Agréé sur les Autoroutes du Maroc') + '</p>',
                     '<p>📞 ' + sec.phones.join(' / ') + '</p></div>',
                     '<div class="inv-meta"><div class="badge">' + (isAr ? 'فاتورة تقديرية' : 'FACTURE ESTIMATIVE') + '</div>',
                     '<div><strong>' + (isAr ? 'المرجع:' : 'Réf :') + '</strong> <span dir="ltr">' + refNum + '</span></div>',
