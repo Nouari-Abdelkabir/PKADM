@@ -289,6 +289,228 @@
         agadir_imintanout: { min: 310.0, max: 425.0 },
         penetrante_marrakech_a301: { min: 0.0, max: 13.5 }
     };
+        // التعريفة المرجعية الموحدة (حسب الملصق الرسمي لـ ADM)
+    const UNIFIED_ADM_TARIFFS = {
+        surPlace: { base: 153 },
+        remorquage: {
+            lt3_5: { fixed: 189, perKm: 8 },
+            t3_5_8: { fixed: 180, perKm: 9 },
+            t8_24: { fixed: 216, perKm: 9 },
+            t24_40: { fixed: 261, perKm: 10 },
+            gt40: { fixed: 261, perKm: 10 }
+        },
+        accident: {
+            lt3_5: { fixed: 495, hourly: false },
+            t3_5_8: { fixed: 801, hourly: false },
+            t8_18: { fixed: 945, hourly: true },
+            t18_24: { fixed: 1224, hourly: true },
+            t24_40: { fixed: 1507, hourly: true },
+            gt40: { fixed: 2637, hourly: true }
+        },
+        taxi: { fixed: 184, perKm: 3 },
+        depot: { halfDay: 18 }
+    };
+
+    // باقي المحاور بتعريفة موحدة (يمكنك إضافة المحطات داخل exits لكل محور بسهولة)
+    const GENERIC_AXES = [
+        
+        {
+            id: 'axe_a1_rabat_casa_safi',
+            axe: 'A1',
+            pkMin: 0,
+            pkMax: 310,
+            nameAr: 'محور A1 : الرباط - الدار البيضاء - الجديدة - آسفي',
+            nameFr: 'Axe A1 : Rabat - Casablanca - El Jadida - Safi',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A1 (حي الرياض)', nameFr: 'Début Axe A1 (Hay Riad)' },
+                { pk: 10, nameAr: 'محطة الأداء عين عتيق', nameFr: 'Gare de péage Ain Attig' },
+                { pk: 17, nameAr: 'محطة الأداء الصخيرات', nameFr: 'Gare de péage Skhirat' },
+                { pk: 29, nameAr: 'محطة الأداء بوزنيقة', nameFr: 'Gare de péage Bouznika' },
+                { pk: 48, nameAr: 'محطة الأداء شرق المحمدية', nameFr: 'Gare de péage Mohammédia Est' },
+                { pk: 52, nameAr: 'محطة الأداء وسط المحمدية', nameFr: 'Gare de péage Mohammédia Centre' },
+                { pk: 57, nameAr: 'محطة الأداء المحمدية غرب', nameFr: 'Gare de péage Mohammédia Ouest' },
+                { pk: 70, nameAr: 'محطة الأداء تيط مليل', nameFr: 'Gare de péage Tit Mellil' },
+                { pk: 72.8, nameAr: 'محطة الأداء شرق الدار البيضاء', nameFr: 'Gare de péage Casa Est' },
+                { pk: 77.7, nameAr: 'محطة الأداء الدار البيضاء الميناء', nameFr: 'Gare de péage Casa Port' },
+                { pk: 80.6, nameAr: 'محطة الأداء وسط الدار البيضاء', nameFr: 'Gare de péage Casa Centre' },
+                { pk: 93, nameAr: 'محطة الأداء النسيم', nameFr: 'Gare de péage Ennassim' },
+                { pk: 107, nameAr: 'محطة الأداء حد السوالم', nameFr: 'Gare de péage Had Soualem' },
+                { pk: 126.8, nameAr: 'محطة الأداء البئر الجديد', nameFr: 'Gare de péage Bir Jdid' },
+                { pk: 142.8, nameAr: 'محطة الأداء اثنين شتوكة', nameFr: 'Gare de péage Tnine Chtouka' },
+                { pk: 162.7, nameAr: 'محطة الأداء أزمور', nameFr: 'Gare de péage Azemmour' },
+                { pk: 168.8, nameAr: 'محطة الأداء الجديدة ', nameFr: 'Gare de péage El Jadida ' },
+                { pk: 178.4, nameAr: 'محطة الأداء جنوب الجديدة', nameFr: 'Gare de péage El Jadida Sud' },
+                { pk: 189.2, nameAr: 'محطة الأداء الجرف الأصفر', nameFr: 'Gare de péage Jorf Lasfar' },
+                { pk: 220.6, nameAr: 'محطة الأداء سيدي إسماعيل', nameFr: 'Gare de péage Sidi Smaïl' },
+                { pk: 265.6, nameAr: 'محطة الأداء الوليدية', nameFr: 'Gare de péage Oualidia' },
+                { pk: 297.6, nameAr: 'محطة الأداء شمال اسفي', nameFr: 'Gare de péage Safi Nord' },
+                { pk: 309.2, nameAr: 'محطة الأداء شرق اسفي', nameFr: 'Gare de péage Safi Est' },
+                { pk: 310, nameAr: 'نهاية المحور A1 شرق اسفي', nameFr: 'Fin Axe A1 Safi Est' }
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+
+       
+       {
+            id: 'axe_a2_rabat_fes_oujda',
+            axe: 'A2',
+            pkMin: 15,
+            pkMax: 492.3,
+            nameAr: 'محور A2 : الرباط - فاس - وجدة',
+            nameFr: 'Axe A2 : Rabat - Fès - Oujda',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 15, nameAr: 'بداية المحور A2 ', nameFr: 'Début Axe A2 ' },
+                { pk: 16.5, nameAr: 'محطة الأداء سيدي علال البحراوي', nameFr: 'Gare de péage Sidi Allal El Bahraoui' },
+                { pk: 42.7, nameAr: 'محطة الأداء تيفلت ', nameFr: 'Gare de péage Tiflet ' },
+                { pk: 68.2, nameAr: 'محطة الأداء الخميسات', nameFr: 'Gare de péage Khémisset' },
+                { pk: 120.8, nameAr: 'محطة الأداء غرب مكناس ', nameFr: 'Gare de péage Meknès Ouest' },
+                { pk: 129.8, nameAr: 'محطة الأداء شرق مكناس ', nameFr: 'Gare de péage Meknès Est' },
+                { pk: 156, nameAr: 'محطة الأداء عين تاوجطات', nameFr: 'Gare de péage Aïn Taoujdate' },
+                { pk: 174.3, nameAr: 'محطة الأداء عين الشفق', nameFr: 'Gare de péage Aïn chafak' },
+                { pk: 183.8, nameAr: 'محطة الأداءوسط فاس  ', nameFr: 'Gare de péage Fès Centre' },
+                { pk: 191.7, nameAr: 'محطة الأداء غرب فاس ', nameFr: 'Gare de péage Fès Ouest' },
+                { pk: 217.3, nameAr: 'محطة الأداء راس تبودة', nameFr: 'Gare de péage Ras Tabouda' },
+                { pk: 242.5, nameAr: 'محطة الأداء تاهلة', nameFr: 'Gare de péage Tahla' },
+                { pk: 265.9, nameAr: 'محطة الأداء واد أمليل', nameFr: 'Gare de péage Oued Amlil' },
+                { pk: 284.5, nameAr: 'محطة الأداء غرب تازة ', nameFr: 'Gare de péage Taza Ouest' },
+                { pk: 296.8, nameAr: 'محطة الأداء شرق تازة ', nameFr: 'Gare de péage Taza Est' },
+                { pk: 320.8, nameAr: 'محطة الأداء مسون', nameFr: 'Gare de péage M\'soun' },
+                { pk: 360.3, nameAr: 'محطة الأداء جرسيف', nameFr: 'Gare de péage Guercif' },
+                { pk: 394.5, nameAr: 'محطة الأداء غرب تاوريرت', nameFr: 'Gare de péage Taourirt Ouest' },
+                { pk: 402.4, nameAr: 'محطة الأداء شرق تاوريرت', nameFr: 'Gare de péage Taourirt Est' },
+                { pk: 448.2, nameAr: 'محطة الأداء العيون سيدي ملوك', nameFr: 'Gare de péage El Aïoun Sidi Mellouk' },
+                { pk: 492.1, nameAr: 'محطة الأداء وجدة', nameFr: 'Gare de péage Oujda' },
+                { pk: 492.3, nameAr: 'نهاية المحور A2', nameFr: 'Fin Axe A2' }            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+
+        {
+            id: 'casablanca_berrechid_a3_nord',
+            axe: 'A3',
+            pkMin: 0,
+            pkMax: 32.6,
+            nameAr: 'محور A3 : الدار البيضاء - النواصر - برشيد [PK 0 ➔ 32]',
+            nameFr: 'Axe A3 : Casablanca - Nouaceur - Berrechid [PK 0 ➔ 32]',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A3 (سيدي معروف)', nameFr: 'Début Axe A3 (Sidi Maârouf)' },
+                { pk: 13, nameAr: 'محطة الأداء النواصر مطار محمد الخامس', nameFr: 'Gare de péage Nouaceur Aéroport Mohammed V' },
+                { pk: 15, nameAr: 'محطة الأداء بوسكورة', nameFr: 'Gare de péage Bouskoura' },
+                { pk: 21, nameAr: 'محطة الأداء النواصر 21', nameFr: 'Gare de péage Nouaceur 21' },
+                { pk: 21.3, nameAr: 'محطة الأداء شمال برشيد', nameFr: 'Gare de péage Berchid Nord' },
+                { pk: 32.6, nameAr: 'محطة الأداء شرق برشيد', nameFr: 'Gare de péage Berchid Est' },
+                { pk: 32, nameAr: 'نهاية المحور A3', nameFr: 'Fin Axe A3' }
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+        {
+            id: 'axe_a31_titmellil_berrechid',
+            axe: 'A31',
+            pkMin: 0,
+            pkMax: 32,
+            nameAr: 'محور A31 : تيط مليل - مديونة - برشيد',
+            nameFr: 'Axe A31 : Tit Mellil - Médiouna - Berrechid',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A31', nameFr: 'Début Axe A31' },
+                { pk: 21, nameAr: 'محطة الأداء الدروةأولاد زيان', nameFr: 'Gare de péage Deroua oulad ziane' },
+                { pk: 32, nameAr: 'نهاية المحور A31', nameFr: 'Fin Axe A31' }
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+
+        {
+            id: 'axe_a4_berrechid_benimellal',
+            axe: 'A4',
+            pkMin: 0,
+            pkMax: 172.4,
+            nameAr: 'محور A4 : برشيد - خريبكة - بني ملال',
+            nameFr: 'Axe A4 : Berrechid - Khouribga - Béni Mellal',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A4 ', nameFr: 'Début Axe A4 ' },
+                { pk: 36.8, nameAr: 'محطة الأداء بن أحمد', nameFr: 'Gare de péage Ben Ahmed' },
+                { pk: 75.9, nameAr: 'محطة الأداء خريبكة ', nameFr: 'Gare de péage Khouribga' },
+                { pk: 106.8, nameAr: 'محطة الأداء شمال وادي زم', nameFr: 'Gare de péage Oued Zem Nord' },
+                { pk: 115.8, nameAr: 'محطة الأداء شرق وادي زم', nameFr: 'Gare de péage Oued Zem Est' },
+                { pk: 135.2, nameAr: 'محطة الأداء أبي الجعد', nameFr: 'Gare de péage Bejaâd' },
+                { pk: 151.7, nameAr: 'محطة الأداء قصبة تادلة', nameFr: 'Gare de péage Kasba Tadla' },
+                { pk: 171, nameAr: 'محطة الأداء بني ملال', nameFr: 'Gare de péage Béni Mellal' },
+                { pk: 172.4, nameAr: 'نهاية المحور A4 ', nameFr: 'Fin Axe A4 ' },
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+
+        {
+            id: 'axe_a5_rabat_tanger',
+            axe: 'A5',
+            pkMin: 0,
+            pkMax: 305.3,
+            nameAr: 'محور A5 : الرباط - القنيطرة - طنجة',
+            nameFr: 'Axe A5 : Rabat - Kénitra - Tanger',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A5 ', nameFr: 'Début Axe A5' },
+                { pk: 289.4, nameAr: 'محطة الأداء المنزه', nameFr: 'Gare de péage El Menzeh' },
+                { pk: 279.4, nameAr: 'محطة الأداء أم عزة', nameFr: 'Gare de péage Oumazza' },
+                { pk: 273, nameAr: 'محطة الأداء سلا الجديدة', nameFr: 'Gare de péage Sala Al Jadida' },
+                { pk: 256.4, nameAr: 'محطة الأداء سيدي بوقنادل', nameFr: 'Gare de péage Sidi Bouknadel' },
+                { pk: 237.4, nameAr: 'محطة الأداء جنوب القنيطرة', nameFr: 'Gare de péage Kénitra Sud' },
+                { pk: 222.5, nameAr: 'محطة الأداء شمال القنيطرة', nameFr: 'Gare de péage Kénitra Nord' },
+                { pk: 184, nameAr: 'محطة الأداء سيدي علال التازي', nameFr: 'Gare de péage Sidi Allal Tazi' },
+                { pk: 151.3, nameAr: 'محطة الأداء مولاي بوسلهام', nameFr: 'Gare de péage Moulay Bousselham' },
+                { pk: 118.7, nameAr: 'محطة الأداء العرائش', nameFr: 'Gare de péage Larache' },
+                { pk: 110, nameAr: 'محطة الأداء ليكسوس', nameFr: 'Gare de péage Lixus' },
+                { pk: 91.5, nameAr: 'محطة الأداء سيدي اليماني', nameFr: 'Gare de péage Sidi El Yamani' },
+                { pk: 78, nameAr: 'محطة الأداء أصيلة', nameFr: 'Gare de péage Asilah' },
+                { pk: 50.3, nameAr: 'محطة الأداء غرب طنجة', nameFr: 'Gare de Péage Tanger Ouest' },
+                { pk: 38.4, nameAr: 'محطة الأداء عين دالية', nameFr: 'Gare de Péage Ain Dalia' },
+                { pk: 26.7, nameAr: 'محطة الأداء شرق طنجة', nameFr: 'Gare de Péage Tanger Est' },
+                { pk: 16.9, nameAr: 'محطة الأداء ملوسة', nameFr: 'Gare de péage Melloussa' },
+                { pk: 15.6, nameAr: 'محطة الأداء ميناء طنجة المتوسط', nameFr: 'Gare de péage Port Tanger Med' },
+                { pk: 305.3, nameAr: 'نهاية المحور A5 ', nameFr: 'Fin Axe A5 ' },
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+        {
+            id: 'axe_a7_tetouan_fnideq',
+            axe: 'A7',
+            pkMin: 0,
+            pkMax: 28.4,
+            nameAr: 'محور A7 : تطوان - المضيق - الفنيدق',
+            nameFr: 'Axe A7 : Tétouan - M\'diq - Fnideq',
+            company: 'شركة الإغاثة المعتمدة في المحور (التعريفة الرسمية)',
+            companyFr: 'Dépanneur Agrée sur Autoroute (Tarif officiel)',
+            phones: ['5050'],
+            exits: [
+                { pk: 0, nameAr: 'بداية المحور A7', nameFr: 'Début Axe A7 ' },
+                { pk: 9.9, nameAr: 'محطة الأداء الفنيدق', nameFr: 'Gare de péage Fnideq' },
+                { pk: 10.3, nameAr: 'محطة الأداء سمير ', nameFr: 'Gare de péage Smir ' },
+                { pk: 16, nameAr: 'محطة الأداء المضيق', nameFr: 'Gare de péage M\'diq' },
+                { pk: 28.4, nameAr: 'نهاية المحور A7 ', nameFr: 'Fin Axe A7 ' }
+            ],
+            tariffs: UNIFIED_ADM_TARIFFS
+        },
+      
+    ];
+
+    // دمج مقاطع A3 المفصلة مع باقي المحاور الموحدة في قائمة واحدة
+    const ALL_SIMULATOR_SECTIONS = DEPANNAGE_SECTIONS.concat(GENERIC_AXES);
+
 
     // تجميع جميع محطات الأداء الفريدة على محور A3 تلقائياً من مصفوفتك
     const ALL_A3_EXITS = (function () {
@@ -305,18 +527,18 @@
         const I18N = {
         ar: {
             accordionBtn: '🚚 محاكاة لفاتورة الإغاثة',
-            sectionLabel: 'المقطع الطرقي (محور A3):',
+            sectionLabel: 'اختر المقطع الطرقي :',
             currentPkLabel: 'نقطتك الحالية (PK):',
             syncGpsBtn: 'موقعي',
             directionLabel: 'اتجاه السير:',
             dirCA: 'CA (تصاعدي)',
             dirAC: 'AC (تنازلي)',
             exitModeNearest: '📍أقرب محطة أداء',
-            exitModeCustom: ' 📍اختيار أي محطة أداء على محور A3',
+            exitModeCustom: ' 📍اختيار أي محطة أداء على المحور',
             extraKmLabel: 'مسافة بعد المخرج (< 25 Km):',
             serviceTypeLabel: 'العمليات المطلوبة (اختيار متعدد):',
             srvRemorquage: 'قطر العربة ',
-            srvSurPlace: 'إغاثة بعين المكان (153 DH / 30 د)',
+            srvSurPlace: 'إغاثة بعين المكان (153درهم / 30 د)',
             srvAccident: 'عمليات خاصة في حالة حادثة ',
             vehicleClassLabel: 'الوزن الإجمالي (PTC):',
             clsLt3_5: 'أقل من 3.5 طن (< 3.5 T)',
@@ -348,14 +570,14 @@
         },
         fr: {
             accordionBtn: '🚚 Simulateur Tarif Dépannage',
-            sectionLabel: 'Tronçon autoroutier (Axe A3) :',
+            sectionLabel: 'Choisir le tronçon autoroutier :',
             currentPkLabel: 'Position actuelle (PK) :',
             syncGpsBtn: 'Position',
             directionLabel: 'Sens :',
             dirCA: 'CA (PK croissant)',
             dirAC: 'AC (PK décroissant)',
             exitModeNearest: '📍Péage le plus proche',
-            exitModeCustom: '📍Choisir une gare de péage sur l\'axe A3',
+            exitModeCustom: '📍Choisir une gare de péage sur l\'axe',
             extraKmLabel: 'Distance hors autoroute (< 25 km) :',
             serviceTypeLabel: 'Opérations (Choix multiple) :',
             srvRemorquage: 'Remorquage jusqu\'à sortie',
@@ -502,10 +724,9 @@
             const rId = (route.id || '').toLowerCase();
             const rName = (route.name || '').toUpperCase();
             const isPrimaryRoute = (
-                rId.indexOf('main_a3') !== -1 ||
-                rId === 'penetrante_2' ||
-                rName === 'A3' ||
-                rName === 'A301'
+                rId.indexOf('main_') !== -1 ||
+                rId.indexOf('penetrante') !== -1 ||
+                /^A\d+/.test(rName)
             );
 
             let accPk = Number(route.startPK) || 0;
@@ -570,17 +791,36 @@
 
 
 
-     function findSectionByPK(pkVal, routeHint) {
-        if (routeHint === 'penetrante_2' || routeHint === 'A301') {
-            return DEPANNAGE_SECTIONS.find(function (s) { return s.id === 'penetrante_marrakech_a301'; }) || DEPANNAGE_SECTIONS[0];
+        function findSectionByPK(pkVal, routeHint) {
+        const hint = (routeHint || '').toUpperCase();
+
+        // 1. وصلة مراكش النخيل A301
+        if (hint === 'PENETRANTE_2' || hint === 'A301') {
+            return ALL_SIMULATOR_SECTIONS.find(function (s) { return s.id === 'penetrante_marrakech_a301'; }) || ALL_SIMULATOR_SECTIONS[0];
         }
-        const clamped = Math.min(425.0, Math.max(32.0, pkVal));
+
+        // 2. إذا كان المحور المكتشف من GPS هو أحد المحاور الإضافية (A1, A2, A4, A5, A7)
+        if (hint && hint !== 'A3') {
+            const matchedGeneric = GENERIC_AXES.find(function (g) {
+                return g.axe !== 'A3' && hint.indexOf(g.axe) !== -1;
+            });
+            if (matchedGeneric) return matchedGeneric;
+        }
+
+        // 3. المقطع الشمالي لمحور A3 (الدار البيضاء - برشيد : PK 0 إلى أقل من 32)
+        if (pkVal >= 0 && pkVal < 32 && hint !== 'A301' && hint !== 'PENETRANTE_2') {
+            return GENERIC_AXES.find(function (g) { return g.id === 'casablanca_berrechid_a3_nord'; }) || ALL_SIMULATOR_SECTIONS[0];
+        }
+
+        // 4. باقي مقاطع المحور الرئيسي A3 (من 32 إلى 425)
+        const clamped = Math.min(425, Math.max(32, pkVal));
         return DEPANNAGE_SECTIONS.find(function (s) {
             if (s.id === 'penetrante_marrakech_a301') return false;
             const b = SECTION_PK_BOUNDS[s.id];
             return b && clamped >= b.min && clamped <= b.max;
         }) || DEPANNAGE_SECTIONS[0];
     }
+
 
     // تحديد أقرب محطة أعلى (CA) أو أسفل (AC) من قائمة مخارج المقطع
     function findNearestExitInSection(sec, pkVal, dir) {
@@ -712,9 +952,18 @@
         };
 
         function getSection() {
-            return DEPANNAGE_SECTIONS.find(function (s) { return s.id === state.sectionId; }) || DEPANNAGE_SECTIONS[0];
+            return ALL_SIMULATOR_SECTIONS.find(function (s) { return s.id === state.sectionId; }) || ALL_SIMULATOR_SECTIONS[0];
         }
 
+        function getSectionBounds(secId) {
+            if (SECTION_PK_BOUNDS[secId]) return SECTION_PK_BOUNDS[secId];
+            const g = GENERIC_AXES.find(function (x) { return x.id === secId; });
+            return g ? { min: g.pkMin, max: g.pkMax } : { min: 0, max: 500 };
+        }
+
+
+
+    
         function updateNearestExitOnly() {
             const nearest = findNearestExitInSection(getSection(), state.pk, state.direction);
             if (nearest) state.nearestExitPk = nearest.pk;
@@ -750,7 +999,7 @@
             const lang = detectAppLang();
             const t = I18N[lang];
             const sec = getSection();
-            const bounds = SECTION_PK_BOUNDS[sec.id] || { min: 32.0, max: 425.0 };
+            const bounds = getSectionBounds(sec.id);
             const bill = calculateBill(sec, state);
 
             const isOpen = !accContent.classList.contains('collapsed');
@@ -766,7 +1015,10 @@
                 return '<option value="' + e.pk + '"' + (Number(state.nearestExitPk) === Number(e.pk) ? ' selected' : '') + '>' + label + '</option>';
             }).join('');
 
-            const allA3OptionsHtml = ALL_A3_EXITS.map(function (e) {
+            const isGenericAxe = GENERIC_AXES.some(function (g) { return g.id === sec.id; });
+            const customExitsSource = isGenericAxe ? sec.exits : ALL_A3_EXITS;
+
+            const allA3OptionsHtml = customExitsSource.map(function (e) {
                 const label = (lang === 'ar' ? e.nameAr.trim() : e.nameFr.trim()) + ' (PK ' + e.pk + ')';
                 return '<option value="' + e.pk + '"' + (Number(state.customExitPk) === Number(e.pk) ? ' selected' : '') + '>' + label + '</option>';
             }).join('');
@@ -783,7 +1035,7 @@
                     <div class="dsim-field">
                         <label>${t.sectionLabel}</label>
                         <select class="dsim-select" id="dsim-section">
-                            ${DEPANNAGE_SECTIONS.map(function (s) {
+                            ${ALL_SIMULATOR_SECTIONS.map(function (s) {
                                 const b = SECTION_PK_BOUNDS[s.id];
                                 const rangeTag = b ? ' [' + b.min + ' - ' + b.max + ']' : '';
                                 return '<option value="' + s.id + '"' + (s.id === state.sectionId ? ' selected' : '') + '>' + (lang === 'ar' ? s.nameAr : s.nameFr) + rangeTag + '</option>';
@@ -792,7 +1044,8 @@
                     </div>
 
                     <div class="dsim-company-card">
-                        <strong>🏢 ${sec.company}</strong>
+                        <strong>🏢 ${lang === 'fr' && sec.companyFr ? sec.companyFr : sec.company}</strong>
+
                         <div class="dsim-phones">${phonesHtml}</div>
                     </div>
 
@@ -800,7 +1053,8 @@
                         <div class="dsim-field">
                             <label>${t.currentPkLabel} [${bounds.min} - ${bounds.max}]</label>
                             <div class="dsim-pk-box">
-                                <input type="number" step="1" min="0" max="425" class="dsim-input" id="dsim-pk" value="${state.pk}">
+                                <input type="number" step="1" min="${bounds.min}" max="${bounds.max}" class="dsim-input" id="dsim-pk" value="${state.pk}">
+
 
                                 <button type="button" class="dsim-gps-btn" id="dsim-gps-btn">📍 ${t.syncGpsBtn}</button>
                             </div>
@@ -898,33 +1152,47 @@
                     </div>
                 </div>
             `;
+                        // 1. عند اختيار المقطع أو المحور من القائمة
             accContent.querySelector('#dsim-section').onchange = function (e) {
                 state.sectionId = e.target.value;
-                const b = SECTION_PK_BOUNDS[state.sectionId];
-                if (b && (state.pk < b.min || state.pk > b.max)) state.pk = b.min;
+                const b = getSectionBounds(state.sectionId);
+                if (b && (state.pk < b.min || state.pk > b.max)) {
+                    state.pk = b.min;
+                }
                 updateNearestExitOnly();
+                state.customExitPk = state.nearestExitPk;
                 renderContent();
             };
 
-             accContent.querySelector('#dsim-pk').onchange = function (e) {
+            // 2. عند كتابة النقطة الكيلومترية (PK) يدوياً
+            accContent.querySelector('#dsim-pk').onchange = function (e) {
+                const sec = getSection();
+                const isGenericAxe = GENERIC_AXES.some(function (g) { return g.id === sec.id; });
                 let val = Math.ceil(parseFloat(e.target.value));
                 if (isNaN(val)) val = 0;
 
-                // 1. أي رقم بين 0 و 14 ينتمي تلقائياً لمدخل مراكش النخيل (A301)
-                if (val >= 0 && val <= 14) {
-                    state.pk = Math.min(13.5, val);
-                    state.sectionId = 'penetrante_marrakech_a301';
-                } 
-                // 2. أي رقم من 32 إلى 425 ينتمي للمحور الرئيسي (A3)
+                // إذا كنت قد اخترت محوراً مستقلاً (A4, A1, A2, A5): تبقى فيه وتُقيّد بحدوده
+                if (isGenericAxe) {
+                    const b = getSectionBounds(sec.id);
+                    state.pk = Math.min(b.max, Math.max(b.min, val));
+                }
+                // إذا كنت ضمن منظومة A3 / A301:
                 else {
-                    val = Math.min(425, Math.max(32, val));
-                    state.pk = val;
-                    state.sectionId = findSectionByPK(val, 'A3').id;
+                    if (val >= 0 && val <= 14) {
+                        state.pk = Math.min(13.5, val);
+                        state.sectionId = 'penetrante_marrakech_a301';
+                    } else {
+                        val = Math.min(425, Math.max(32, val));
+                        state.pk = val;
+                        state.sectionId = findSectionByPK(val, 'A3').id;
+                    }
                 }
 
                 updateNearestExitOnly();
                 renderContent();
             };
+
+
 
 
 
@@ -962,28 +1230,18 @@
                         }
 
                         // 2. إذا كان داخل وصلة مراكش النخيل A301
-                        if (match.routeId === 'penetrante_2' || match.routeName === 'A301') {
-                            state.sectionId = 'penetrante_marrakech_a301';
-                            state.pk = Math.min(13.5, Math.max(0.0, match.pk));
-                            updateNearestExitOnly();
-                            renderContent();
-                            return;
-                        }
+                        // التعرف التلقائي على أي محور (A3, A301, A4, A1, A2, A5...)
+                        const detectedSec = findSectionByPK(match.pk, match.routeName || match.routeId);
+                        const b = getSectionBounds(detectedSec.id);
 
-                        // 3. إذا كان على المحور الرئيسي A3 ضمن نطاق الشركات المبرمجة (32 - 425)
-                        if (match.pk >= 32.0 && match.pk <= 425.0) {
-                            state.sectionId = findSectionByPK(match.pk, 'A3').id;
-                            state.pk = match.pk;
-                            updateNearestExitOnly();
-                            renderContent();
-                            return;
-                        }
+                        state.sectionId = detectedSec.id;
+                        state.pk = Math.min(b.max, Math.max(b.min, match.pk));
+
+                        updateNearestExitOnly();
+                        renderContent();
 
                         // 4. إذا كان داخل دائرة 2 كم من A3 ولكن في الجزء الشمالي (PK 0 - 32: الدار البيضاء - برشيد) غير المضاف بعد
-                        alert(isAr
-                            ? '📍 تم تحديد موقعك على محور ' + match.routeName + ' عند النقطة PK ' + match.pk.toFixed(3) + ' (على بُعد ' + match.distanceKm.toFixed(2) + ' كلم).\n⚠️ هذا المقطع (0 - 32) لم تُضف شركة الجر الخاصة به بعد.'
-                            : '📍 Position détectée sur ' + match.routeName + ' au PK ' + match.pk.toFixed(3) + ' (à ' + match.distanceKm.toFixed(2) + ' km).\n⚠️ Ce tronçon (0 - 32) n\'est pas encore configuré.'
-                        );
+                        
                     },
                     function () {
                         btn.innerHTML = oldText;
@@ -1102,7 +1360,8 @@
                     '<div class="actions"><button class="btn-print" onclick="window.print()">🖨️ ' + (isAr ? 'حفظ بصيغة PDF ' : 'Enregistrer en PDF') + '</button></div>',
                     '<div class="page">',
                     '<div class="top-bar">',
-                    '<div class="company-box"><h2>🏢 ' + sec.company + '</h2>',
+                    '<div class="company-box"><h2>🏢 ' + (!isAr && sec.companyFr ? sec.companyFr : sec.company) + '</h2>',
+
                     '<p>' + (isAr ? 'شركة الإغاثة المعتمدة في الطرق السيارة بالمغرب' : 'Dépanneur Agréé sur les Autoroutes du Maroc') + '</p>',
                     '<p>📞 ' + sec.phones.join(' / ') + '</p></div>',
                     '<div class="inv-meta"><div class="badge">' + (isAr ? 'فاتورة تقديرية' : 'FACTURE ESTIMATIVE') + '</div>',
