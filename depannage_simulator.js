@@ -328,9 +328,9 @@
             clsGt40: 'أكثر من 40 طن (> 40 T)',
             surPlaceUnitsLabel: 'وحدات الإغاثة (كل 30 دقيقة):',
             accidentHoursLabel: 'مدة عملية الحادثة (ساعات):',
-            optTaxi: 'نقل بسيارة أجرة (184 + 3/كلم)',
-            optDepot: 'إيداع مؤقت (18 / نصف يوم)',
-            nightToggle: 'زيادة ليلية (+25% من 22h إلى 06h)',
+            optTaxi: '🚕نقل بسيارة أجرة (184 + 3/كلم)',
+            optDepot: '🅿️إيداع مؤقت (18 / نصف يوم)',
+            nightToggle: '🕙زيادة ليلية (+25% من 22h إلى 06h)',
             invoiceTitle: 'الفاتورة المرجعية التقديرية',
             rowRoute: 'المسار المحتسب:',
             rowDistance: 'المسافة المحتسبة:',
@@ -347,7 +347,7 @@
             copyBtn: 'معاينة الفاتورة'
         },
         fr: {
-            accordionBtn: '🚚 Simulateur Tarif Dépannage (A3)',
+            accordionBtn: '🚚 Simulateur Tarif Dépannage',
             sectionLabel: 'Tronçon autoroutier (Axe A3) :',
             currentPkLabel: 'Position actuelle (PK) :',
             syncGpsBtn: 'Position',
@@ -371,9 +371,9 @@
             clsGt40: 'PTC > 40 T',
             surPlaceUnitsLabel: 'Tranches dépannage (30 min) :',
             accidentHoursLabel: 'Durée opération accident (Heures) :',
-            optTaxi: 'Taxi usagers (184 + 3 DH/Km)',
-            optDepot: 'Dépôt provisoire (18 DH / 1/2 j)',
-            nightToggle: 'Majoration nuit (+25% 22h-06h)',
+            optTaxi: '🚕Taxi usagers (184 + 3 DH/Km)',
+            optDepot: '🅿️Dépôt provisoire (18 DH / 1/2 j)',
+            nightToggle: '🕙Majoration nuit (+25% 22h-06h)',
             invoiceTitle: 'Facture Référentielle Estimée',
             rowRoute: 'Trajet retenu :',
             rowDistance: 'Distance retenue :',
@@ -398,7 +398,7 @@
         const style = document.createElement('style');
         style.id = 'depannage-sim-styles';
         style.textContent = `
-            #user-settings-drawer.dsim-expanded { width: 320px !important; max-width: 90vw !important; max-height: 78vh !important; }
+            #user-settings-drawer.dsim-expanded { width: 320px !important; max-width: 95vw !important; max-height: 78vh !important; }
             #sec-depannage-sim { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; margin-bottom: 6px; color: #1e293b; }
             .dsim-grid { display: flex; flex-direction: column; gap: 7px; }
             .dsim-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
@@ -530,7 +530,7 @@
                 const candidate = {
                     routeId: route.id || '',
                     routeName: route.name || 'A3',
-                    pk: Number((accPk + t * segLenKm).toFixed(3)),
+                    pk: Math.ceil(accPk + t * segLenKm),
                     distanceKm: distKm,
                     isInside2KmCircle: (distKm <= 2.0)
                 };
@@ -800,7 +800,7 @@
                         <div class="dsim-field">
                             <label>${t.currentPkLabel} [${bounds.min} - ${bounds.max}]</label>
                             <div class="dsim-pk-box">
-                                <input type="number" step="0.1" min="0" max="425" class="dsim-input" id="dsim-pk" value="${state.pk}">
+                                <input type="number" step="1" min="0" max="425" class="dsim-input" id="dsim-pk" value="${state.pk}">
 
                                 <button type="button" class="dsim-gps-btn" id="dsim-gps-btn">📍 ${t.syncGpsBtn}</button>
                             </div>
@@ -906,18 +906,18 @@
                 renderContent();
             };
 
-                         accContent.querySelector('#dsim-pk').onchange = function (e) {
-                let val = parseFloat(e.target.value);
-                if (isNaN(val)) val = 0.0;
+             accContent.querySelector('#dsim-pk').onchange = function (e) {
+                let val = Math.ceil(parseFloat(e.target.value));
+                if (isNaN(val)) val = 0;
 
-                // 1. أي رقم بين 0 و 13.5 ينتمي تلقائياً لمدخل مراكش النخيل (A301)
-                if (val >= 0.0 && val <= 13.5) {
-                    state.pk = val;
+                // 1. أي رقم بين 0 و 14 ينتمي تلقائياً لمدخل مراكش النخيل (A301)
+                if (val >= 0 && val <= 14) {
+                    state.pk = Math.min(13.5, val);
                     state.sectionId = 'penetrante_marrakech_a301';
                 } 
                 // 2. أي رقم من 32 إلى 425 ينتمي للمحور الرئيسي (A3)
                 else {
-                    val = Math.min(425.0, Math.max(32.0, val));
+                    val = Math.min(425, Math.max(32, val));
                     state.pk = val;
                     state.sectionId = findSectionByPK(val, 'A3').id;
                 }
