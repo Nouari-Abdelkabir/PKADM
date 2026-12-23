@@ -484,16 +484,14 @@
         return [];
     }
 
-    // فحص تقاطع دائرة نصف قطرها 2 كم حول موقعك مع جميع مسارات allRoutes
-        // فحص تقاطع دائرة 2 كم مع إعطاء الأولوية المطلقة للمحاور الرئيسية (A3 و A301)
+        // فحص تقاطع دائرة 2 كم حول موقعك مع مسارات allRoutes
     function findNearestPointIn2KmCircle(lat, lon) {
         const routesList = getAvailableRoutes();
         if (routesList.length === 0) return null;
 
-        let bestPrimary = null; // أولوية أولى: المحاور الرئيسية (A3 / A301)
+        let bestPrimary = null;
         let minPrimaryDist = Infinity;
-
-        let bestAny = null;     // احتياطي: أي مسار فرعي أو ممر دخول
+        let bestAny = null;
         let minAnyDist = Infinity;
 
         const cosLat = Math.cos(lat * Math.PI / 180);
@@ -503,7 +501,6 @@
 
             const rId = (route.id || '').toLowerCase();
             const rName = (route.name || '').toUpperCase();
-            // تحديد هل المسار محور رئيسي (A3 أو A301) أم ممر فرعي (voie d'accès / bretelle)
             const isPrimaryRoute = (
                 rId.indexOf('main_a3') !== -1 ||
                 rId === 'penetrante_2' ||
@@ -513,8 +510,8 @@
 
             let accPk = Number(route.startPK) || 0;
             for (let i = 0; i < route.coords.length - 1; i++) {
-                const c1 = route.coords[i];     // [lon, lat]
-                const c2 = route.coords[i + 1]; // [lon, lat]
+                const c1 = route.coords[i];
+                const c2 = route.coords[i + 1];
                 const lon1 = Number(c1[0]), lat1 = Number(c1[1]);
                 const lon2 = Number(c2[0]), lat2 = Number(c2[1]);
 
@@ -532,7 +529,7 @@
 
                 const candidate = {
                     routeId: route.id || '',
-                    routeName: route.name || '',
+                    routeName: route.name || 'A3',
                     pk: Number((accPk + t * segLenKm).toFixed(3)),
                     distanceKm: distKm,
                     isInside2KmCircle: (distKm <= 2.0)
@@ -542,7 +539,6 @@
                     minAnyDist = distKm;
                     bestAny = candidate;
                 }
-
                 if (isPrimaryRoute && distKm < minPrimaryDist) {
                     minPrimaryDist = distKm;
                     bestPrimary = candidate;
@@ -552,13 +548,10 @@
             }
         });
 
-        // إذا كان المحور الرئيسي (A3 أو A301) يقع داخل دائرة الـ 2 كم، نختاره فوراً حتى لو كان هناك ممر بدال أقرب منه
-        if (bestPrimary && bestPrimary.isInside2KmCircle) {
-            return bestPrimary;
-        }
-
+        if (bestPrimary && bestPrimary.isInside2KmCircle) return bestPrimary;
         return bestAny;
     }
+
 
 
 
@@ -935,7 +928,7 @@
 
 
 
-                          accContent.querySelector('#dsim-gps-btn').onclick = function () {
+                   accContent.querySelector('#dsim-gps-btn').onclick = function () {
                 const isAr = (lang === 'ar');
                 const btn = this;
 
@@ -953,64 +946,54 @@
                         btn.innerHTML = oldText;
                         btn.disabled = false;
 
-                        const lat = pos.coords.latitude;
-                        const lon = pos.coords.longitude;
-                        const match = findNearestPointIn2KmCircle(lat, lon);
-
+                        const match = findNearestPointIn2KmCircle(pos.coords.latitude, pos.coords.longitude);
                         if (!match) {
-                            alert(isAr
-                                ? '⚠️ مصفوفة المسارات (allRoutes) غير محملة في الصفحة.'
-                                : '⚠️ Tableau des tracés (allRoutes) introuvable.'
-                            );
+                            alert(isAr ? '⚠️ مصفوفة المسارات (allRoutes) غير محملة.' : '⚠️ Tracés (allRoutes) introuvables.');
                             return;
                         }
 
-                        // التحقق من شرط دائرة الـ 2 كيلومتر (2.0 كم)
+                        // 1. إذا كان خارج دائرة الـ 2 كم
                         if (!match.isInside2KmCircle) {
                             alert(isAr
-                                ? '⭕ دائرة الـ 2 كلم حول موقعك خارج مسارات الطريق السيار.\n• أقرب مسار (' + match.routeName + ') يبعد بـ: ' + match.distanceKm.toFixed(2) + ' كلم\n• أقرب نقطة هي: PK ' + match.pk.toFixed(3)
-                                : '⭕ Le cercle de 2 km autour de vous est hors du tracé.\n• Tracé le plus proche (' + match.routeName + ') à : ' + match.distanceKm.toFixed(2) + ' km\n• Point PK le plus proche : ' + match.pk.toFixed(3)
+                                ? '⭕ أنت خارج دائرة الـ 2 كلم من المسار.\n• أقرب مسار: ' + match.routeName + ' (PK ' + match.pk.toFixed(3) + ')\n• المسافة العمودية: ' + match.distanceKm.toFixed(2) + ' كلم'
+                                : '⭕ Hors du cercle de 2 km.\n• Tracé le plus proche : ' + match.routeName + ' (PK ' + match.pk.toFixed(3) + ')\n• Distance : ' + match.distanceKm.toFixed(2) + ' km'
                             );
                             return;
                         }
 
-                        // 1. إذا كان داخل مدخل مراكش النخيل (penetrante_2 / A301)
+                        // 2. إذا كان داخل وصلة مراكش النخيل A301
                         if (match.routeId === 'penetrante_2' || match.routeName === 'A301') {
                             state.sectionId = 'penetrante_marrakech_a301';
                             state.pk = Math.min(13.5, Math.max(0.0, match.pk));
-                        }
-                        // 2. إذا كان في ممر الدخول (Voie accès Palmeraie - Route1) المتصل بنهاية A301 (PK 13.5)
-                        else if (match.routeId === 'Route1' || match.routeName.indexOf('Palmeraie') !== -1) {
-                            state.sectionId = 'penetrante_marrakech_a301';
-                            state.pk = 13.5;
-                        }
-                        // 3. إذا كان على المحور الرئيسي A3 أو أي بريتيل (echangeur_31) يحمل ترقيم A3 (من 32 إلى 425)
-                        else {
-                            if (match.pk < 32.0 || match.pk > 425.0) {
-                                alert(isAr
-                                    ? '⚠️ أقرب نقطة داخل الدائرة هي PK ' + match.pk.toFixed(3) + ' (' + match.routeName + ') وهي خارج مقاطع A3 المبرمجة (32 - 425).'
-                                    : '⚠️ Point PK (' + match.pk.toFixed(3) + ') hors des tronçons A3 configurés (32 - 425).'
-                                );
-                                return;
-                            }
-                            state.sectionId = findSectionByPK(match.pk, 'A3').id;
-                            state.pk = match.pk;
+                            updateNearestExitOnly();
+                            renderContent();
+                            return;
                         }
 
-                        updateNearestExitOnly();
-                        renderContent();
+                        // 3. إذا كان على المحور الرئيسي A3 ضمن نطاق الشركات المبرمجة (32 - 425)
+                        if (match.pk >= 32.0 && match.pk <= 425.0) {
+                            state.sectionId = findSectionByPK(match.pk, 'A3').id;
+                            state.pk = match.pk;
+                            updateNearestExitOnly();
+                            renderContent();
+                            return;
+                        }
+
+                        // 4. إذا كان داخل دائرة 2 كم من A3 ولكن في الجزء الشمالي (PK 0 - 32: الدار البيضاء - برشيد) غير المضاف بعد
+                        alert(isAr
+                            ? '📍 تم تحديد موقعك على محور ' + match.routeName + ' عند النقطة PK ' + match.pk.toFixed(3) + ' (على بُعد ' + match.distanceKm.toFixed(2) + ' كلم).\n⚠️ هذا المقطع (0 - 32) لم تُضف شركة الجر الخاصة به بعد.'
+                            : '📍 Position détectée sur ' + match.routeName + ' au PK ' + match.pk.toFixed(3) + ' (à ' + match.distanceKm.toFixed(2) + ' km).\n⚠️ Ce tronçon (0 - 32) n\'est pas encore configuré.'
+                        );
                     },
                     function () {
                         btn.innerHTML = oldText;
                         btn.disabled = false;
-                        alert(isAr
-                            ? 'تعذر التقاط إشارة GPS. تأكد من تفعيل الموقع في جهازك.'
-                            : 'Signal GPS indisponible. Vérifiez la localisation.'
-                        );
+                        alert(isAr ? 'تعذر التقاط إشارة GPS.' : 'Signal GPS indisponible.');
                     },
                     { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
                 );
             };
+
 
 
 
