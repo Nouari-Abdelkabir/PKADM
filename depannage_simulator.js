@@ -304,7 +304,7 @@
     // 2. قاموس الترجمة (العربية / الفرنسية)
         const I18N = {
         ar: {
-            accordionBtn: '🚛 محاكي فاتورة الإغاثة (A3)',
+            accordionBtn: '🚚 محاكاة لفاتورة الإغاثة',
             sectionLabel: 'المقطع الطرقي (محور A3):',
             currentPkLabel: 'نقطتك الحالية (PK):',
             syncGpsBtn: 'موقعي',
@@ -347,7 +347,7 @@
             copyBtn: 'معاينة الفاتورة'
         },
         fr: {
-            accordionBtn: '🚛 Simulateur Dépannage (A3)',
+            accordionBtn: '🚚 Simulateur Tarif Dépannage (A3)',
             sectionLabel: 'Tronçon autoroutier (Axe A3) :',
             currentPkLabel: 'Position actuelle (PK) :',
             syncGpsBtn: 'Position',
@@ -485,16 +485,31 @@
     }
 
     // فحص تقاطع دائرة نصف قطرها 2 كم حول موقعك مع جميع مسارات allRoutes
+        // فحص تقاطع دائرة 2 كم مع إعطاء الأولوية المطلقة للمحاور الرئيسية (A3 و A301)
     function findNearestPointIn2KmCircle(lat, lon) {
         const routesList = getAvailableRoutes();
         if (routesList.length === 0) return null;
 
-        let closestMatch = null;
-        let minDistanceKm = Infinity;
+        let bestPrimary = null; // أولوية أولى: المحاور الرئيسية (A3 / A301)
+        let minPrimaryDist = Infinity;
+
+        let bestAny = null;     // احتياطي: أي مسار فرعي أو ممر دخول
+        let minAnyDist = Infinity;
+
         const cosLat = Math.cos(lat * Math.PI / 180);
 
         routesList.forEach(function (route) {
             if (!Array.isArray(route.coords) || route.coords.length < 2) return;
+
+            const rId = (route.id || '').toLowerCase();
+            const rName = (route.name || '').toUpperCase();
+            // تحديد هل المسار محور رئيسي (A3 أو A301) أم ممر فرعي (voie d'accès / bretelle)
+            const isPrimaryRoute = (
+                rId.indexOf('main_a3') !== -1 ||
+                rId === 'penetrante_2' ||
+                rName === 'A3' ||
+                rName === 'A301'
+            );
 
             let accPk = Number(route.startPK) || 0;
             for (let i = 0; i < route.coords.length - 1; i++) {
@@ -513,24 +528,38 @@
 
                 const nearLat = lat1 + t * (lat2 - lat1);
                 const nearLon = lon1 + t * (lon2 - lon1);
-                const distFromCenterKm = haversineKm(lat, lon, nearLat, nearLon);
+                const distKm = haversineKm(lat, lon, nearLat, nearLon);
 
-                if (distFromCenterKm < minDistanceKm) {
-                    minDistanceKm = distFromCenterKm;
-                    closestMatch = {
-                        routeId: route.id || '',
-                        routeName: route.name || '',
-                        pk: Number((accPk + t * segLenKm).toFixed(3)),
-                        distanceKm: distFromCenterKm,
-                        isInside2KmCircle: (distFromCenterKm <= 2.0)
-                    };
+                const candidate = {
+                    routeId: route.id || '',
+                    routeName: route.name || '',
+                    pk: Number((accPk + t * segLenKm).toFixed(3)),
+                    distanceKm: distKm,
+                    isInside2KmCircle: (distKm <= 2.0)
+                };
+
+                if (distKm < minAnyDist) {
+                    minAnyDist = distKm;
+                    bestAny = candidate;
                 }
+
+                if (isPrimaryRoute && distKm < minPrimaryDist) {
+                    minPrimaryDist = distKm;
+                    bestPrimary = candidate;
+                }
+
                 accPk += segLenKm;
             }
         });
 
-        return closestMatch;
+        // إذا كان المحور الرئيسي (A3 أو A301) يقع داخل دائرة الـ 2 كم، نختاره فوراً حتى لو كان هناك ممر بدال أقرب منه
+        if (bestPrimary && bestPrimary.isInside2KmCircle) {
+            return bestPrimary;
+        }
+
+        return bestAny;
     }
+
 
 
 
@@ -811,7 +840,7 @@
                         <div class="dsim-checks">
                             <label class="dsim-check-item">
                                 <input type="checkbox" id="dsim-srv-remorquage" ${state.srvRemorquage ? 'checked' : ''}>
-                                <span>🚛 ${t.srvRemorquage}</span>
+                                <span>🚚 ${t.srvRemorquage}</span>
                             </label>
                             <label class="dsim-check-item">
                                 <input type="checkbox" id="dsim-srv-accident" ${state.srvAccident ? 'checked' : ''}>
