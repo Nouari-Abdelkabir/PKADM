@@ -461,7 +461,7 @@
     }
 
         // دالة حساب المسافة بالمتر بين نقطتين GPS (Haversine)
-    function haversineKm(lat1, lon1, lat2, lon2) {
+        function haversineKm(lat1, lon1, lat2, lon2) {
         const R = 6371.0;
         const toRad = function (d) { return d * Math.PI / 180; };
         const dLat = toRad(lat2 - lat1);
@@ -472,16 +472,34 @@
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-     // الإسقاط المتعامد لموقع GPS على مسارات routesData (بصيغة [lon, lat])
-    function projectGpsToHighway(lat, lon) {
-        const allRoutes = (typeof routesData !== 'undefined' && Array.isArray(routesData))
-            ? routesData
-            : (Array.isArray(window.routesData) ? window.routesData : []);
+    // استخراج مسارات الطريق السيار من أي مصدر متاح في التطبيق أو الخريطة
+    function getAvailableRoutes() {
+        if (typeof routesData !== 'undefined' && Array.isArray(routesData) && routesData.length > 0) {
+            return routesData;
+        }
+        if (Array.isArray(window.routesData) && window.routesData.length > 0) {
+            return window.routesData;
+        }
+        // استخراج الخطوط من خريطة Leaflet إن وُجدت في window.map
+        const extracted = [];
+        if (window.map && typeof window.map.eachLayer === 'function') {
+            window.map.eachLayer(function (layer) {
+                if (layer && typeof layer.getLatLngs === 'function' && layer.options && layer.options.routeData) {
+                    extracted.push(layer.options.routeData);
+                }
+            });
+        }
+        return extracted;
+    }
 
+    // الإسقاط المتعامد الدقيق لموقع GPS على مسارات الطريق السيار
+    function projectGpsToHighway(lat, lon) {
+        const allRoutes = getAvailableRoutes();
         if (allRoutes.length === 0) return null;
 
         let bestResult = null;
         let minPerpKm = Infinity;
+        const cosLat = Math.cos(lat * Math.PI / 180);
 
         allRoutes.forEach(function (route) {
             if (!Array.isArray(route.coords) || route.coords.length < 2) return;
@@ -490,19 +508,21 @@
             for (let i = 0; i < route.coords.length - 1; i++) {
                 const c1 = route.coords[i];     // [lon, lat]
                 const c2 = route.coords[i + 1]; // [lon, lat]
-                const lon1 = c1[0], lat1 = c1[1];
-                const lon2 = c2[0], lat2 = c2[1];
+                const lon1 = Number(c1[0]), lat1 = Number(c1[1]);
+                const lon2 = Number(c2[0]), lat2 = Number(c2[1]);
 
                 const segLenKm = haversineKm(lat1, lon1, lat2, lon2);
-                const dx = lon2 - lon1;
-                const dy = lat2 - lat1;
+
+                // تصحيح مقياس خط الطول بـ cos(lat) للحصول على إسقاط متعامد هندسي دقيق
+                const dx = (lon2 - lon1) * cosLat;
+                const dy = (lat2 - lat1);
                 const lenSq = dx * dx + dy * dy;
 
-                let t = lenSq > 0 ? ((lon - lon1) * dx + (lat - lat1) * dy) / lenSq : 0;
+                let t = lenSq > 0 ? (((lon - lon1) * cosLat) * dx + (lat - lat1) * dy) / lenSq : 0;
                 t = Math.max(0, Math.min(1, t));
 
-                const projLat = lat1 + t * dy;
-                const projLon = lon1 + t * dx;
+                const projLat = lat1 + t * (lat2 - lat1);
+                const projLon = lon1 + t * (lon2 - lon1);
                 const perpKm = haversineKm(lat, lon, projLat, projLon);
 
                 if (perpKm < minPerpKm) {
@@ -521,7 +541,7 @@
         return bestResult;
     }
 
-     function detectLivePK() {
+    function detectLivePK() {
         const pkEl = document.getElementById('pk-display-text');
         if (pkEl && pkEl.innerText) {
             const m = pkEl.innerText.match(/(\d+)\s*\+\s*(\d+)/);
@@ -530,8 +550,9 @@
                 return Number(val.toFixed(3));
             }
         }
-        return 215.0;
+        return null; // إرجاع null بدلاً من 215 أو 32 إذا لم تكن هناك قراءة صالحة
     }
+
 
 
      function findSectionByPK(pkVal, routeHint) {
@@ -892,7 +913,7 @@
 
 
 
-            accContent.querySelector('#dsim-gps-btn').onclick = function () {
+                        accContent.querySelector('#dsim-gps-btn').onclick = function () {
                 const isAr = (lang === 'ar');
                 const btn = this;
 
@@ -910,43 +931,69 @@
                         btn.innerHTML = oldText;
                         btn.disabled = false;
 
-                        const proj = projectGpsToHighway(pos.coords.latitude, pos.coords.longitude);
-                        if (!proj) {
-                            // احتياطي: قراءة شريط التطبيق المباشر
-                            state.pk = detectLivePK();
-                            state.sectionId = findSectionByPK(state.pk, 'A3').id;
+                        const lat = pos.coords.latitude;
+                        const lon = pos.coords.longitude;
+                        const proj = projectGpsToHighway(lat, lon);
+
+                        if (proj) {
+                            const isA301 = (proj.routeId === 'penetrante_2' || proj.routeName === 'A301');
+                            const nearestLabel = (isA301 ? 'A301 - PK ' : 'A3 - PK ') + proj.pk.toFixed(3);
+
+                            // التحقق الصارم من شرط الـ 2 كيلومتر (2.0 كم)
+                            if (proj.perpKm > 2.0) {
+                                alert(isAr
+                                    ? '⚠️ أنت خارج نطاق الطريق السيار!\n• المسافة العمودية عن المسار: ' + proj.perpKm.toFixed(2) + ' كلم (تتجاوز الحد الأقصى 2 كلم).\n• أقرب نقطة عمودية على المسار هي: ' + nearestLabel
+                                    : '⚠️ Vous êtes hors de l\'autoroute !\n• Distance perpendiculaire : ' + proj.perpKm.toFixed(2) + ' km (limite max : 2 km).\n• Point PK projeté le plus proche : ' + nearestLabel
+                                );
+                                return; // لا يغيّر المقطع ولا يحولك إلى بني ملال
+                            }
+
+                            // إذا كان ضمن 2 كم: يضبط المقطع والنقطة الكيلومترية المتعامدة بدقة
+                            if (isA301) {
+                                state.sectionId = 'penetrante_marrakech_a301';
+                                state.pk = Math.min(13.5, Math.max(0.0, proj.pk));
+                            } else {
+                                if (proj.pk < 32.0 || proj.pk > 425.0) {
+                                    alert(isAr
+                                        ? '⚠️ أقرب نقطة متعامدة هي PK ' + proj.pk.toFixed(3) + ' وهي خارج مقاطع A3 المبرمجة حالياً (32 - 425).'
+                                        : '⚠️ Point PK projeté (' + proj.pk.toFixed(3) + ') hors des tronçons A3 configurés (32 - 425).'
+                                    );
+                                    return;
+                                }
+                                state.sectionId = findSectionByPK(proj.pk, 'A3').id;
+                                state.pk = proj.pk;
+                            }
+
                             updateNearestExitOnly();
                             renderContent();
-                            return;
+                        } else {
+                            // إذا لم تُقرأ مصفوفة routesData، نحاول قراءة شريط التطبيق فقط إذا كان صالحاً
+                            const livePk = detectLivePK();
+                            if (livePk !== null && livePk >= 32.0 && livePk <= 425.0) {
+                                state.pk = livePk;
+                                state.sectionId = findSectionByPK(state.pk, 'A3').id;
+                                updateNearestExitOnly();
+                                renderContent();
+                            } else {
+                                alert(isAr
+                                    ? '⚠️ تعذر ربط موقعك بمسار الطريق السيار (تأكد من تحميل ملف routes.js قبل depannage_simulator.js أو أنك ضمن 2 كلم من المسار).'
+                                    : '⚠️ Impossible de projeter votre position sur l\'autoroute (vérifiez le chargement de routes.js ou la distance max de 2 km).'
+                                );
+                            }
                         }
-
-                        // التحقق من حد الـ 2 كيلومتر عن مسار الطريق السيار أو الوصلة A301
-                        if (proj.perpKm > 2.0) {
-                            alert(isAr
-                                ? '⚠️ موقعك يبعد بـ ' + proj.perpKm.toFixed(2) + ' كلم عن الطريق السيار والوصلات (الحد الأقصى المسموح به 2 كلم).'
-                                : '⚠️ Votre position est à ' + proj.perpKm.toFixed(2) + ' km de l\'autoroute (limite max : 2 km).'
-                            );
-                            return;
-                        }
-
-                        const isA301 = (proj.routeId === 'penetrante_2' || proj.routeName === 'A301');
-                        state.sectionId = findSectionByPK(proj.pk, isA301 ? 'A301' : 'A3').id;
-                        const b = SECTION_PK_BOUNDS[state.sectionId];
-                        state.pk = b ? Math.min(b.max, Math.max(b.min, proj.pk)) : proj.pk;
-                        updateNearestExitOnly();
-                        renderContent();
                     },
                     function () {
                         btn.innerHTML = oldText;
                         btn.disabled = false;
                         alert(isAr
-                            ? 'تعذر التقاط إشارة GPS. تأكد من تفعيل خدمة الموقع.'
+                            ? 'تعذر التقاط إشارة GPS. تأكد من تفعيل الموقع في جهازك.'
                             : 'Signal GPS indisponible. Vérifiez la localisation.'
                         );
                     },
                     { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
                 );
             };
+
 
 
 
