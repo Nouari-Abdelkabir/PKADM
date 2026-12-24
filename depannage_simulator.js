@@ -792,27 +792,32 @@
 
 
         function findSectionByPK(pkVal, routeHint) {
-        const hint = (routeHint || '').toUpperCase();
+        const hint = (routeHint || '').toUpperCase().trim();
 
         // 1. وصلة مراكش النخيل A301
         if (hint === 'PENETRANTE_2' || hint === 'A301') {
             return ALL_SIMULATOR_SECTIONS.find(function (s) { return s.id === 'penetrante_marrakech_a301'; }) || ALL_SIMULATOR_SECTIONS[0];
         }
 
-        // 2. إذا كان المحور المكتشف من GPS هو أحد المحاور الإضافية (A1, A2, A4, A5, A7)
-        if (hint && hint !== 'A3') {
+        // 2. محور تيط مليل - برشيد A31 (يجب فحصه قبل A3 لكي لا يختلط معه)
+        if (hint === 'A31' || hint.indexOf('A31') !== -1) {
+            return GENERIC_AXES.find(function (g) { return g.id === 'axe_a31_titmellil_berrechid'; }) || ALL_SIMULATOR_SECTIONS[0];
+        }
+
+        // 3. باقي المحاور الإضافية (A1, A2, A4, A5, A7) بشرط ألا يكون المسار A3
+        if (hint && hint !== 'A3' && hint.indexOf('MAIN_A3') === -1) {
             const matchedGeneric = GENERIC_AXES.find(function (g) {
-                return g.axe !== 'A3' && hint.indexOf(g.axe) !== -1;
+                return g.axe !== 'A3' && g.axe !== 'A31' && hint.indexOf(g.axe) !== -1;
             });
             if (matchedGeneric) return matchedGeneric;
         }
 
-        // 3. المقطع الشمالي لمحور A3 (الدار البيضاء - برشيد : PK 0 إلى أقل من 32)
-        if (pkVal >= 0 && pkVal < 32 && hint !== 'A301' && hint !== 'PENETRANTE_2') {
+        // 4. المقطع الشمالي لمحور A3 (الدار البيضاء - برشيد : PK 0 إلى أقل من 32)
+        if (pkVal >= 0 && pkVal < 32) {
             return GENERIC_AXES.find(function (g) { return g.id === 'casablanca_berrechid_a3_nord'; }) || ALL_SIMULATOR_SECTIONS[0];
         }
 
-        // 4. باقي مقاطع المحور الرئيسي A3 (من 32 إلى 425)
+        // 5. مقاطع المحور الرئيسي A3 المفصلة (من 32 إلى 425)
         const clamped = Math.min(425, Math.max(32, pkVal));
         return DEPANNAGE_SECTIONS.find(function (s) {
             if (s.id === 'penetrante_marrakech_a301') return false;
@@ -820,6 +825,7 @@
             return b && clamped >= b.min && clamped <= b.max;
         }) || DEPANNAGE_SECTIONS[0];
     }
+
 
 
     // تحديد أقرب محطة أعلى (CA) أو أسفل (AC) من قائمة مخارج المقطع
