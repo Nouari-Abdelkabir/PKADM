@@ -11,18 +11,10 @@
         
         {
             id: 'settat_centre_bifurcation_beni_mellal',
-            nameAr: 'وسط سطات - مفرق بني ملال',
-            nameFr: 'Settat Centre - Bifurcation Béni Mellal',
+            nameAr: 'مفرق بني ملال - وسط سطات',
+            nameFr: 'Bifurcation Béni Mellal - Settat Centre',
             company: 'DEP TRANS ALMAHATA',
-            phones: [
-                '05 23 40 35 35',
-                '05 23 40 50 51',
-                '05 23 40 11 12',
-                '06 61 84 93 92',
-                '06 61 62 08 22',
-                '06 61 23 49 79',
-                '06 61 23 21 39'
-            ],
+            phones: ['05 23 40 35 35','05 23 40 50 51','05 23 40 11 12',],
             exits: [
 
                 { pk: 21.0, nameAr: ' 21 محطة الأداء النواصر  ', nameFr: 'Gare de péage Nouaceur 21  ' },
@@ -31,7 +23,7 @@
                 { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
                 { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
                 { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+                { pk: 160.0, nameAr: 'محطة أداء ابن جرير', nameFr: 'Gare de péage Benguerir' },
             ],
             tariffs: {
                 surPlace: { base: 153 },
@@ -56,23 +48,16 @@
         },
         {
             id: 'skhour_rhamna_settat_centre',
-            nameAr: 'صخور الرحامنة - وسط سطات',
-            nameFr: 'Skhour Rhamna - Settat Centre',
+            nameAr: 'وسط سطات - صخور الرحامنة',
+            nameFr: 'Settat Centre - Skhour Rhamna',
             company: 'DEP TRANS ALMAHATA',
-            phones: [
-                '05 23 40 35 35',
-                '05 23 40 50 51',
-                '06 61 84 93 92',
-                '06 61 62 08 22',
-                '06 61 23 49 79',
-                '06 61 23 21 39'
-            ],
+            phones: ['05 23 40 35 35','05 23 40 50 51'],
             exits: [
                 { pk: 52.7, nameAr: 'محطة الأداء شمال سطات', nameFr: 'Gare de péage Settat Nord' },
                 { pk: 65.0, nameAr: 'محطة أداء وسط سطات', nameFr: 'Gare de péage Settat Centre' },
                 { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
                 { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة أداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+                { pk: 160.0, nameAr: 'محطة أداء ابن جرير', nameFr: 'Gare de péage Benguerir' },
                 { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
                 
@@ -100,14 +85,14 @@
         },
         {
             id: 'benguerir_skhour_rhamna',
-            nameAr: 'بنجرير - صخور الرحامنة',
-            nameFr: 'Benguerir - Skhour Rhamna',
+            nameAr: 'صخور الرحامنة - ابن جرير',
+            nameFr: 'Skhour Rhamna - Benguerir',
             company: 'ZIRAOUI INTER ASSISTANCE',
-            phones: ['05 23 72 44 48', '06 67 65 43 48', '06 72 86 82 28', '06 61 73 96 75'],
+            phones: ['05 23 72 44 48'],
             exits: [
                 { pk: 103.0, nameAr: 'محطة الأداء مشرع بن عبو', nameFr: 'Gare de péage Machraa Ben Abbou' },
                 { pk: 127.0, nameAr: 'محطة الأداء صخور الرحامنة', nameFr: 'Gare de péage Skhour Rhamna' },
-                { pk: 160.0, nameAr: 'محطة الأداء بنجرير', nameFr: 'Gare de péage Benguerir' },
+                { pk: 160.0, nameAr: 'محطة الأداء ابن جرير', nameFr: 'Gare de péage Benguerir' },
                 { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
 
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
@@ -135,18 +120,17 @@
         },
         {
             id: 'loudaya_benguerir',
-            nameAr: 'لوداية - بنجرير ',
-            nameFr: 'Loudaya - Benguerir',
+            nameAr: 'ابن جرير - الأوداية',
+            nameFr: 'Benguerir - Loudaya',
             company: 'INT ASSISTANCE',
             phones: ['05 22 09 30 88', '05 22 09 30 89', '05 28 23 79 02'],
             exits: [
-                { pk: 249.0, nameAr: 'محطة الأداء لوداية  ', nameFr: 'Gare de péage Loudaya' },
+                { pk: 249.0, nameAr: 'محطة الأداء الأوداية  ', nameFr: 'Gare de péage Loudaya' },
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
                 { pk: 232.0, nameAr: 'محطة الأداء تاركة', nameFr: 'Gare de péage Targa' },
                 { pk: 282.2, nameAr: 'محطة أداء شيشاوة', nameFr: 'Gare de péage chichaoua ' },
                 { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
-
-                { pk: 160.0, nameAr: 'محطة الأداء بنجرير', nameFr: 'Gare de péage Benguerir' }
+                { pk: 160.0, nameAr: 'محطة الأداء ابن جرير', nameFr: 'Gare de péage Benguerir' }
             ],
             tariffs: {
                 surPlace: { base: 153 },
@@ -173,14 +157,15 @@
         {
             id: 'penetrante_marrakech_a301',
             axe: 'A301',
-            nameAr: 'مدخل مراكش النخيل (A301) [PK 0 ➔ 13.5]',
-            nameFr: 'Pénétrante Marrakech Palmeraie (A301) [PK 0 ➔ 13.5]',
+            nameAr: 'مدخل مراكش النخيل (A301)',
+            nameFr: 'Pénétrante Marrakech Palmeraie',
             company: 'INT ASSISTANCE',
             phones: ['05 22 09 30 88', '05 22 09 30 89', '05 28 23 79 02'],
             exits: [
                 { pk: 0.0, nameAr: 'مفترق الطريق السيار أكادير  ', nameFr: 'Bifurcation Agadir' },
                 { pk: 13.5, isA301: true, nameAr: 'محطة الأداء مراكش النخيل', nameFr: 'Gare de péage Palmeraie' },
-                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
+                { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
+                { pk: 160.0, nameAr: 'محطة الأداء ابن جرير', nameFr: 'Gare de péage Benguerir' }
             ],
             tariffs: {
                 surPlace: { base: 153 },
@@ -205,12 +190,12 @@
         },
         {
             id: 'imintanout_loudaya',
-            nameAr: 'إمنتانوت - لوداية',
-            nameFr: 'Imintanout - Loudaya',
+            nameAr: 'الأوداية - إمنتانوت',
+            nameFr: 'Loudaya - Imintanout',
             company: 'GROUPEMENT INT ASSISTANCE-ROUTIER MULTI SERVICES',
             phones: ['05 22 09 30 87'],
             exits: [
-                { pk: 249.0, nameAr: 'محطة الأداء لوداية  ', nameFr: 'Gare de péage Loudaya' },
+                { pk: 249.0, nameAr: 'محطة الأداء الأوداية  ', nameFr: 'Gare de péage Loudaya' },
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
                 { pk: 232.0, nameAr: 'محطة الأداء تاركة', nameFr: 'Gare de péage Targa' },
                 { pk: 282.2, nameAr: 'محطة الأداء شيشاوة', nameFr: 'Gare de péage chichaoua ' },
@@ -241,12 +226,12 @@
         },
         {
             id: 'agadir_imintanout',
-            nameAr: 'أكادير - إمنتانوت',
-            nameFr: 'Agadir - Imintanout',
+            nameAr: 'إمنتانوت - أكادير',
+            nameFr: 'Imintanout - Agadir',
             company: 'Groupement CHAOUIA INTERASSISTANCE - GRAND SUD',
             phones: ['05 22 35 05 71', '05 22 35 05 73'],
             exits: [
-                { pk: 249.0, nameAr: 'محطة الأداء لوداية  ', nameFr: 'Gare de péage Loudaya' },
+                { pk: 249.0, nameAr: 'محطة الأداء الأوداية  ', nameFr: 'Gare de péage Loudaya' },
                 { pk: 215.0, nameAr: 'محطة الأداء تامنصورت', nameFr: 'Gare de péage Tamansourt' },
                 { pk: 232.0, nameAr: 'محطة الأداء تاركة', nameFr: 'Gare de péage Targa' },
                 { pk: 282.2, nameAr: 'محطة الأداء شيشاوة', nameFr: 'Gare de péage chichaoua ' },
@@ -550,8 +535,8 @@
             clsGt40: 'أكثر من 40 طن (> 40 T)',
             surPlaceUnitsLabel: 'وحدات الإغاثة (كل 30 دقيقة):',
             accidentHoursLabel: 'مدة عملية الحادثة (ساعات):',
-            optTaxi: '🚕نقل بسيارة أجرة (184 + 3/كلم)',
-            optDepot: '🅿️إيداع مؤقت (18 / نصف يوم)',
+            optTaxi: '🚕نقل بسيارة أجرة (184 درهم+ 3 درهم/كلم)',
+            optDepot: '🅿️إيداع مؤقت (18 درهم/ نصف يوم)',
             nightToggle: '🕙زيادة ليلية (+25% من 22h إلى 06h)',
             invoiceTitle: 'الفاتورة المرجعية التقديرية',
             rowRoute: 'المسار المحتسب:',
@@ -566,7 +551,8 @@
             currency: 'درهم',
             km: 'كلم',
             legalNote: '* تطبق التعريفة ضمن 25 كلم من المخرج دون رسوم الأداء. للمزيد من المعلومات اتصلوا بمركز النداء: 5050',
-            copyBtn: 'معاينة الفاتورة'
+            copyBtn: 'معاينة الفاتورة',
+            depotUnitsLabel: 'عدد وحدات الإيداع (نصف يوم):',
         },
         fr: {
             accordionBtn: '🚚 Simulateur Tarif Dépannage',
@@ -593,7 +579,7 @@
             clsGt40: 'PTC > 40 T',
             surPlaceUnitsLabel: 'Tranches dépannage (30 min) :',
             accidentHoursLabel: 'Durée opération accident (Heures) :',
-            optTaxi: '🚕Taxi usagers (184 + 3 DH/Km)',
+            optTaxi: '🚕Taxi usagers (184 DH + 3 DH/Km)',
             optDepot: '🅿️Dépôt provisoire (18 DH / 1/2 j)',
             nightToggle: '🕙Majoration nuit (+25% 22h-06h)',
             invoiceTitle: 'Facture Référentielle Estimée',
@@ -609,7 +595,8 @@
             currency: 'DH',
             km: 'km',
             legalNote: '* Rayon de 25 km à partir de la sortie, hors péage. Veuillez Appler Centre d\'appel : 5050',
-            copyBtn: 'Visualiser la Facture'
+            copyBtn: 'Visualiser la Facture',
+            depotUnitsLabel: 'Nombre de demi-journées :'
         }
     };
 
@@ -933,7 +920,9 @@
         // 4. الخدمات الإضافية
         let optionsCost = 0;
         if (state.taxi) optionsCost += sec.tariffs.taxi.fixed + (totalDist * sec.tariffs.taxi.perKm);
-        if (state.depot) optionsCost += sec.tariffs.depot.halfDay;
+        const dUnits = Math.max(1, parseInt(state.depotUnits, 10) || 1);
+        if (state.depot) optionsCost += (sec.tariffs.depot.halfDay * dUnits);
+
 
         const subtotal = surPlaceCost + remorqueBaseCost + kmCost + accidentCost + optionsCost;
         const nightSurcharge = state.night ? subtotal * 0.25 : 0;
@@ -983,6 +972,7 @@
             accidentHours: 1,
             taxi: false,
             depot: false,
+            depotUnits: 1, // <-- أضف هذا السطر
             night: (new Date().getHours() >= 22 || new Date().getHours() < 6)
         };
 
@@ -1174,6 +1164,10 @@
                     <div class="dsim-checks">
                         <label class="dsim-check-item"><input type="checkbox" id="dsim-taxi" ${state.taxi ? 'checked' : ''}> <span>${t.optTaxi}</span></label>
                         <label class="dsim-check-item"><input type="checkbox" id="dsim-depot" ${state.depot ? 'checked' : ''}> <span>${t.optDepot}</span></label>
+                        <div class="dsim-field" style="display:${state.depot ? 'block' : 'none'}; padding-inline-start: 20px; margin-top: 2px;">
+                            <label>${t.depotUnitsLabel}</label>
+                            <input type="number" min="1" max="60" step="1" class="dsim-input" id="dsim-depot-units" value="${state.depotUnits}">
+                        </div>
                         <label class="dsim-check-item"><input type="checkbox" id="dsim-night" ${state.night ? 'checked' : ''}> <span>${t.nightToggle}</span></label>
                     </div>
 
@@ -1322,15 +1316,22 @@
 
             accContent.querySelector('#dsim-taxi').onchange = function (e) { state.taxi = e.target.checked; renderContent(); };
             accContent.querySelector('#dsim-depot').onchange = function (e) { state.depot = e.target.checked; renderContent(); };
+            const depUnitsEl = accContent.querySelector('#dsim-depot-units');
+            if (depUnitsEl) depUnitsEl.onchange = function (e) { state.depotUnits = Math.max(1, parseInt(e.target.value, 10) || 1); renderContent(); };
+
             accContent.querySelector('#dsim-night').onchange = function (e) { state.night = e.target.checked; renderContent(); };
 
             accContent.querySelector('#dsim-copy-btn').onclick = function () {
                 const isAr = (lang === 'ar');
                 const dir = isAr ? 'rtl' : 'ltr';
                 const align = isAr ? 'right' : 'left';
+                const oppAlign = isAr ? 'left' : 'right';
+                const dirs = getDirectionsForSection(sec);
+                const activeDirLabel = (state.direction === 'CA' ? dirs.fwd : dirs.rev);
+
                 const now = new Date();
                 const dateStr = now.toLocaleDateString(isAr ? 'ar-MA' : 'fr-FR') + ' - ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const refNum = 'Dép:' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
+                const refNum = 'DEP-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + Math.floor(1000 + Math.random() * 9000);
 
                 const exitSelectEl = accContent.querySelector(state.exitMode === 'nearest' ? '#dsim-nearest-exit' : '#dsim-custom-exit');
                 const targetExitName = exitSelectEl ? exitSelectEl.options[exitSelectEl.selectedIndex].text : ('PK ' + bill.activeExitPk);
@@ -1349,9 +1350,13 @@
                 if (state.night) activeExtras.push(t.nightToggle);
                 const extrasSummary = activeExtras.join(' + ') || (isAr ? 'بدون' : 'Aucune');
 
+                // صفوف الجدول (بعد نقل المسار المحتسب إلى بطاقة المعلومات العلوية)
                 let rowsHtml = `
-                    <tr><td><strong>${t.rowRoute}</strong></td><td style="text-align:center;" dir="ltr"><strong>${bill.routeDisplayText}</strong></td><td style="text-align:center;">-</td></tr>
-                    <tr><td><strong>${t.rowDistance}</strong></td><td style="text-align:center;" dir="ltr"><strong>${bill.totalDist} ${t.km}</strong></td><td style="text-align:center;">-</td></tr>
+                    <tr>
+                        <td><strong>${t.rowDistance}</strong></td>
+                        <td style="text-align:center;" dir="ltr"><strong>${bill.totalDist} ${t.km}</strong></td>
+                        <td style="text-align:center;">-</td>
+                    </tr>
                 `;
                 if (state.srvSurPlace) {
                     rowsHtml += `<tr><td>${t.rowSurPlace}</td><td style="text-align:center;">${state.surPlaceUnits} × 30 min</td><td style="text-align:center;">${bill.surPlaceCost.toFixed(2)} ${t.currency}</td></tr>`;
@@ -1367,45 +1372,67 @@
                 rowsHtml += `<tr><td>${t.rowOptions}</td><td style="text-align:center;">${(state.taxi || state.depot) ? '✓' : '-'}</td><td style="text-align:center;">${bill.optionsCost.toFixed(2)} ${t.currency}</td></tr>`;
                 if (state.taxi) {
                     const taxiVal = sec.tariffs.taxi.fixed + (bill.totalDist * sec.tariffs.taxi.perKm);
-                    rowsHtml += `<tr><td style="padding-inline-start:20px; color:#0369a1;">↳ ${t.optTaxi}</td><td style="text-align:center;">${bill.totalDist} ${t.km}</td><td style="text-align:center;">${taxiVal.toFixed(2)} ${t.currency}</td></tr>`;
+                    rowsHtml += `<tr><td style="padding-inline-start:18px; color:#0369a1;">↳ ${t.optTaxi}</td><td style="text-align:center;">${bill.totalDist} ${t.km}</td><td style="text-align:center;">${taxiVal.toFixed(2)} ${t.currency}</td></tr>`;
                 }
                 if (state.depot) {
-                    rowsHtml += `<tr><td style="padding-inline-start:20px; color:#0369a1;">↳ ${t.optDepot}</td><td style="text-align:center;">1/2 j</td><td style="text-align:center;">${sec.tariffs.depot.halfDay.toFixed(2)} ${t.currency}</td></tr>`;
+                    const dUnits = Math.max(1, parseInt(state.depotUnits, 10) || 1);
+                    const depotTotalVal = sec.tariffs.depot.halfDay * dUnits;
+                    rowsHtml += `<tr><td style="padding-inline-start:18px; color:#0369a1;">↳ ${t.optDepot}</td><td style="text-align:center;">${dUnits} × 1/2 j</td><td style="text-align:center;">${depotTotalVal.toFixed(2)} ${t.currency}</td></tr>`;
                 }
+
                 rowsHtml += `<tr><td>${t.rowNight}${state.night ? ' — ' + t.nightToggle : ''}</td><td style="text-align:center;">${state.night ? '+25%' : '0%'}</td><td style="text-align:center;">${bill.nightSurcharge.toFixed(2)} ${t.currency}</td></tr>`;
 
-                const invoiceHtml = [
+                const companyDisplay = (!isAr && sec.companyFr) ? sec.companyFr : sec.company;
+
+                                const invoiceHtml = [
                     '<!DOCTYPE html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="UTF-8">',
-                    '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Facture ' + refNum + '</title>',
+                    '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">',
+                    '<title>Facture ' + refNum + '</title>',
                     '<style>',
-                    'body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:15px;background:#f1f5f9;color:#1e293b}',
-                    '.page{max-width:750px;margin:auto;background:#fff;padding:22px;border:1px solid #cbd5e1;border-radius:8px}',
-                    '.top-bar{display:flex;justify-content:space-between;border-bottom:3px solid #004b87;padding-bottom:12px;margin-bottom:16px;gap:10px}',
-                    '.company-box h2{margin:0 0 4px;color:#004b87;font-size:17px}',
-                    '.company-box p{margin:2px 0;font-size:12px;color:#475569}',
-                    '.inv-meta{text-align:' + (isAr ? 'left' : 'right') + ';font-size:12px}',
-                    '.badge{display:inline-block;background:#004b87;color:#fff;padding:4px 10px;border-radius:4px;font-weight:bold;margin-bottom:5px}',
-                    '.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12.5px}',
-                    '.info-full{grid-column:1/-1;border-top:1px dashed #cbd5e1;padding-top:6px}',
-                    'table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12.5px}',
-                    'th{background:#004b87;color:#fff;padding:9px;border:1px solid #003366;text-align:' + align + '}',
-                    'td{padding:8px 9px;border:1px solid #cbd5e1}',
-                    'tr:nth-child(even) td{background:#f8fafc}',
-                    '.total-box{display:flex;justify-content:flex-end;margin-bottom:16px}',
-                    '.total-card{background:#fef2f2;border:2px solid #dc2626;padding:10px 18px;border-radius:6px;font-size:16px;font-weight:bold;color:#b91c1c}',
-                    '.footer-note{font-size:11px;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:10px}',
-                    '.actions{text-align:center;margin-bottom:15px}',
-                    '.btn-print{background:#16a34a;color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer}',
-                    '@media print{body{background:#fff;padding:0}.page{border:none;width:100%}.actions{display:none}}',
-                    '@media screen and (max-width:600px){.top-bar,.info-grid{grid-template-columns:1fr;flex-direction:column}.inv-meta{text-align:' + align + '}}',
+                    '* { box-sizing: border-box; -webkit-text-size-adjust: 100%; }',
+                    'body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 12px; background: #e2e8f0; color: #1e293b; }',
+                    '.actions { max-width: 720px; margin: 0 auto 12px; text-align: center; }',
+                    '.btn-print { width: 100%; max-width: 320px; background: #16a34a; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }',
+                    '.page { width: 100%; max-width: 720px; margin: 0 auto; background: #fff; padding: 24px 26px; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }',
+                    '.top-bar { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #004b87; padding-bottom: 12px; margin-bottom: 16px; gap: 12px; }',
+                    '.company-box { flex: 1; min-width: 0; }',
+                    '.company-box h2 { margin: 0 0 5px; color: #004b87; font-size: 17px; word-wrap: break-word; }',
+                    '.company-box p { margin: 3px 0; font-size: 12.5px; color: #475569; word-wrap: break-word; }',
+                    '.inv-meta { text-align: ' + oppAlign + '; font-size: 12.5px; flex-shrink: 0; }',
+                    '.badge { display: inline-block; background: #004b87; color: #fff; padding: 5px 12px; border-radius: 5px; font-weight: bold; margin-bottom: 6px; font-size: 12.5px; }',
+                    '.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; line-height: 1.45; }',
+                    '.info-full { grid-column: 1 / -1; border-top: 1px dashed #cbd5e1; padding-top: 6px; margin-top: 2px; }',
+                    '.route-highlight { background: #e0f2fe; color: #0369a1; padding: 6px 10px; border-radius: 5px; font-weight: bold; }',
+                    'table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; table-layout: fixed; }',
+                    'th { background: #004b87; color: #fff; padding: 9px 8px; border: 1px solid #003366; text-align: ' + align + '; }',
+                    'td { padding: 8px; border: 1px solid #cbd5e1; word-wrap: break-word; }',
+                    'tr:nth-child(even) td { background: #f8fafc; }',
+                    '.total-box { display: flex; justify-content: flex-end; margin-bottom: 16px; }',
+                    '.total-card { background: #fef2f2; border: 2px solid #dc2626; padding: 10px 18px; border-radius: 6px; font-size: 16px; font-weight: bold; color: #b91c1c; }',
+                    '.footer-note { font-size: 11.5px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 10px; line-height: 1.5; }',
+                    '@page { size: A4 portrait; margin: 14mm 14mm; }',
+                    '@media print {',
+                    '  body { background: #fff; padding: 0; margin: 0; }',
+                    '  .actions { display: none !important; }',
+                    '  .page { max-width: 100%; width: 100%; margin: 0 auto; padding: 4mm 6mm; border: none; box-shadow: none; }',
+                    '}',
+                    '@media screen and (max-width: 600px) {',
+                    '  body { padding: 8px; background: #fff; }',
+                    '  .page { padding: 14px 12px; border: none; box-shadow: none; }',
+                    '  .top-bar { flex-direction: column; align-items: stretch; }',
+                    '  .inv-meta { text-align: ' + align + '; border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 4px; }',
+                    '  .info-grid { grid-template-columns: 1fr; gap: 6px; font-size: 13.5px; }',
+                    '  table { font-size: 12.5px; }',
+                    '  .total-box { justify-content: center; }',
+                    '  .total-card { width: 100%; text-align: center; font-size: 16px; }',
+                    '}',
                     '</style></head><body>',
-                    '<div class="actions"><button class="btn-print" onclick="window.print()">🖨️ ' + (isAr ? 'حفظ بصيغة PDF ' : 'Enregistrer en PDF') + '</button></div>',
+                    '<div class="actions"><button class="btn-print" onclick="window.print()">🖨️ ' + (isAr ? 'حفظ بصيغة PDF / طباعة' : 'Enregistrer en PDF / Imprimer') + '</button></div>',
                     '<div class="page">',
                     '<div class="top-bar">',
-                    '<div class="company-box"><h2>🏢 ' + (!isAr && sec.companyFr ? sec.companyFr : sec.company) + '</h2>',
-
+                    '<div class="company-box"><h2>🏢 ' + companyDisplay + '</h2>',
                     '<p>' + (isAr ? 'شركة الإغاثة المعتمدة في الطرق السيارة بالمغرب' : 'Dépanneur Agréé sur les Autoroutes du Maroc') + '</p>',
-                    '<p>📞 ' + sec.phones.join(' / ') + '</p></div>',
+                    '<p>📞 <span dir="ltr">' + sec.phones.join(' / ') + '</span></p></div>',
                     '<div class="inv-meta"><div class="badge">' + (isAr ? 'فاتورة تقديرية' : 'FACTURE ESTIMATIVE') + '</div>',
                     '<div><strong>' + (isAr ? 'المرجع:' : 'Réf :') + '</strong> <span dir="ltr">' + refNum + '</span></div>',
                     '<div><strong>' + (isAr ? 'التاريخ:' : 'Date :') + '</strong> <span dir="ltr">' + dateStr + '</span></div></div>',
@@ -1413,32 +1440,33 @@
                     '<div class="info-grid">',
                     '<div><strong>' + (isAr ? 'المحور:' : 'Axe :') + '</strong> ' + (sec.axe || 'A3') + '</div>',
                     '<div><strong>' + (isAr ? 'المقطع:' : 'Tronçon :') + '</strong> ' + (isAr ? sec.nameAr : sec.nameFr) + '</div>',
-                    '<div><strong>' + (isAr ? 'نقطة التدخل:' : 'Position (PK) :') + '</strong> <span dir="ltr">PK ' + state.pk + ' (' + state.direction + ')</span></div>',
+                    '<div><strong>' + (isAr ? 'نقطة التدخل:' : 'Position (PK) :') + '</strong> <span dir="ltr">PK ' + state.pk + ' (' + activeDirLabel + ')</span></div>',
                     '<div><strong>' + (isAr ? 'فئة المركبة:' : 'Catégorie :') + '</strong> ' + classLabel + '</div>',
-                    '<div><strong>' + (isAr ? 'العمليات المنجزة:' : 'Opérations réalisées :') + '</strong> ' + opsSummary + '</div>',
-                    '<div><strong>' + (isAr ? 'محطة الخروج:' : 'Sortie / Destination :') + '</strong> ' + targetExitName + '</div>',
+                    '<div class="info-full route-highlight"><strong>' + t.rowRoute + '</strong> <span dir="ltr">' + bill.routeDisplayText + '</span></div>',
+                    '<div class="info-full"><strong>' + (isAr ? 'العمليات المنجزة:' : 'Opérations réalisées :') + '</strong> ' + opsSummary + '</div>',
+                    '<div class="info-full"><strong>' + (isAr ? 'محطة الخروج:' : 'Sortie / Destination :') + '</strong> ' + targetExitName + '</div>',
                     '<div class="info-full"><strong>' + (isAr ? 'الخيارات المفعّلة:' : 'Options :') + '</strong> ' + extrasSummary + '</div>',
                     '</div>',
                     '<table><thead><tr>',
-                    '<th style="width:55%;">' + (isAr ? 'بيان الخدمة وطريقة الحساب' : 'Désignation & Détail') + '</th>',
-                    '<th style="width:20%;text-align:center;">' + (isAr ? 'الكمية' : 'Qté / Dist.') + '</th>',
-                    '<th style="width:25%;text-align:center;">' + (isAr ? 'المبلغ' : 'Montant') + '</th>',
+                    '<th style="width:52%;">' + (isAr ? 'بيان الخدمة وطريقة الحساب' : 'Désignation & Détail') + '</th>',
+                    '<th style="width:22%;text-align:center;">' + (isAr ? 'الكمية' : 'Qté / Dist.') + '</th>',
+                    '<th style="width:26%;text-align:center;">' + (isAr ? 'المبلغ' : 'Montant') + '</th>',
                     '</tr></thead><tbody>' + rowsHtml + '</tbody></table>',
                     '<div class="total-box"><div class="total-card">' + t.rowTotal + ' ' + bill.grandTotal.toFixed(2) + ' ' + t.currency + '</div></div>',
                     '<div class="footer-note">' + t.legalNote + '</div>',
                     '</div></body></html>'
                 ].join('');
 
-                const printWin = window.open('', '_blank');
-                if (printWin) {
+                    const printWin = window.open('', '_blank');
+                    if (printWin) {
                     printWin.document.open();
                     printWin.document.write(invoiceHtml);
                     printWin.document.close();
-                } else {
+                    } else {
                     const blob = new Blob([invoiceHtml], { type: 'text/html;charset=utf-8' });
                     window.location.href = URL.createObjectURL(blob);
-                }
-            };
+                    }
+                    };
         }
 
         slot.appendChild(accBtn);
