@@ -316,7 +316,6 @@
                 { pk: 29, nameAr: 'محطة الأداء بوزنيقة', nameFr: 'Gare de péage Bouznika' },
                 { pk: 48, nameAr: 'محطة الأداء شرق المحمدية', nameFr: 'Gare de péage Mohammédia Est' },
                 { pk: 52, nameAr: 'محطة الأداء وسط المحمدية', nameFr: 'Gare de péage Mohammédia Centre' },
-                { pk: 57, nameAr: 'محطة الأداء المحمدية غرب', nameFr: 'Gare de péage Mohammédia Ouest' },
                 { pk: 70, nameAr: 'محطة الأداء تيط مليل', nameFr: 'Gare de péage Tit Mellil' },
                 { pk: 72.8, nameAr: 'محطة الأداء شرق الدار البيضاء', nameFr: 'Gare de péage Casa Est' },
                 { pk: 77.7, nameAr: 'محطة الأداء الدار البيضاء الميناء', nameFr: 'Gare de péage Casa Port' },

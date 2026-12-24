@@ -104,8 +104,14 @@ const PK_CALIBRATION_TABLE = {
     // 8. محور الطريق السيار A2 (الرباط - فاس - وجدة)
     "A2": [
         { appPK: 15.000,   realPK: 15.000 },   // سيدي علال البحراوي (الرباط)
-        { appPK: 132.000,   realPK: 132.000 },
-        { appPK:  493.445, realPK: 492.350 }  // وجدة
+        { appPK: 128.240,   realPK: 128.000 },
+        { appPK: 132.310,   realPK: 132.000 },
+        { appPK: 172.960,   realPK: 173.000 },
+
+        { appPK: 173.000,   realPK: 173.000 },
+        { appPK: 399.840,   realPK: 400.000 },
+        { appPK: 401.920,   realPK: 402.000 },
+        { appPK: 492.561, realPK: 492.350 }  // وجدة   401+729
     ]
 
 };
@@ -123,12 +129,17 @@ function findCalibrationTableForRoute(routeName) {
 }
 
 // 1. من التطبيق إلى الواقع (للخريطة و GPS)
+// 1. من التطبيق إلى الواقع (للخريطة و GPS)
 window.getCalibratedPK = function(routeName, rawAppPK) {
     const table = findCalibrationTableForRoute(routeName);
     if (!table || table.length < 2) return rawAppPK;
 
-    if (rawAppPK <= table.at(0).appPK) return rawAppPK;
-    if (rawAppPK >= table.at(-1).appPK) return rawAppPK;
+    if (rawAppPK <= table.at(0).appPK) {
+        return table.at(0).realPK + (rawAppPK - table.at(0).appPK);
+    }
+    if (rawAppPK >= table.at(-1).appPK) {
+        return table.at(-1).realPK + (rawAppPK - table.at(-1).appPK);
+    }
 
     for (let i = 0; i < table.length - 1; i++) {
         const p1 = table[i];
@@ -148,8 +159,12 @@ window.getRawAppPKFromReal = function(routeName, targetRealPK) {
     const table = findCalibrationTableForRoute(routeName);
     if (!table || table.length < 2) return targetRealPK;
 
-    if (targetRealPK <= table.at(0).realPK) return targetRealPK;
-    if (targetRealPK >= table.at(-1).realPK) return targetRealPK;
+    if (targetRealPK <= table.at(0).realPK) {
+        return table.at(0).appPK + (targetRealPK - table.at(0).realPK);
+    }
+    if (targetRealPK >= table.at(-1).realPK) {
+        return table.at(-1).appPK + (targetRealPK - table.at(-1).realPK);
+    }
 
     for (let i = 0; i < table.length - 1; i++) {
         const p1 = table[i];
@@ -163,3 +178,4 @@ window.getRawAppPKFromReal = function(routeName, targetRealPK) {
 
     return targetRealPK;
 };
+
