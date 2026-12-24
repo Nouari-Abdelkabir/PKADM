@@ -706,7 +706,6 @@
         return [];
     }
 
-        // فحص تقاطع دائرة 2 كم مع المحاور الرئيسية الحقيقية فقط (وتجاهل الممرات الفرعية القصيرة)
     function findNearestPointIn2KmCircle(lat, lon) {
         const routesList = getAvailableRoutes();
         if (routesList.length === 0) return null;
@@ -718,19 +717,17 @@
         routesList.forEach(function (route) {
             if (!Array.isArray(route.coords) || route.coords.length < 2) return;
 
+            // حساب الطول الكلي للمسار لاستبعاد الممرات الفرعية والبدالات القصيرة (< 12 كم)
+            let totalRouteLen = 0;
+            for (let k = 0; k < route.coords.length - 1; k++) {
+                totalRouteLen += haversineKm(route.coords[k][1], route.coords[k][0], route.coords[k + 1][1], route.coords[k + 1][0]);
+            }
             const rId = (route.id || '').toLowerCase();
-            const rName = (route.name || '').toLowerCase();
+            const rName = (route.name || '').toUpperCase();
+            const isA301 = (rId === 'penetrante_2' || rName === 'A301');
 
-            // استبعاد الممرات الفرعية والبدالات (Bretelle, Voie d'accès, Echangeur)
-            const isSubBranch = (
-                rId.indexOf('echangeur') !== -1 ||
-                rId.indexOf('route') !== -1 ||
-                rName.indexOf('bretelle') !== -1 ||
-                rName.indexOf('voie') !== -1 ||
-                rName.indexOf('acces') !== -1 ||
-                rName.indexOf('accès') !== -1
-            );
-            if (isSubBranch) return; // تجاهل الممر الفرعي تماماً لإجبار الإسقاط على المحور الرئيسي
+            // تجاهل أي مسار قصير (< 12 كم) ما لم يكن وصلة النخيل A301
+            if (totalRouteLen < 12.0 && !isA301) return;
 
             let accPk = Number(route.startPK) || 0;
             for (let i = 0; i < route.coords.length - 1; i++) {
@@ -756,6 +753,8 @@
                     bestMatch = {
                         routeId: route.id || '',
                         routeName: route.name || 'A3',
+                        forwardDir: route.forwardDir || 'CA',
+                        reverseDir: route.reverseDir || 'AC',
                         pk: Math.ceil(accPk + t * segLenKm),
                         distanceKm: distKm,
                         isInside2KmCircle: (distKm <= 2.0)
@@ -768,6 +767,8 @@
 
         return bestMatch;
     }
+
+
 
 
 
@@ -824,6 +825,35 @@
     }
 
 
+    // استخراج رمزي الاتجاه (تصاعدي / تنازلي) للمحور المختار من allRoutes
+    function getDirectionsForSection(sec) {
+        const axeCode = (sec.axe || 'A3').toUpperCase();
+        const routesList = getAvailableRoutes();
+        const foundRoute = routesList.find(function (r) {
+            const rn = (r.name || '').toUpperCase();
+            const rid = (r.id || '').toLowerCase();
+            if (axeCode === 'A301') return rid === 'penetrante_2' || rn === 'A301';
+            if (axeCode === 'A3') return rid === 'main_a3' || rid === 'main_a3_part1' || rn === 'A3';
+            return rn === axeCode || rn.indexOf(axeCode) !== -1;
+        });
+
+        if (foundRoute && foundRoute.forwardDir && foundRoute.reverseDir) {
+            return { fwd: foundRoute.forwardDir, rev: foundRoute.reverseDir };
+        }
+        const fallbackDirs = {
+            'A1': { fwd: 'RS', rev: 'SR' },
+            'A2': { fwd: 'RO', rev: 'OR' },
+            'A3': { fwd: 'CA', rev: 'AC' },
+            'A301': { fwd: 'MC', rev: 'CM' },
+            'A31': { fwd: 'TB', rev: 'BT' },
+            'A4': { fwd: 'BB', rev: 'BB' },
+            'A5': { fwd: 'RT', rev: 'TR' },
+            'A7': { fwd: 'TF', rev: 'FT' }
+        };
+        return fallbackDirs[axeCode] || { fwd: 'CA', rev: 'AC' };
+    }
+
+    
 
     // تحديد أقرب محطة أعلى (CA) أو أسفل (AC) من قائمة مخارج المقطع
     function findNearestExitInSection(sec, pkVal, dir) {
@@ -993,17 +1023,23 @@
             if (drawer) drawer.classList.toggle('dsim-expanded', !isCollapsed);
 
             if (!isCollapsed) {
-                state.pk = detectLivePK();
-                state.sectionId = findSectionByPK(state.pk).id;
+                const live = detectLivePK();
+                if (live !== null && live > 0) {
+                    state.pk = live;
+                    state.sectionId = findSectionByPK(live, 'A3').id;
+                }
                 updateNearestExitOnly();
                 renderContent();
             }
         };
 
+
+
         function renderContent() {
             const lang = detectAppLang();
             const t = I18N[lang];
             const sec = getSection();
+            const dirs = getDirectionsForSection(sec);
             const bounds = getSectionBounds(sec.id);
             const bill = calculateBill(sec, state);
 
@@ -1067,10 +1103,11 @@
                         <div class="dsim-field">
                             <label>${t.directionLabel}</label>
                             <select class="dsim-select" id="dsim-dir">
-                                <option value="CA" ${state.direction === 'CA' ? 'selected' : ''}>${t.dirCA}</option>
-                                <option value="AC" ${state.direction === 'AC' ? 'selected' : ''}>${t.dirAC}</option>
+                                <option value="CA" ${state.direction === 'CA' ? 'selected' : ''}>${dirs.fwd} (${lang === 'ar' ? 'تصاعدي' : 'Croissant'})</option>
+                                <option value="AC" ${state.direction === 'AC' ? 'selected' : ''}>${dirs.rev} (${lang === 'ar' ? 'تنازلي' : 'Décroissant'})</option>
                             </select>
                         </div>
+
                     </div>
 
                     <div class="dsim-exit-box">
