@@ -227,6 +227,7 @@ function toggleAccordion(contentId, btnElement) {
 
 
 let map, stationsLayer, savedStations, superMajorPkLayer, majorPkLayer, mediumPkLayer, minorPkLayer, routesLayer;
+let minorPkPointsData = [];
 let loadedLines = {};
 let routePolylines = {};
 let isEditing = false;
@@ -305,6 +306,7 @@ function initApp() {
     });
 
     map.on('zoomend', updatePkVisibility);
+    map.on('moveend', updatePkVisibility);
             map.on('click', function(e) {
         const clickedPt = turf.point([e.latlng.lng, e.latlng.lat]);
         let closestRouteId = null;
@@ -349,6 +351,7 @@ function renderAllRoutes(fitMap) {
     majorPkLayer.clearLayers();
     if (mediumPkLayer) mediumPkLayer.clearLayers(); // 👈 أضف هذا السطر
     minorPkLayer.clearLayers();
+    minorPkPointsData = [];
     loadedLines = {};
     routePolylines = {};
 
@@ -464,21 +467,33 @@ function renderAllRoutes(fitMap) {
             }
            
 
-            L.circleMarker([lat, lon], {
-                
-                radius: isSuperMajor ? 2.5 : isMajor ? 2 : isMedium ? 1.5 : 1.2, // أحجام صغيرة جداً وثابتة بالبكسل
-                color: '#1a202c',
-                fillColor: isSuperMajor ? '#ef4444' : isMajor ? '#ecc94b' : isMedium ? '#38bdf8' : '#ffffff',
-                fillOpacity: 1,
-                weight: 0.9 // إطار رفيع جداً حتى لا يضخّم النقطة
-            })
-            .addTo(targetLayer)
-            .bindTooltip('PK ' + realPK, {
-                permanent: route.hasReverse,
-                direction: dir,
-                offset: offsetVal,
-                className: 'pk-label'
-            });
+            if (targetLayer === minorPkLayer) {
+                // حفظ البيانات فقط دون إنشاء عنصر ثقيل على الخريطة الآن
+                minorPkPointsData.push({
+                    lat: lat,
+                    lon: lon,
+                    label: 'PK ' + realPK,
+                    permanent: Boolean(route.hasReverse),
+                    dir: dir,
+                    offset: offsetVal
+                });
+            } else {
+                // رسم النقاط الرئيسية (5 كم، 10 كم، 50 كم) كالمعتاد لأن عددها قليل وخفيف
+                L.circleMarker([lat, lon], {
+                    radius: isSuperMajor ? 2.5 : isMajor ? 2 : 1.5,
+                    color: '#1a202c',
+                    fillColor: isSuperMajor ? '#ef4444' : isMajor ? '#ecc94b' : '#38bdf8',
+                    fillOpacity: 1,
+                    weight: 0.9
+                })
+                .addTo(targetLayer)
+                .bindTooltip('PK ' + realPK, {
+                    permanent: route.hasReverse,
+                    direction: dir,
+                    offset: offsetVal,
+                    className: 'pk-label'
+                });
+            }
 
 
         }
@@ -513,12 +528,36 @@ function updatePkVisibility() {
     }
 
     // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
-        // 4. الطبقة التفصيلية (كل 1 كم والبدالات): تظهر من زوم 15 فما فوق
-    if (currentZoom >= 20) {
+        // 4. الطبقة التفصيلية (كل 1 كم والبدالات): ترسم النقاط الظاهرة داخل الشاشة فقط من زوم 14
+    minorPkLayer.clearLayers();
+    if (currentZoom >= 14) {
         if (!map.hasLayer(minorPkLayer)) map.addLayer(minorPkLayer);
+        const viewBounds = map.getBounds().pad(0.15);
+
+        for (let i = 0; i < minorPkPointsData.length; i++) {
+            const p = minorPkPointsData[i];
+            if (viewBounds.contains([p.lat, p.lon])) {
+                L.circleMarker([p.lat, p.lon], {
+                    radius: 1.2,
+                    color: '#1a202c',
+                    fillColor: '#ffffff',
+                    fillOpacity: 1,
+                    weight: 0.9
+                })
+                .addTo(minorPkLayer)
+                .bindTooltip(p.label, {
+                    permanent: p.permanent,
+                    direction: p.dir,
+                    offset: p.offset,
+                    className: 'pk-label'
+                });
+            }
+        }
     } else {
         if (map.hasLayer(minorPkLayer)) map.removeLayer(minorPkLayer);
     }
+
+
 
     // تغيير حجم الشعارات والخطوط بـ CSS فقط بدون مسح وإعادة رسم المحطات
     const container = map.getContainer();
