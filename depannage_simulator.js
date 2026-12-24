@@ -706,28 +706,31 @@
         return [];
     }
 
-        // فحص تقاطع دائرة 2 كم حول موقعك مع مسارات allRoutes
+        // فحص تقاطع دائرة 2 كم مع المحاور الرئيسية الحقيقية فقط (وتجاهل الممرات الفرعية القصيرة)
     function findNearestPointIn2KmCircle(lat, lon) {
         const routesList = getAvailableRoutes();
         if (routesList.length === 0) return null;
 
-        let bestPrimary = null;
-        let minPrimaryDist = Infinity;
-        let bestAny = null;
-        let minAnyDist = Infinity;
-
+        let bestMatch = null;
+        let minDistanceKm = Infinity;
         const cosLat = Math.cos(lat * Math.PI / 180);
 
         routesList.forEach(function (route) {
             if (!Array.isArray(route.coords) || route.coords.length < 2) return;
 
             const rId = (route.id || '').toLowerCase();
-            const rName = (route.name || '').toUpperCase();
-            const isPrimaryRoute = (
-                rId.indexOf('main_') !== -1 ||
-                rId.indexOf('penetrante') !== -1 ||
-                /^A\d+/.test(rName)
+            const rName = (route.name || '').toLowerCase();
+
+            // استبعاد الممرات الفرعية والبدالات (Bretelle, Voie d'accès, Echangeur)
+            const isSubBranch = (
+                rId.indexOf('echangeur') !== -1 ||
+                rId.indexOf('route') !== -1 ||
+                rName.indexOf('bretelle') !== -1 ||
+                rName.indexOf('voie') !== -1 ||
+                rName.indexOf('acces') !== -1 ||
+                rName.indexOf('accès') !== -1
             );
+            if (isSubBranch) return; // تجاهل الممر الفرعي تماماً لإجبار الإسقاط على المحور الرئيسي
 
             let accPk = Number(route.startPK) || 0;
             for (let i = 0; i < route.coords.length - 1; i++) {
@@ -748,30 +751,24 @@
                 const nearLon = lon1 + t * (lon2 - lon1);
                 const distKm = haversineKm(lat, lon, nearLat, nearLon);
 
-                const candidate = {
-                    routeId: route.id || '',
-                    routeName: route.name || 'A3',
-                    pk: Math.ceil(accPk + t * segLenKm),
-                    distanceKm: distKm,
-                    isInside2KmCircle: (distKm <= 2.0)
-                };
-
-                if (distKm < minAnyDist) {
-                    minAnyDist = distKm;
-                    bestAny = candidate;
-                }
-                if (isPrimaryRoute && distKm < minPrimaryDist) {
-                    minPrimaryDist = distKm;
-                    bestPrimary = candidate;
+                if (distKm < minDistanceKm) {
+                    minDistanceKm = distKm;
+                    bestMatch = {
+                        routeId: route.id || '',
+                        routeName: route.name || 'A3',
+                        pk: Math.ceil(accPk + t * segLenKm),
+                        distanceKm: distKm,
+                        isInside2KmCircle: (distKm <= 2.0)
+                    };
                 }
 
                 accPk += segLenKm;
             }
         });
 
-        if (bestPrimary && bestPrimary.isInside2KmCircle) return bestPrimary;
-        return bestAny;
+        return bestMatch;
     }
+
 
 
 
@@ -934,9 +931,11 @@
 
         injectStyles();
 
-        const initialPk = detectLivePK();
-        const initialSec = findSectionByPK(initialPk);
+        const detected = detectLivePK();
+        const initialPk = (detected !== null && detected > 0) ? detected : 215;
+        const initialSec = findSectionByPK(initialPk, 'A3');
         const initialNearest = findNearestExitInSection(initialSec, initialPk, 'CA');
+
 
         const state = {
             sectionId: initialSec.id,
