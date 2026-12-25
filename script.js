@@ -1895,96 +1895,126 @@ function downloadStationsFile() {
 }
 
 
-// إضافة قسم تحميل تطبيق الأندرويد في قائمة الإعدادات فوق "شكل الخريطة"
-// إضافة قسم تحميل تطبيق الأندرويد فوق "شكل الخريطة"
+// إضافة قسم تحميل التطبيق القابل للطي (نسخة بالإنترنت + نسخة بدون إنترنت)
 (function addApkDownloadSection() {
-    const apkUrl = "https://github.com/Nouari-Abdelkabir/PKADM/releases/download/v1.0/PK-ADM.apk";
+    const onlineApkUrl = "https://github.com/Nouari-Abdelkabir/PKADM/releases/download/v1.0/PK-ADM.apk";
+    const offlineApkUrl = "https://github.com/Nouari-Abdelkabir/PK-ADM-offline/releases/download/v1.0-offline/PK-ADM-Offline.apk";
 
-    // كشف نظام التشغيل iOS (iPhone / iPad)
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
                   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-        const waitSettings = setInterval(function() {
+    const waitSettings = setInterval(function() {
         const futureSlot = document.getElementById('future-settings-sections');
         if (!futureSlot || document.getElementById('apk-download-section')) return;
         clearInterval(waitSettings);
 
-
-        const isFr = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
-
         const wrapper = document.createElement('div');
         wrapper.id = 'apk-download-section';
-        wrapper.style.cssText = 'margin: 8px 0; width: 100%;';
+        wrapper.style.cssText = 'margin: 6px 0; width: 100%;';
 
-        const link = document.createElement('a');
-        link.href = isIOS ? '#install-ios' : apkUrl;
-        if (!isIOS) link.setAttribute('download', 'PK-ADM.apk');
-        link.style.cssText = 'display: flex; align-items: center; justify-content: space-between; width: 100%; background: linear-gradient(135deg, #004b87 0%, #0066b2 100%); color: #ffffff; padding: 10px 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; box-shadow: 0 2px 5px rgba(0, 75, 135, 0.25); cursor: pointer; box-sizing: border-box;';
+        // 1. الزر الرئيسي القابل للطي
+        const accBtn = document.createElement('button');
+        accBtn.type = 'button';
+        accBtn.className = 'settings-accordion-btn';
 
-        const leftSpan = document.createElement('span');
-        leftSpan.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+        const titleSpan = document.createElement('span');
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'arrow';
+        arrowSpan.textContent = '▼';
 
-        const svgNS = "http://w3.org";
-        const svg = document.createElementNS(svgNS, "svg");
-        svg.setAttribute("width", "20");
-        svg.setAttribute("height", "20");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("fill", "#ffffff");
-        const path = document.createElementNS(svgNS, "path");
+        accBtn.appendChild(titleSpan);
+        accBtn.appendChild(arrowSpan);
 
-        if (isIOS) {
-            // أيقونة Apple iOS
-            path.setAttribute("d", "M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z");
-        } else {
-            // أيقونة Android
-            path.setAttribute("d", "M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.8 10.85 3.5 12.62 3.5 14.5h17c0-1.88-1.3-3.65-2.9-5.02zM8.5 12.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm7 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zM3.5 15.5h17v3c0 1.1-.9 2-2 2h-13c-1.1 0-2-.9-2-2v-3z");
+        // 2. المحتوى الداخلي (يبدأ مخفياً بـ display: none)
+        const accContent = document.createElement('div');
+        accContent.className = 'settings-accordion-content collapsed';
+        accContent.style.cssText = 'display: none; padding: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 4px; flex-direction: column; gap: 7px;';
+
+        function createDownloadLink(url, fileName, bgGradient, iconEmoji) {
+            const link = document.createElement('a');
+            link.href = isIOS ? '#install-ios' : url;
+            if (!isIOS) link.setAttribute('download', fileName);
+            link.style.cssText = 'display: flex; align-items: center; justify-content: space-between; width: 100%; background: ' + bgGradient + '; color: #ffffff; padding: 9px 11px; border-radius: 7px; text-decoration: none; font-weight: bold; font-size: 12.5px; box-shadow: 0 2px 4px rgba(0,0,0,0.15); cursor: pointer; box-sizing: border-box;';
+
+            const leftSpan = document.createElement('span');
+            leftSpan.style.cssText = 'display: flex; align-items: center; gap: 7px;';
+
+            const badgeIcon = document.createElement('span');
+            badgeIcon.textContent = iconEmoji;
+
+            const labelSpan = document.createElement('span');
+            leftSpan.appendChild(badgeIcon);
+            leftSpan.appendChild(labelSpan);
+
+            const downArrow = document.createElement('span');
+            downArrow.textContent = isIOS ? '📲' : '⬇️';
+
+            link.appendChild(leftSpan);
+            link.appendChild(downArrow);
+
+            link.addEventListener('click', function(e) {
+                const frNow = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+                if (isIOS) {
+                    e.preventDefault();
+                    alert(frNow
+                        ? "📲 Installation sur iPhone / iPad :\n1. Ouvrez ce lien dans Safari.\n2. Appuyez sur Partager (⬆️) en bas.\n3. Choisissez « Sur l'écran d'accueil »."
+                        : "📲 التثبيت على آيفون (iPhone) :\n1. افتح الرابط في متصفح Safari.\n2. اضغط على زر المشاركة (⬆️) أسفل الشاشة.\n3. اختر «إضافة إلى الصفحة الرئيسية»."
+                    );
+                } else {
+                    setTimeout(function() {
+                        alert(frNow
+                            ? "📥 Téléchargement de " + fileName + " démarré !\nAppuyez sur « Ouvrir » puis « Installer »."
+                            : "📥 بدأ تحميل " + fileName + "...\nبعد اكتمال التحميل اضغط على «فتح» ثم «تثبيت»."
+                        );
+                    }, 400);
+                }
+            });
+
+            return { link: link, labelSpan: labelSpan };
         }
-        svg.appendChild(path);
 
-        const textSpan = document.createElement('span');
-        textSpan.id = 'apk-download-text';
-        textSpan.textContent = isFr
-            ? (isIOS ? "Installer sur iPhone (iOS)" : "Télécharger l'application")
-            : (isIOS ? "تثبيت التطبيق على آيفون" : "تحميل التطبيق");
+        const onlineItem = createDownloadLink(
+            onlineApkUrl,
+            'PK-ADM.apk',
+            'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+            '🌐'
+        );
 
-        leftSpan.appendChild(svg);
-        leftSpan.appendChild(textSpan);
+        const offlineItem = createDownloadLink(
+            offlineApkUrl,
+            'PK-ADM-Offline.apk',
+            'linear-gradient(135deg, #0f766e 0%, #115e59 100%)',
+            '📴'
+        );
 
-        const iconDown = document.createElement('span');
-        iconDown.textContent = isIOS ? '📲' : '⬇️';
+        accContent.appendChild(onlineItem.link);
+        accContent.appendChild(offlineItem.link);
 
-        link.appendChild(leftSpan);
-        link.appendChild(iconDown);
-        wrapper.appendChild(link);
-
-        // الحدث عند الضغط على الزر
-        link.addEventListener('click', function(e) {
-            const frNow = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
-            if (isIOS) {
-                e.preventDefault();
-                const iosMsg = frNow
-                    ? "📲 Installation sur iPhone / iPad :\n1. Ouvrez ce lien dans Safari.\n2. Appuyez sur le bouton Partager (⬆️) en bas de l'écran.\n3. Choisissez « Sur l'écran d'accueil » puis « Ajouter »."
-                    : "📲 طريقة تثبيت التطبيق على آيفون (iPhone) :\n1. افتح الرابط في متصفح Safari.\n2. اضغط على زر المشاركة (⬆️) أسفل الشاشة.\n3. اختر «إضافة إلى الصفحة الرئيسية» ثم «إضافة».";
-                alert(iosMsg);
-            } else {
-                const androidMsg = frNow
-                    ? "📥 Téléchargement de PK-ADM.apk démarré !\nAppuyez sur « Ouvrir » puis « Installer » une fois terminé."
-                    : "📥 بدأ تحميل التطبيق (PK-ADM.apk)...\nبعد اكتمال التحميل اضغط على «فتح» ثم «تثبيت».";
-                setTimeout(function() { alert(androidMsg); }, 400);
-            }
+        // حدث الفتح والطي المباشر
+        accBtn.addEventListener('click', function() {
+            const isHidden = (accContent.style.display === 'none');
+            accContent.style.display = isHidden ? 'flex' : 'none';
+            accContent.classList.toggle('collapsed', !isHidden);
+            arrowSpan.textContent = isHidden ? '▲' : '▼';
         });
 
+        function updateDownloadTexts() {
+            const fr = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
+            titleSpan.textContent = fr ? '📲 Télécharger l\'application' : '📲 تحميل التطبيق';
+            onlineItem.labelSpan.textContent = fr ? 'Application avec Internet' : 'حمّل التطبيق بالإنترنت';
+            offlineItem.labelSpan.textContent = fr ? 'Application sans Internet (Offline)' : 'حمّل التطبيق بلا إنترنت';
+        }
+
+        updateDownloadTexts();
+
+        wrapper.appendChild(accBtn);
+        wrapper.appendChild(accContent);
         futureSlot.prepend(wrapper);
 
         const langBtn = document.getElementById('lang-btn');
         if (langBtn) {
             langBtn.addEventListener('click', function() {
-                setTimeout(function() {
-                    const frNow = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
-                    textSpan.textContent = frNow
-                        ? (isIOS ? "Installer sur iPhone (iOS)" : "Télécharger l'application")
-                        : (isIOS ? "تثبيت التطبيق على آيفون" : "تحميل التطبيق");
-                }, 50);
+                setTimeout(updateDownloadTexts, 50);
             });
         }
     }, 400);
