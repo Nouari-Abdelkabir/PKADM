@@ -2001,8 +2001,8 @@ function downloadStationsFile() {
         function updateDownloadTexts() {
             const fr = (document.documentElement.dir === 'ltr' || (typeof currentLang !== 'undefined' && currentLang === 'fr'));
             titleSpan.textContent = fr ? '📲 Télécharger l\'application' : '📲 تحميل التطبيق';
-            onlineItem.labelSpan.textContent = fr ? 'Application avec Internet' : 'حمّل التطبيق بالإنترنت';
-            offlineItem.labelSpan.textContent = fr ? 'Application sans Internet (Offline)' : 'حمّل التطبيق بلا إنترنت';
+            onlineItem.labelSpan.textContent = fr ? 'Application Online' : 'حمّل التطبيق بالإنترنت';
+            offlineItem.labelSpan.textContent = fr ? 'Application Offline' : 'حمّل التطبيق بلا إنترنت';
         }
 
         updateDownloadTexts();
